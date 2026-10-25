@@ -19,6 +19,7 @@ public final class TeapotRecipeDraft {
     private Key result;
     private int resultCount = 1;
     private int time = DEFAULT_TIME;
+    private int fixedServings;
 
     private TeapotRecipeDraft(Key originalId, Key id) {
         this.originalId = originalId;
@@ -38,6 +39,7 @@ public final class TeapotRecipeDraft {
         draft.result = recipe.result();
         draft.resultCount = recipe.resultCount();
         draft.time = recipe.time();
+        draft.fixedServings = recipe.fixedServings();
         return draft;
     }
 
@@ -110,6 +112,8 @@ public final class TeapotRecipeDraft {
     }
 
     public TeapotRecipe toRecipe() {
-        return new TeapotRecipe(id, fluid, input, ingredientCount, result, resultCount, time);
+        return new TeapotRecipe(id, fluid, input, ingredientCount, result, resultCount, time, fixedServings);
     }
+
+    public int fixedServings() { return fixedServings; }
 }

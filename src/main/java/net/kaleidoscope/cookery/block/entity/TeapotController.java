@@ -61,6 +61,7 @@ public final class TeapotController extends BlockEntityController {
     private static final String K_INPUT = "input";
     private static final String K_RESULT = "result";
     private static final String K_SERVINGS = "servings";
+    private static final String K_FIXED_SERVINGS = "fixed_servings";
     private static final String K_PLAN = "cooking_plan";
     private static final String K_BLOCKED = "completion_blocked";
     private static final int INGREDIENT_TIME = 200;
@@ -90,6 +91,7 @@ public final class TeapotController extends BlockEntityController {
     private Item input = Item.empty();
     private Item result = Item.empty();
     private int servings;
+    private int fixedServings;
     private int currentTick = -1;
     private CookingPlan cookingPlan;
     private boolean completionBlocked;
@@ -165,6 +167,8 @@ public final class TeapotController extends BlockEntityController {
             back = ItemKeys.WATER_BUCKET;
         } else if (fluid.equals(ItemKeys.LAVA)) {
             back = ItemKeys.LAVA_BUCKET;
+        } else if (fluid.equals(ItemKeys.MILK)) {
+            back = ItemKeys.MILK_BUCKET;
         } else {
             return false;
         }
@@ -186,14 +190,18 @@ public final class TeapotController extends BlockEntityController {
         if (status != PUT_INGREDIENT || fluid == null || !input.isEmpty()) {
             return false;
         }
-        CookingPlan plan = FoodRecipeRegistry.instance().planTeapot(fluid, held.id());
+        var registry = FoodRecipeRegistry.instance();
+        var recipe = registry.findTeapot(fluid, held.id());
+        CookingPlan plan = registry.planTeapot(recipe);
         if (!plan.valid() || !plan.matched()) {
             return false;
         }
+        if (recipe.fixedServings() > 0 && held.count() < plan.ingredientCount()) return false;
         // 模糊配方 放多少算多少 上限为配方要求量 产量随后按比例
         int added = Math.min(held.count(), Math.max(1, plan.ingredientCount()));
         input = held.copyWithCount(added);
         cookingPlan = plan;
+        fixedServings = recipe.fixedServings();
         completionBlocked = false;
         currentTick = INGREDIENT_TIME;
         InventoryUtils.shrinkHeld(player, held, added);
@@ -210,6 +218,7 @@ public final class TeapotController extends BlockEntityController {
         input = Item.empty();
         currentTick = -1;
         cookingPlan = null;
+        fixedServings = 0;
         completionBlocked = false;
         progressDirty = false;
         markChanged();
@@ -305,7 +314,11 @@ public final class TeapotController extends BlockEntityController {
             progressDirty = true;
             if (currentTick > 0) return;
         }
-        servings = servingsFor(input.count(), cookingPlan.ingredientCount());
+        if (fixedServings > 0 && input.count() < cookingPlan.ingredientCount()) {
+            blockCompletion();
+            return;
+        }
+        servings = fixedServings > 0 ? fixedServings : servingsFor(input.count(), cookingPlan.ingredientCount());
         currentTick = cookingPlan.workRequired();
         status = PROCESSING;
         progressDirty = false;
@@ -440,7 +453,7 @@ public final class TeapotController extends BlockEntityController {
 
     private String buildBar() {
         if (status == FINISHED && !result.isEmpty()) {
-            return TeapotBar.build(fluid, servings);
+            return TeapotBar.build(fluid, servings, fixedServings > 0 ? fixedServings : TeapotBar.CELLS);
         }
         return TeapotBar.build(fluid);
     }
@@ -551,7 +564,8 @@ public final class TeapotController extends BlockEntityController {
             data.putInt(K_STATUS, FINISHED);
             BlockEntityNbt.putItem(data, K_RESULT, result);
             data.putInt(K_SERVINGS, servings);
-            barStr = TeapotBar.build(fluid, servings);
+            if (fixedServings > 0) data.putInt(K_FIXED_SERVINGS, fixedServings);
+            barStr = TeapotBar.build(fluid, servings, fixedServings > 0 ? fixedServings : TeapotBar.CELLS);
         } else if (status != PROCESSING && fluid != null) {
             barStr = TeapotBar.build(fluid);
         } else {
@@ -571,6 +585,8 @@ public final class TeapotController extends BlockEntityController {
             fluid = (fluidStr == null || fluidStr.isEmpty()) ? null : Key.of(fluidStr);
             status = data.getInt(K_STATUS, PUT_INGREDIENT);
             servings = data.getInt(K_SERVINGS, 0);
+            fixedServings = data.getInt(K_FIXED_SERVINGS, 0);
+            if (fixedServings < 0 || fixedServings > 64) completionBlocked = true;
             Tag resultTag = data.get(K_RESULT);
             if (resultTag != null) {
                 Object nms = ItemStackUtils.parseMinecraftItem(resultTag, Config.itemDataFixerUpperFallbackVersion());
@@ -593,6 +609,7 @@ public final class TeapotController extends BlockEntityController {
         BlockEntityNbt.putItem(data, K_INPUT, input);
         BlockEntityNbt.putItem(data, K_RESULT, result);
         data.putInt(K_SERVINGS, servings);
+        data.putInt(K_FIXED_SERVINGS, fixedServings);
         tag.put(DATA_KEY, data);
     }
 
@@ -611,6 +628,8 @@ public final class TeapotController extends BlockEntityController {
         String fluidStr = data.getString(K_FLUID);
         fluid = (fluidStr == null || fluidStr.isEmpty()) ? null : Key.of(fluidStr);
         servings = data.getInt(K_SERVINGS, 0);
+        fixedServings = data.getInt(K_FIXED_SERVINGS, 0);
+        if (fixedServings < 0 || fixedServings > 64) completionBlocked = true;
         int version = Config.itemDataFixerUpperFallbackVersion();
         input = BlockEntityNbt.getItem(data, K_INPUT, version);
         result = BlockEntityNbt.getItem(data, K_RESULT, version);

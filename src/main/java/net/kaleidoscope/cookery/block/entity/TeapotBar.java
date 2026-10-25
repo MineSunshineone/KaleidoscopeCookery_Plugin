@@ -15,6 +15,10 @@ public final class TeapotBar {
     }
 
     public static String build(Key fluid, int filled) {
+        return build(fluid, filled, CELLS);
+    }
+
+    public static String build(Key fluid, int filled, int capacity) {
         FoodRecipeRegistry reg = FoodRecipeRegistry.instance();
         TeapotLiquid liquid = fluid == null ? null : reg.getTeapotLiquid(fluid);
         if (liquid == null) {
@@ -24,7 +28,7 @@ public final class TeapotBar {
             }
             return bar(def.barLeft(), def.barEmpty(), def.barEmpty(), def.barRight(), 0);
         }
-        int f = Math.max(0, Math.min(CELLS, filled));
+        int f = Math.max(0, Math.min(CELLS, (int) Math.ceil((double) CELLS * filled / Math.max(1, capacity))));
         return bar(liquid.barLeft(), liquid.barFull(), liquid.barEmpty(), liquid.barRight(), f);
     }
 

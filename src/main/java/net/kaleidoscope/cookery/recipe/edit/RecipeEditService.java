@@ -743,6 +743,7 @@ public final class RecipeEditService {
         node.put("require", draft.input().asString() + " " + draft.ingredientCount());
         node.put("result", draft.result().asString() + " " + draft.resultCount());
         if (draft.time() > 0) node.put("cooking_time", draft.time());
+        if (draft.fixedServings() > 0) node.put("fixed_servings", draft.fixedServings());
         return node;
     }
 
@@ -846,7 +847,8 @@ public final class RecipeEditService {
             String[] output = section.getNonNullString("result").trim().split("\\s+", 2);
             return new TeapotRecipe(value.id(), section.getNonNullIdentifier("fluid"), Key.of(input[0]),
                     input.length > 1 ? Integer.parseInt(input[1]) : 1, Key.of(output[0]),
-                    output.length > 1 ? Integer.parseInt(output[1]) : 1, savedInt(expanded, "time", 200));
+                    output.length > 1 ? Integer.parseInt(output[1]) : 1, savedInt(expanded, "time", 200),
+                    net.kaleidoscope.cookery.recipe.RecipeProcessingFields.optionalPositive(section, "fixed_servings"));
         }
         if (recipe instanceof ChoppingBoardRecipe value) {
             int stage = section.getInt("stage", 1);

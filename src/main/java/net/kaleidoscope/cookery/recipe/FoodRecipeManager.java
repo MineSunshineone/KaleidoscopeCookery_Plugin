@@ -724,7 +724,8 @@ public final class FoodRecipeManager {
             int time = configuredTime == 0 ? 200 : configuredTime;
 
             TeapotRecipe recipe = new TeapotRecipe(
-                    id, fluid, ingredient.item(), ingredient.count(), result.item(), result.count(), time);
+                    id, fluid, ingredient.item(), ingredient.count(), result.item(), result.count(), time,
+                    RecipeProcessingFields.optionalPositive(section, "fixed_servings"));
             boolean duplicate = duplicated(id);
             FoodRecipeRegistry.instance().registerMenuTeapot(recipe);
             RecipeSourceIndex.instance().put(kind(), id, path, target, recipe, duplicate);

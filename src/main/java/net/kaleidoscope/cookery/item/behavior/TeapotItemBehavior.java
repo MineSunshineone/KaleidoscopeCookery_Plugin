@@ -81,6 +81,8 @@ public class TeapotItemBehavior extends BlockItemBehavior {
         if (!(tag instanceof CompoundTag data) || data.getInt("status", 0) != TeapotController.FINISHED) {
             return false;
         }
+        int capacity = data.getInt("fixed_servings", 0);
+        if (capacity < 0 || capacity > 64 || data.getInt("servings", TeapotBar.CELLS) <= 0) return false;
         Tag resultTag = data.get("result");
         if (resultTag == null) {
             return false;
@@ -102,7 +104,7 @@ public class TeapotItemBehavior extends BlockItemBehavior {
         if (coaster == null || !coaster.pourInto(tea.id())) {
             return false;
         }
-        // 创造不消耗手中茶壶 其余每倒一杯扣一份(共8份) 液体条一格格清空 倒空恢复空壶
+        // 创造不消耗手中茶壶 其余每倒一杯扣一份 倒空恢复空壶
         if (!player.canInstabuild()) {
             String fluidStr = data.getString("fluid");
             Key fluidKey = (fluidStr == null || fluidStr.isEmpty()) ? null : Key.of(fluidStr);
@@ -114,7 +116,7 @@ public class TeapotItemBehavior extends BlockItemBehavior {
             } else {
                 data.putInt("servings", remaining);
                 held.setSparrowTag(data, TeapotBar.ITEM_DATA_KEY);
-                barStr = TeapotBar.build(fluidKey, remaining);
+                barStr = TeapotBar.build(fluidKey, remaining, capacity > 0 ? capacity : TeapotBar.CELLS);
             }
             held.loreComponent(List.of(
                     AdventureHelper.miniMessage().deserialize("<!i>" + barStr)));

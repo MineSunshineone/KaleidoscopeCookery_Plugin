@@ -10,6 +10,14 @@ public record TeapotRecipe(
         int ingredientCount,
         Key result,
         int resultCount,
-        int time
+        int time,
+        int fixedServings
 ) {
+    public TeapotRecipe {
+        if (fixedServings < 0 || fixedServings > 64) throw new IllegalArgumentException("fixed_servings must be 0..64");
+    }
+
+    public TeapotRecipe(Key id, Key fluid, Key input, int ingredientCount, Key result, int resultCount, int time) {
+        this(id, fluid, input, ingredientCount, result, resultCount, time, 0);
+    }
 }

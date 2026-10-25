@@ -461,8 +461,11 @@ public final class FoodRecipeRegistry {
     }
 
     public CookingPlan planTeapot(Key fluid, Key input) {
+        return planTeapot(findTeapot(fluid, input));
+    }
+
+    public CookingPlan planTeapot(TeapotRecipe recipe) {
         try {
-            TeapotRecipe recipe = findTeapot(fluid, input);
             if (recipe == null) return CookingPlan.unmatched(200);
             return new CookingPlan(true, true, recipe.id(), Math.max(1, recipe.time()), recipe.ingredientCount(), null,
                     List.of(new CookingPlan.Output(recipe.result(), recipe.resultCount(), List.of(), null)), List.of());
