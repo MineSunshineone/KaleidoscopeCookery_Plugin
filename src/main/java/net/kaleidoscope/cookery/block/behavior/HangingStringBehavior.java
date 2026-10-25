@@ -65,6 +65,7 @@ public final class HangingStringBehavior extends BukkitBlockBehavior {
 
     @Override
     public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
+        if (harvestItem == null) return InteractionResult.PASS;
         Player player = context.getPlayer();
         if (player == null || context.getHand() != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
@@ -169,12 +170,13 @@ public final class HangingStringBehavior extends BukkitBlockBehavior {
             Property<Boolean> isHead = BlockBehaviorFactory.getProperty(path, block, "is_head", Boolean.class);
             Property<Boolean> sheared = BlockBehaviorFactory.getProperty(path, block, "sheared", Boolean.class);
             String item = BehaviorConfig.getString(section, null, "harvest_item", "harvest-item");
-            if (item == null) {
+            boolean harvestEnabled = BehaviorConfig.getBoolean(section, true, "harvest_enabled", "harvest-enabled");
+            if (harvestEnabled && item == null) {
                 throw new IllegalArgumentException("hanging_string 缺少 harvest_item");
             }
             int amount = BehaviorConfig.getInt(section, DEFAULT_AMOUNT, "harvest_amount", "harvest-amount");
             String sound = BehaviorConfig.getString(section, DEFAULT_SOUND, "harvest_sound", "harvest-sound");
-            return new HangingStringBehavior(block, isHead, sheared, Key.of(item), amount, Key.of(sound));
+            return new HangingStringBehavior(block, isHead, sheared, harvestEnabled ? Key.of(item) : null, amount, Key.of(sound));
         }
     }
 }

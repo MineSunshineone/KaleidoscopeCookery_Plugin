@@ -33,6 +33,7 @@ public final class StoveController extends BlockEntityController {
 
     @Override
     public <C extends BlockEntityController> BlockEntityTicker<C> createAsyncBlockEntityTicker(CEWorld world, ImmutableBlockState blockState) {
+        if (!BlockStates.value(blockState, behavior.getLitProperty(), false)) return null;
         return createTickerHelper(StoveController::tick);
     }
 

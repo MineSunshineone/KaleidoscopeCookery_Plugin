@@ -17,6 +17,8 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.entity.player.Player;
+import net.momirealms.craftengine.core.entity.EquipmentSlot;
+import net.momirealms.craftengine.core.world.context.BlockPlaceContext;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
@@ -30,7 +32,6 @@ import net.momirealms.craftengine.proxy.minecraft.world.level.material.FluidsPro
 import net.kaleidoscope.cookery.util.BehaviorConfig;
 import net.kaleidoscope.cookery.util.Hands;
 import net.kaleidoscope.cookery.util.InteractGuard;
-import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.kaleidoscope.cookery.item.ItemKeys;
 import net.kaleidoscope.cookery.item.ItemMatch;
 import net.kaleidoscope.cookery.item.KitchenShovel;
@@ -43,7 +44,7 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
             ItemKeys.GOLDEN_SHOVEL, ItemKeys.DIAMOND_SHOVEL, ItemKeys.NETHERITE_SHOVEL
     };
 
-    private static final Key IGNITE_FIRE_CHARGE_SOUND = Key.of("minecraft:entity.firework_rocket.blast");
+    private static final Key IGNITE_FIRE_CHARGE_SOUND = Key.of("minecraft:item.firecharge.use");
     private static final Key IGNITE_FLINT_SOUND = Key.of("minecraft:item.flintandsteel.use");
     private static final Key EXTINGUISH_SOUND = Key.of("minecraft:block.fire.extinguish");
     private static final float SOUND_VOLUME = 1.0f;
@@ -57,10 +58,23 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
     private Property<Boolean> litProperty;
     private Property<Direction> facingProperty;
     private int controllerId;
+    private final java.lang.reflect.Method rainAt, projectileAllowed, hitPosition, bukkitEntity, onFire;
 
     public StoveBehavior(BlockDefinition blockDefinition, Property<Boolean> litProperty) {
         super(blockDefinition);
         this.litProperty = litProperty;
+        try {
+            Class<?> level = Class.forName("net.minecraft.world.level.Level"), pos = Class.forName("net.minecraft.core.BlockPos");
+            rainAt = level.getMethod("isRainingAt", pos);
+            Class<?> projectile = Class.forName("net.minecraft.world.entity.projectile.Projectile");
+            java.lang.reflect.Method allowed;
+            try { allowed = projectile.getMethod("mayInteract", Class.forName("net.minecraft.server.level.ServerLevel"), pos); }
+            catch (NoSuchMethodException older) { allowed = projectile.getMethod("mayInteract", level, pos); }
+            projectileAllowed = allowed;
+            hitPosition = Class.forName("net.minecraft.world.phys.BlockHitResult").getMethod("getBlockPos");
+            Class<?> entity = Class.forName("net.minecraft.world.entity.Entity");
+            bukkitEntity = entity.getMethod("getBukkitEntity"); onFire = entity.getMethod("isOnFire");
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Native stove environment API unavailable", error); }
     }
 
     @Override
@@ -81,6 +95,11 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
         return facingProperty;
     }
 
+    @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
+        if (facingProperty != null) state = state.with(facingProperty, context.getHorizontalDirection().opposite());
+        return state.with(litProperty, false);
+    }
+
     @Override
     public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         Player player = context.getPlayer();
@@ -98,7 +117,7 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
         // 点火 打火石/火焰弹 工具副手优先
         InteractionHand igniteHand = Hands.toolHand(player, this::isIgniteItem);
         Item igniteItem = player.getItemInHand(igniteHand);
-        if (isIgniteItem(igniteItem)) {
+        if (!state.get(litProperty) && isIgniteItem(igniteItem)) {
             return handleIgnite(context, state, player, igniteHand, igniteItem);
         }
 
@@ -115,8 +134,7 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
 
     private InteractionResult handleIgnite(UseOnContext context, ImmutableBlockState state, Player player,
                                           InteractionHand hand, Item igniteItem) {
-        boolean newLit = !state.get(litProperty);
-        ImmutableBlockState newState = state.with(litProperty, newLit);
+        ImmutableBlockState newState = state.with(litProperty, true);
 
         LevelWriterProxy.INSTANCE.setBlock(
                 context.getLevel().minecraftWorld(),
@@ -126,30 +144,22 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
         );
 
         boolean fireCharge = ItemMatch.is(igniteItem, ItemKeys.FIRE_CHARGE);
-        if (newLit) {
-            KaleidoscopeAdvancements.recordEvent(player, "lit_the_stove");
-            context.getLevel().playBlockSound(
-                    new Vec3d(context.getClickedPos().x() + 0.5, context.getClickedPos().y() + 0.5, context.getClickedPos().z() + 0.5),
-                    fireCharge ? IGNITE_FIRE_CHARGE_SOUND : IGNITE_FLINT_SOUND,
-                    SOUND_VOLUME, SOUND_PITCH
-            );
-            // 火焰弹点火消耗一个 创造不扣
-            if (fireCharge) {
-                InventoryUtils.shrinkHeld(player, igniteItem, 1);
-            }
-        } else {
-            context.getLevel().playBlockSound(
-                    new Vec3d(context.getClickedPos().x() + 0.5, context.getClickedPos().y() + 0.5, context.getClickedPos().z() + 0.5),
-                    Key.of("minecraft:block.fire.extinguish"),
-                    1.0f, 1.0f
-            );
-        }
+        KaleidoscopeAdvancements.recordEvent(player, "lit_the_stove");
+        context.getLevel().playBlockSound(
+                new Vec3d(context.getClickedPos().x() + 0.5, context.getClickedPos().y() + 0.5, context.getClickedPos().z() + 0.5),
+                fireCharge ? IGNITE_FIRE_CHARGE_SOUND : IGNITE_FLINT_SOUND,
+                SOUND_VOLUME, .8f + java.util.concurrent.ThreadLocalRandom.current().nextFloat() * .4f);
+        if (fireCharge) igniteItem.count(Math.max(0, igniteItem.count() - 1));
+        else igniteItem.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 
         player.swingHand(hand);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
     private InteractionResult handleExtinguish(UseOnContext context, ImmutableBlockState state, Player player, InteractionHand hand) {
+        Item tool = player.getItemInHand(hand);
+        if (KitchenShovel.is(tool, kitchenShovelItem) && KitchenShovel.hasOil(tool, kitchenShovelOilModel))
+            KitchenShovel.setHasOil(tool, false, kitchenShovelItem, kitchenShovelOilModel);
         ImmutableBlockState newState = state.with(litProperty, false);
         LevelWriterProxy.INSTANCE.setBlock(
                 context.getLevel().minecraftWorld(),
@@ -160,8 +170,9 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
         context.getLevel().playBlockSound(
                 new Vec3d(context.getClickedPos().x() + 0.5, context.getClickedPos().y() + 0.5, context.getClickedPos().z() + 0.5),
                 EXTINGUISH_SOUND,
-                SOUND_VOLUME, SOUND_PITCH
+                .5f, 2.6f + (java.util.concurrent.ThreadLocalRandom.current().nextFloat() - java.util.concurrent.ThreadLocalRandom.current().nextFloat()) * .8f
         );
+        tool.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         player.swingHand(hand);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
@@ -183,11 +194,13 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
         }
 
         ImmutableBlockState state = optionalCustomState.get();
+        // Source-style definitions use random ticks; keep precipitation compatibility for older kitchen packs.
+        if (state.settings().isRandomlyTicking()) return;
         if (!state.get(litProperty)) {
             return;
         }
 
-        if (precipitation != null && !precipitation.toString().equals("NONE")) {
+        if (precipitation != null && precipitation.toString().equals("RAIN")) {
             extinguishStove(level, pos, state);
         }
     }
@@ -229,6 +242,37 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
                 newState.customBlockState().minecraftState(),
                 3
         );
+        var at = LocationUtils.fromBlockPos(pos);
+        net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.getWorld(level)
+                .playSound(new org.bukkit.Location(net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.getWorld(level), at.x()+.5, at.y()+.5, at.z()+.5),
+                        org.bukkit.Sound.BLOCK_FIRE_EXTINGUISH, 1, 1);
+    }
+
+    @Override public void randomTick(Object block, Object[] args) {
+        var state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
+        if (state == null || !state.get(litProperty)) return;
+        try { if ((boolean) rainAt.invoke(args[1], LocationUtils.above(args[2]))) extinguishStove(args[1], args[2], state); }
+        catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot check stove rain", error); }
+    }
+
+    @Override public void onProjectileHit(Object block, Object[] args) {
+        var state = BlockStateUtils.getOptionalCustomBlockState(args[1]).orElse(null);
+        if (state == null || state.get(litProperty)) return;
+        try {
+            if (!(bukkitEntity.invoke(args[3]) instanceof org.bukkit.entity.Projectile projectile)
+                    || !org.bukkit.Bukkit.isOwnedByCurrentRegion(projectile) || !(boolean) onFire.invoke(args[3])) return;
+            Object pos = hitPosition.invoke(args[2]); var at = LocationUtils.fromBlockPos(pos);
+            var world = net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.getWorld(args[0]);
+            var location = new org.bukkit.Location(world, at.x(), at.y(), at.z());
+            if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(location) || !(boolean) projectileAllowed.invoke(args[3], args[0], pos)) return;
+            var cause = projectile instanceof org.bukkit.entity.Fireball ? org.bukkit.event.block.BlockIgniteEvent.IgniteCause.FIREBALL : org.bukkit.event.block.BlockIgniteEvent.IgniteCause.ARROW;
+            if (!new org.bukkit.event.block.BlockIgniteEvent(location.getBlock(), cause, projectile).callEvent()) return;
+            if (BlockGetterProxy.INSTANCE.getBlockState(args[0], pos) != args[1]) return;
+            if (LevelWriterProxy.INSTANCE.setBlock(args[0], pos, state.with(litProperty, true).customBlockState().minecraftState(), 3)
+                    && projectile.getShooter() instanceof org.bukkit.entity.Player shooter)
+                net.kaleidoscope.cookery.util.FoliaUtil.runEntity(shooter, () -> KaleidoscopeAdvancements.recordEvent(
+                        net.momirealms.craftengine.bukkit.api.BukkitAdaptor.adapt(shooter), "lit_the_stove"));
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot ignite stove from projectile", error); }
     }
 
     private boolean isExtinguishItem(Item item) {
@@ -238,9 +282,7 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
                 return true;
             }
         }
-        // 沾了油的锅铲拍不灭火
-        return KitchenShovel.is(item, kitchenShovelItem)
-                && !KitchenShovel.hasOil(item, kitchenShovelOilModel);
+        return KitchenShovel.is(item, kitchenShovelItem);
     }
 
     private static class Factory implements BlockBehaviorFactory<StoveBehavior> {
