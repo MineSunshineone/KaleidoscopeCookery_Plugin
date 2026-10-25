@@ -56,6 +56,7 @@ public final class FoodRecipeRegistry {
     private static final class State {
         boolean frozen;
         List<FlexFoodRecipe> flexRecipes = new ArrayList<>();
+        List<ExactFoodRecipe> exactRecipes = new ArrayList<>();
         List<FlexFoodRecipe> menuFlexRecipes = new ArrayList<>();
         double minFlexScore = DEFAULT_MIN_FLEX_SCORE;
         List<AccurateFoodRecipe> accurateRecipes = new ArrayList<>();
@@ -83,6 +84,7 @@ public final class FoodRecipeRegistry {
         State copy() {
             State copy = new State();
             copy.flexRecipes.addAll(flexRecipes); copy.menuFlexRecipes.addAll(menuFlexRecipes);
+            copy.exactRecipes.addAll(exactRecipes);
             copy.accurateRecipes.addAll(accurateRecipes); copy.menuAccurateRecipes.addAll(menuAccurateRecipes);
             copy.accurateIndex.putAll(accurateIndex);
             copy.choppingRecipes.addAll(choppingRecipes); copy.menuChoppingRecipes.addAll(menuChoppingRecipes);
@@ -102,6 +104,7 @@ public final class FoodRecipeRegistry {
 
         State freeze(FoodGroupView matchingGroups) {
             flexRecipes = sourceOrdered(flexRecipes); menuFlexRecipes = sourceOrdered(menuFlexRecipes);
+            exactRecipes = exactRecipes.stream().sorted(Comparator.comparing(recipe -> recipe.id().asString())).toList();
             accurateRecipes = sourceOrdered(accurateRecipes); menuAccurateRecipes = sourceOrdered(menuAccurateRecipes);
             choppingRecipes = sourceOrdered(choppingRecipes); menuChoppingRecipes = sourceOrdered(menuChoppingRecipes);
             teapotRecipes = sourceOrdered(teapotRecipes); menuTeapotRecipes = sourceOrdered(menuTeapotRecipes);
@@ -124,6 +127,7 @@ public final class FoodRecipeRegistry {
             for (FlexFoodRecipe recipe : carrierRecipes == null ? flexRecipes : carrierRecipes) {
                 if (recipe.carrier() != null) carrierMap.putIfAbsent(recipe.result(), recipe.carrier());
             }
+            for (ExactFoodRecipe recipe : exactRecipes) if (recipe.carrier() != null) carrierMap.putIfAbsent(recipe.result(), recipe.carrier());
             carrierMap.putAll(configuredCarriers); carriers = Map.copyOf(carrierMap);
             groups = matchingGroups;
             Map<FlexFoodRecipe, FlexMatcher.Ideal> ideals = new IdentityHashMap<>();
@@ -415,6 +419,8 @@ public final class FoodRecipeRegistry {
     public CookingPlan planFlex(ApplianceType type, List<Key> inputs, Key liquid, int defaultWork) {
         try {
             State view = state();
+            ExactFoodRecipe exact = findExact(view, type, inputs, liquid);
+            if (exact != null) return exact.plan(defaultWork);
             FlexMatcher.Match match = match(view, type, inputs, liquid);
             if (match == null) return CookingPlan.unmatched(defaultWork);
             FlexFoodRecipe recipe = match.recipe();
@@ -425,6 +431,33 @@ public final class FoodRecipeRegistry {
         } catch (RuntimeException malformedRecipe) {
             return CookingPlan.invalid();
         }
+    }
+
+    private static ExactFoodRecipe findExact(State view, ApplianceType type, List<Key> inputs, Key liquid) {
+        for (ExactFoodRecipe recipe : view.exactRecipes) if (recipe.matches(type, inputs, liquid)) return recipe;
+        return null;
+    }
+
+    public Optional<ExactFoodRecipe> findExactRecipe(ApplianceType type, List<Key> inputs, Key liquid) {
+        return Optional.ofNullable(findExact(state(), type, inputs, liquid));
+    }
+
+    public List<ExactFoodRecipe> exactRecipes(ApplianceType type) {
+        return state().exactRecipes.stream().filter(recipe -> recipe.cook() == type).toList();
+    }
+
+    public void clearExact(ApplianceType type) {
+        atomicUpdate(() -> state().exactRecipes.removeIf(recipe -> recipe.cook() == type));
+    }
+
+    public void registerExact(ExactFoodRecipe recipe) {
+        atomicUpdate(() -> {
+            State view = state();
+            if (view.exactRecipes.stream().anyMatch(existing -> existing.cook() == recipe.cook() && existing.id().equals(recipe.id())))
+                throw new IllegalArgumentException("Duplicate exact cooking recipe: " + recipe.id());
+            view.exactRecipes.add(recipe);
+            for (Set<Key> alternatives : recipe.ingredients()) view.allowed.computeIfAbsent(recipe.cook(), ignored -> new LinkedHashSet<>()).addAll(alternatives);
+        });
     }
 
     public CookingPlan planTeapot(Key fluid, Key input) {
@@ -1100,6 +1133,8 @@ public final class FoodRecipeRegistry {
     // 同上 但按当前汤底桶 id 过滤 配方声明 liquids 时当前汤底须命中其一 炒锅传 null 即可
     public Optional<FoodRecipeResult> cookFlex(ApplianceType type, List<Key> ingredientIds, Key liquid) {
         State view = state();
+        ExactFoodRecipe exact = findExact(view, type, ingredientIds, liquid);
+        if (exact != null) return exact.plan(1).buildResult();
         FlexMatcher.Match match = match(view, type, ingredientIds, liquid);
         if (match == null) {
             return Optional.empty();

@@ -40,6 +40,8 @@ public final class FoodRecipeManager {
     public static final LoadingStage STOCK_FOOD_RAW = new LoadingStage("stock food raw");
     public static final LoadingStage POT_FLEX_FOODS = new LoadingStage("pot flex foods");
     public static final LoadingStage STOCK_FLEX_FOODS = new LoadingStage("stock flex foods");
+    public static final LoadingStage POT_EXACT_FOODS = new LoadingStage("pot exact foods");
+    public static final LoadingStage STOCK_EXACT_FOODS = new LoadingStage("stock exact foods");
     public static final LoadingStage ACCURATE_FOODS = new LoadingStage("accurate foods");
     public static final LoadingStage CHOPPING_BOARD_RAWS = new LoadingStage("chopping board raws");
     public static final LoadingStage TEAPOT_LIQUID = new LoadingStage("teapot liquid");
@@ -64,6 +66,8 @@ public final class FoodRecipeManager {
         CraftEngine.instance().packManager().registerConfigSectionParser(new StockFoodRawParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new PotFlexFoodsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new StockFlexFoodsParser());
+        CraftEngine.instance().packManager().registerConfigSectionParser(new ExactFoodsParser(ApplianceType.POT));
+        CraftEngine.instance().packManager().registerConfigSectionParser(new ExactFoodsParser(ApplianceType.STOCKPOT));
         CraftEngine.instance().packManager().registerConfigSectionParser(new AccurateFoodsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new ChoppingBoardRawsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new TeapotLiquidParser());
@@ -94,7 +98,7 @@ public final class FoodRecipeManager {
         @Override public Key type() { return Key.of("kaleidoscopecookery:recipe_snapshot_publish"); }
         @Override public LoadingStage loadingStage() { return RECIPE_LOAD_END; }
         @Override public List<LoadingStage> dependencies() {
-            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, ACCURATE_FOODS,
+            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, POT_EXACT_FOODS, STOCK_EXACT_FOODS, ACCURATE_FOODS,
                     CHOPPING_BOARD_RAWS, TEAPOT_LIQUID, TEA_CUP, TEAPOT_RESULT,
                     net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS,
                     FoodGroups.EQUIVALENT_FOODS, FoodGroups.SEASONINGS, DishCarriers.DISH_CARRIERS);
@@ -450,6 +454,37 @@ public final class FoodRecipeManager {
     }
 
     // 清空某器具的模糊配方前先摘掉它们的来源登记 避免重载后残留指向旧文件
+    private static final class ExactFoodsParser extends IdSectionConfigParser {
+        private final ApplianceType cook;
+        private int count;
+        ExactFoodsParser(ApplianceType cook) { this.cook = cook; }
+        @Override public Key type() { return Key.of("kaleidoscopecookery:" + sectionId()[0]); }
+        @Override public String[] sectionId() { return cook == ApplianceType.POT ? new String[]{"pot_exact_foods", "pot-exact-foods"} : new String[]{"stock_exact_foods", "stock-exact-foods"}; }
+        @Override public LoadingStage loadingStage() { return cook == ApplianceType.POT ? POT_EXACT_FOODS : STOCK_EXACT_FOODS; }
+        @Override public List<LoadingStage> dependencies() { return List.of(RECIPE_LOAD_BEGIN, LoadingStages.ITEM, cook == ApplianceType.POT ? POT_FOOD_RAW : STOCK_FOOD_RAW); }
+        @Override public int count() { return count; }
+        @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(trackRecipeLoadErrors(handler)); }
+        @Override public void preProcess() { count = 0; clearIdToPath(); FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().clearExact(cook)); }
+        @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection section) {
+            List<Set<Key>> ingredients = section.getStringList("ingredients").stream().map(group -> {
+                Set<Key> options = new LinkedHashSet<>();
+                for (String option : group.split("\\|", -1)) {
+                    if (option.isBlank()) throw new IllegalArgumentException(section.path() + " has an empty ingredient alternative");
+                    options.add(Key.of(option.trim()));
+                }
+                return Set.copyOf(options);
+            }).toList();
+            Key carrier = Key.of(section.getString("carrier", "minecraft:air"));
+            ExactFoodRecipe recipe = new ExactFoodRecipe(id, section.getNonNullIdentifier("result"), cook, ingredients,
+                    cook == ApplianceType.STOCKPOT ? section.getStringList("liquid").stream().map(Key::of).toList() : List.of(),
+                    carrier.equals(AIR) ? null : carrier, section.getInt("count", 1),
+                    RecipeProcessingFields.optionalPositive(section, "cooking_time", "cooking-time"),
+                    RecipeProcessingFields.optionalPositive(section, "stir_fry_count", "stir-fry-count"));
+            FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().registerExact(recipe));
+            count++;
+        }
+    }
+
     static final class PotFlexFoodsParser extends CookeryIdParser {
         PotFlexFoodsParser() {
             super(POT_FLEX_FOODS, List.of(POT_FOOD_RAW), RecipeSourceIndex.Kind.POT_FLEX,
