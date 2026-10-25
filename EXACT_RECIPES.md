@@ -36,10 +36,12 @@ stock_exact_foods:
 - 每一行代表一个原料槽，最多9槽。重复原料写重复行，替代材料用 `|` 分隔；必须完全匹配数量，不接受多余材料。交叉替代组使用完整匹配，不会因贪心分配漏掉有效组合。
 - 产物数量使用 `count`，不会按比例或品质再次缩放，也不会给精确配方附加 flex 品质。高汤锅当前最多9份，炒锅最多64份。
 - `carrier` 缺省或为 `minecraft:air` 时为空手盛出；高汤锅 `liquid` 使用汤底流体ID，例如 `minecraft:water`，不是桶ID。
-- 高汤锅使用 `cooking_time`；炒锅目前仍使用厨房插件的 `stir_fry_count` 完成机制。炒锅的 `cooking_time` 保留为来源信息，尚未接原 Mod 的独立倒计时，不能据此宣称原加工过程已完全还原。
+- 高汤锅使用 `cooking_time`；新开炒的精确炒锅配方独立计算加工时间和翻炒次数。倒油后计60秒有火备料时间，到期时若完整匹配精确配方便自动开炒，也可用锅铲提前开始；开炒的第一铲计入翻炒次数。备料结束时没有精确匹配则保留原灵活配方的手动开炒方式，不自动消耗空锅的油。
+- 正式开炒后锁定原料，倒计时不受翻炒动画影响，动画也不作为精确配方连续翻炒的冷却；停火暂停，达到翻炒次数仍须等 `cooking_time` 结束。次数不足得到一份迷之炒菜，次数足够得到固定产量；两者都有原版40秒有火盛出窗口，随后进入20秒烧焦期。配方中的0次翻炒也有效。出锅容器和交互仍沿用插件原接口，未改为原Mod整锅一次盛出的方式。
+- 精确批次的剩余时间、翻炒要求与产物计划一同存档，配置重载不改变已开炒批次；时间数据损坏时暂停并保留原料。没有新计时字段的旧批次继续走原翻炒完成机制。原灵活配方的加工时长和出锅窗口保持现有配置。
 - 配方参与现有不可变注册表快照、配置加载回滚和持久化 `CookingPlan`，不修改旧批次的已保存计划。所有可替代原料都会进入对应厨具白名单。
 - 同时匹配的精确配方按ID排序选择。新类型暂不进入旧 flex 配方编辑菜单；可用CE配置和 `FoodRecipeRegistry.exactRecipes(type)` 查询，专用编辑界面仍待补充。
 
 来源对照：[原 Mod 1.21.1 NeoForge 分支](https://github.com/KaleidoscopeMods/KaleidoscopeCookery/tree/4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c)，重点是 `PotRecipe`、`StockpotRecipe`、`BaseRecipe` 的9槽精确匹配和固定结果。该扩展没有用比例缩放代替这些规则。
 
-验证源码按本仓库约定放在外部：`../KaleidoscopeAddons_Plugin/tools/kitchen_checks/`。使用 `gradlew -I ../KaleidoscopeAddons_Plugin/tools/kitchen_checks/kitchen-checks.init.gradle exactRecipeCheck exactProbeJar` 可运行规则检查并生成临时探针；探针不进入厨房正式JAR。
+验证源码按本仓库约定放在外部：`../KaleidoscopeAddons_Plugin/tools/kitchen_checks/`。使用 `gradlew -I ../KaleidoscopeAddons_Plugin/tools/kitchen_checks/kitchen-checks.init.gradle exactRecipeCheck exactPotCookingCheck exactProbeJar` 可运行规则检查并生成临时探针；探针不进入厨房正式JAR。`kitchenexactprobe`核对来源配方；`kitchenpotprobe`仅允许在带验证标记、23366端口的空白本地实例由控制台执行，在所属区域测试临时炒锅并清理。它不是玩家操作、真正区块卸载或跨区域压力测试。

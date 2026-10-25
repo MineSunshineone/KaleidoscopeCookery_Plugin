@@ -31,7 +31,7 @@ public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<K
         return false;
     }
     public CookingPlan plan(int defaultWork) {
-        // shortcut: pot countdown remains a controller gap; cookingTime is retained but pot work currently follows the kitchen's stir model.
+        // The exact pot controller snapshots time and zero-stir recipes separately from the legacy work field.
         int work = cook == ApplianceType.POT ? stirFryCount : cookingTime;
         return new CookingPlan(true, true, id, work > 0 ? work : Math.max(1, defaultWork), ingredients.size(), carrier,
                 List.of(new CookingPlan.Output(result, resultCount, List.of(), null)), List.of());

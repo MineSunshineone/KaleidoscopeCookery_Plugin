@@ -33,6 +33,7 @@ import net.kaleidoscope.cookery.recipe.ApplianceFoodRegistry;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
 import net.kaleidoscope.cookery.recipe.FoodRecipeResult;
 import net.kaleidoscope.cookery.recipe.CookingPlan;
+import net.kaleidoscope.cookery.recipe.ExactFoodRecipe;
 import net.kaleidoscope.cookery.util.Localization;
 import net.kaleidoscope.cookery.util.EventUtils;
 import net.kaleidoscope.cookery.util.FoliaUtil;
@@ -69,6 +70,7 @@ public class PotController extends BlockEntityController {
     private static final String K_PROCESSING_PLAN = "processing_plan";
     private static final String K_STIR_ANIMATION_TICKS = "stir_animation_ticks";
     private static final String K_PROCESSING_BLOCKED = "processing_blocked";
+    private static final String K_EXACT_COOKING = "exact_cooking";
     private static final int STIR_ANIMATION_TICKS = 24;
     private static final Key DAMAGE_GENERIC = Key.of("minecraft:generic");
     private static final Key SOUND_FIRE_AMBIENT = Key.of("minecraft:block.fire.ambient");
@@ -86,6 +88,7 @@ public class PotController extends BlockEntityController {
     private int stirAnimationTicks;
     private Player stirringPlayer;
     private CookingPlan cookingPlan;
+    private ExactPotCooking exactCooking;
     private boolean processingBlocked;
     private boolean hasOil = false;
     private int stirFryCount = 0;
@@ -121,11 +124,35 @@ public class PotController extends BlockEntityController {
     }
 
     public void tick() {
-        if (stage == PotStage.IDLE) return;
+        if (processingBlocked) return;
+        if (stage == PotStage.IDLE) {
+            if (hasOil && currentTick > 0 && hasHeatBelow()) {
+                currentTick--;
+                blockEntity.world.blockEntityChanged(blockEntity.pos);
+                if (currentTick == 0) {
+                    // shortcut: automatic preparation applies only to exact recipes; legacy flex pots retain manual startup.
+                    FoodRecipeRegistry.instance().findExactRecipe(ApplianceType.POT,
+                            ingredients.stream().map(Item::id).toList(), null).ifPresent(this::startExactCooking);
+                }
+            }
+            return;
+        }
 
         // 翻炒逻辑随已加载厨具 tick，展示任务/玩家追踪不能取消出锅判定。
         if (stage == PotStage.COOKING) {
-            if (processingBlocked) return;
+            if (exactCooking != null) {
+                if (stirAnimationTicks > 0) stirAnimationTicks--;
+                animating = stirAnimationTicks > 0;
+                boolean hasHeat = hasHeatBelow();
+                boolean finished = exactCooking.tick(hasHeat);
+                if (hasHeat) {
+                    blockEntity.world.blockEntityChanged(blockEntity.pos);
+                    if (exactCooking.remainingTicks() % 20 == 0) playCookingSound();
+                }
+                if (finished) completeCooking(null);
+                stirringPlayer = null;
+                return;
+            }
             if (stirAnimationTicks > 0 && --stirAnimationTicks > 0) return;
             if (animating) {
                 animating = false;
@@ -144,16 +171,17 @@ public class PotController extends BlockEntityController {
         }
 
         if (stage == PotStage.DONE || stage == PotStage.BURNT) {
-            if (heatCheckTick++ % 20 == 0) heated = hasHeatBelow();
+            if (exactCooking != null || heatCheckTick++ % 20 == 0) heated = hasHeatBelow();
             if (!heated) return;
         }
         if (currentTick <= 0) return;
         currentTick--;
+        if (exactCooking != null) blockEntity.world.blockEntityChanged(blockEntity.pos);
 
         if (currentTick % 20 == 0) {
             playCookingSound();
             if (stage == PotStage.BURNT) {
-                int newBrightness = PotElement.burntBrightness(currentTick, behavior.burntToCharcoalTime);
+                int newBrightness = PotElement.burntBrightness(currentTick, burntToCharcoalTime());
                 if (newBrightness != lastSentBrightness) {
                     lastSentBrightness = newBrightness;
                     refreshDynamicElement((e, p) -> e.updateBrightness(p, newBrightness));
@@ -181,7 +209,7 @@ public class PotController extends BlockEntityController {
         cookedDishCount = Math.max(1, prevCount);
 
         stage = PotStage.BURNT;
-        currentTick = behavior.burntToCharcoalTime;
+        currentTick = burntToCharcoalTime();
         lastSentBrightness = -1;
         updateBlockState();
         blockEntity.updateConstantRenderers();
@@ -226,7 +254,7 @@ public class PotController extends BlockEntityController {
     public enum StirResult { OK, IDLE, DENIED }
 
     public StirResult stirFry(boolean hasHeatSource, Player player) {
-        if (stage == PotStage.DONE || stage == PotStage.BURNT || animating || ingredients.isEmpty()) {
+        if (stage == PotStage.DONE || stage == PotStage.BURNT || (animating && exactCooking == null) || ingredients.isEmpty()) {
             return StirResult.IDLE;
         }
         if (processingBlocked) return StirResult.DENIED;
@@ -273,11 +301,32 @@ public class PotController extends BlockEntityController {
 
     private void ensureCookingPlan() {
         if (cookingPlan == null) {
+            if (exactCooking != null) {
+                blockProcessing();
+                cookingPlan = CookingPlan.invalid();
+                return;
+            }
+            if (stage == PotStage.IDLE && stirFryCount == 0) {
+                ExactFoodRecipe exact = FoodRecipeRegistry.instance().findExactRecipe(ApplianceType.POT,
+                        ingredients.stream().map(Item::id).toList(), null).orElse(null);
+                if (exact != null) {
+                    startExactCooking(exact);
+                    return;
+                }
+            }
             cookingPlan = FoodRecipeRegistry.instance().planFlex(ApplianceType.POT,
                     ingredients.stream().map(Item::id).toList(), null, Math.max(1, behavior.stirFryCount));
             // 旧档已翻炒的批次仍沿用原厨具默认阈值。
             if (stirFryCount > 0) cookingPlan = cookingPlan.withWorkRequired(Math.max(1, behavior.stirFryCount));
         }
+    }
+
+    private void startExactCooking(ExactFoodRecipe recipe) {
+        cookingPlan = recipe.plan(behavior.stirFryCount);
+        exactCooking = new ExactPotCooking(recipe.cookingTime(), recipe.stirFryCount());
+        currentTick = 0;
+        stage = PotStage.COOKING;
+        blockEntity.world.blockEntityChanged(blockEntity.pos);
     }
 
     private void blockProcessing() {
@@ -297,8 +346,9 @@ public class PotController extends BlockEntityController {
             blockProcessing();
             return;
         }
-        FoodRecipeResult fr = cookingPlan.matched() ? cookingPlan.buildResult().orElse(null) : null;
-        if (cookingPlan.matched() && fr == null) {
+        boolean underStirred = exactCooking != null && !exactCooking.enoughStirs(stirFryCount);
+        FoodRecipeResult fr = cookingPlan.matched() && !underStirred ? cookingPlan.buildResult().orElse(null) : null;
+        if (cookingPlan.matched() && !underStirred && fr == null) {
             blockProcessing();
             return;
         }
@@ -317,12 +367,14 @@ public class PotController extends BlockEntityController {
 
         this.stirFryCount = 0;
         this.hasOil = false;
+        this.animating = false;
+        this.stirAnimationTicks = 0;
 
         if (fr != null) {
             result = fr.item().count(fr.count());
             resultCarrier = fr.carrier();
             stage = PotStage.DONE;
-            currentTick = behavior.cookDoneTime;
+            currentTick = exactCooking == null ? behavior.cookDoneTime : ExactPotCooking.TAKEOUT_TICKS;
             // 出锅时才提示要拿什么盛 开炒前不提示 那会逼着每次都去查一遍配方表
             if (triggerPlayer != null) {
                 notifyCooker(triggerPlayer, resultCarrier == null
@@ -333,8 +385,8 @@ public class PotController extends BlockEntityController {
         } else {
             result = failed.count(1);
             resultCarrier = result.isEmpty() ? null : behavior.failedResultCarrier;
-            stage = PotStage.BURNT;
-            currentTick = behavior.burntToCharcoalTime;
+            stage = exactCooking == null ? PotStage.BURNT : PotStage.DONE;
+            currentTick = exactCooking == null ? behavior.burntToCharcoalTime : ExactPotCooking.TAKEOUT_TICKS;
             lastSentBrightness = -1;
             if (triggerPlayer != null) notifyCooker(triggerPlayer, Localization.component(MessageKeys.POT_ALL_BURNT));
         }
@@ -359,6 +411,7 @@ public class PotController extends BlockEntityController {
 
     // 返回是否真的收下 一键投料据此决定扣不扣背包 拒收还扣就是凭空销毁材料
     public boolean addIngredient(Item item, boolean hasHeatSource, Player player) {
+        if (stage == PotStage.COOKING && exactCooking != null && !processingBlocked) return false;
         if (!ApplianceFoodRegistry.instance().isAllowed(ApplianceType.POT, item.id())) {
             if (player != null) player.sendActionBar(Localization.component(MessageKeys.POT_NOT_INGREDIENT));
             return false;
@@ -367,6 +420,7 @@ public class PotController extends BlockEntityController {
             return false;
         }
         stirFryCount = 0;
+        if (exactCooking != null || processingBlocked) { stage = PotStage.IDLE; currentTick = 0; exactCooking = null; }
         cookingPlan = null;
         processingBlocked = false;
         int index = ingredients.size();
@@ -378,6 +432,7 @@ public class PotController extends BlockEntityController {
     }
 
     public Item extractItem(Player player) {
+        if (stage == PotStage.COOKING && exactCooking != null && !processingBlocked) return null;
         if (stage == PotStage.DONE || stage == PotStage.BURNT || animating || ingredients.isEmpty()) return null;
         if (this.hasOil && player != null) {
             org.bukkit.entity.Player bukkitPlayer = (org.bukkit.entity.Player) player.platformPlayer();
@@ -388,6 +443,7 @@ public class PotController extends BlockEntityController {
             }
         }
         stirFryCount = 0;
+        if (exactCooking != null || processingBlocked) { stage = PotStage.IDLE; currentTick = 0; exactCooking = null; }
         cookingPlan = null;
         processingBlocked = false;
         int index = ingredients.size() - 1;
@@ -404,6 +460,7 @@ public class PotController extends BlockEntityController {
         stirAnimationTicks = 0;
         stirringPlayer = null;
         cookingPlan = null;
+        exactCooking = null;
         processingBlocked = false;
         ingredients.clear();
         hasOil = false;
@@ -450,7 +507,9 @@ public class PotController extends BlockEntityController {
     public void setHasOil(boolean hasOil) {
         if (this.hasOil != hasOil) {
             this.hasOil = hasOil;
+            if (stage == PotStage.IDLE) currentTick = hasOil ? ExactPotCooking.PREPARATION_TICKS : 0;
             updateBlockState();
+            blockEntity.world.blockEntityChanged(blockEntity.pos);
         }
     }
 
@@ -535,11 +594,11 @@ public class PotController extends BlockEntityController {
     }
 
     public int currentTick() {
-        return currentTick;
+        return stage == PotStage.COOKING && exactCooking != null ? exactCooking.remainingTicks() : currentTick;
     }
 
     public int burntToCharcoalTime() {
-        return behavior.burntToCharcoalTime;
+        return exactCooking == null ? behavior.burntToCharcoalTime : ExactPotCooking.BURNT_TICKS;
     }
 
     @Override
@@ -584,6 +643,7 @@ public class PotController extends BlockEntityController {
         data.putInt(K_STIR_ANIMATION_TICKS, stirAnimationTicks);
         data.putBoolean(K_PROCESSING_BLOCKED, processingBlocked);
         if (cookingPlan != null) data.put(K_PROCESSING_PLAN, cookingPlan.save());
+        if (exactCooking != null) data.put(K_EXACT_COOKING, exactCooking.save());
         data.put(K_INGREDIENTS, BlockEntityNbt.saveItems(ingredients));
         // 继续使用列表格式以兼容旧存档中的多成品数据
         data.put(K_RESULTS, BlockEntityNbt.saveItems(result.isEmpty() ? List.of() : List.of(result)));
@@ -619,6 +679,20 @@ public class PotController extends BlockEntityController {
         stirringPlayer = null;
         processingBlocked = data.getBoolean(K_PROCESSING_BLOCKED, false);
         cookingPlan = data.containsKey(K_PROCESSING_PLAN) ? CookingPlan.load(data.getCompound(K_PROCESSING_PLAN)) : null;
+        exactCooking = null;
+        if (data.containsKey(K_EXACT_COOKING)) {
+            try {
+                exactCooking = ExactPotCooking.load(data.getCompound(K_EXACT_COOKING));
+                if (stage == PotStage.IDLE) throw new IllegalArgumentException("Idle pot has an exact batch");
+                if (stage == PotStage.COOKING && (cookingPlan == null || !cookingPlan.valid() || !cookingPlan.matched()))
+                    throw new IllegalArgumentException("Missing exact pot batch plan");
+            } catch (RuntimeException malformed) {
+                processingBlocked = true;
+                cookingPlan = CookingPlan.invalid();
+                animating = false;
+                stirAnimationTicks = 0;
+            }
+        }
         cookedIngredientCount = data.getInt(K_COOKED_ING, ingredients.size());
         cookedDishCount = data.getInt(K_COOKED_DISH, 0);
         // 读档时下方区块可能还没加载 取热源会抛异常 按无热源处理 tick 起来后会自行纠正
