@@ -6,6 +6,8 @@ import net.kaleidoscope.cookery.api.ChoppingBoardKnives;
 import net.kaleidoscope.cookery.block.entity.ChoppingBoardController;
 
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviorFactory;
@@ -67,10 +69,14 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
 
         World level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        org.bukkit.entity.Player actor=(org.bukkit.entity.Player)player.platformPlayer();
+        org.bukkit.Location at=new org.bukkit.Location((org.bukkit.World)level.platformWorld(),pos.x(),pos.y(),pos.z());
+        if(!ready(actor,at,state))return InteractionResult.FAIL;
 
         if (!InteractGuard.canInteract(player, level, pos)) {
             return InteractionResult.PASS;
         }
+        if(!ready(actor,at,state))return InteractionResult.FAIL;
 
         CEWorld world = level.storageWorld();
         BlockEntity blockEntity = world.getBlockEntityAtIfLoaded(pos);
@@ -179,12 +185,17 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
 
     // 菜刀扣 1 点耐久
     private void damageHeldKnife(org.bukkit.entity.Player bukkitPlayer, InteractionHand hand) {
+        if(!org.bukkit.Bukkit.isOwnedByCurrentRegion(bukkitPlayer)||!bukkitPlayer.isValid()||bukkitPlayer.isDead())return;
         EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND;
         ItemStack stack = bukkitPlayer.getInventory().getItem(slot);
-        if (stack.getType().getMaxDurability() <= 0) {
+        if (ItemStackUtils.wrap(stack).maxDamage() <= 0) {
             return;
         }
         bukkitPlayer.getInventory().setItem(slot, stack.damage(1, bukkitPlayer));
+    }
+    private static boolean ready(org.bukkit.entity.Player actor,org.bukkit.Location at,ImmutableBlockState state){
+        return org.bukkit.Bukkit.isOwnedByCurrentRegion(actor)&&org.bukkit.Bukkit.isOwnedByCurrentRegion(at)&&actor.isValid()&&!actor.isDead()
+                &&actor.getGameMode()!=org.bukkit.GameMode.SPECTATOR&&actor.getWorld()==at.getWorld()&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==state;
     }
 
     // 剁菜时的粒子
