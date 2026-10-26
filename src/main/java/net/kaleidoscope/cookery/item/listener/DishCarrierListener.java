@@ -6,10 +6,12 @@ import net.kaleidoscope.cookery.util.DropUtils;
 import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.item.BukkitItemManager;
+import net.momirealms.craftengine.bukkit.item.DataComponentTypes;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.util.VersionHelper;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -26,6 +28,10 @@ public final class DishCarrierListener implements Listener {
         }
         Item consumed = BukkitItemManager.instance().wrap(event.getItem());
         if (ItemUtils.isEmpty(consumed)) {
+            return;
+        }
+        // An explicit native remainder already returns the container during consumption.
+        if (VersionHelper.isOrAbove1_21_2 && consumed.hasComponent(DataComponentTypes.USE_REMAINDER)) {
             return;
         }
         Key carrier = DishCarriers.of(consumed.id());

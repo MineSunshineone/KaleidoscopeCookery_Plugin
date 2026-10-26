@@ -22,6 +22,7 @@ import net.kaleidoscope.cookery.block.behavior.TableBehavior;
 
 // 方块行为注册
 public final class BlockBehaviors {
+    public static BlockBehaviorType<ict.minesunshineone.cookery.dish.SourceDishBehavior> SOURCE_DISH;
     public static BlockBehaviorType<ict.minesunshineone.cookery.teacup.TeaTrayBehavior> SOURCE_TEACUP;
     public static BlockBehaviorType<PotBehavior> COOKING_POT;
     public static BlockBehaviorType<EnamelBasinBehavior> ENAMEL_BASIN;
@@ -44,6 +45,9 @@ public final class BlockBehaviors {
     private BlockBehaviors() {}
 
     public static void register() {
+        if (SOURCE_DISH == null) SOURCE_DISH = RegistryUtils.registerBlockBehavior(
+                ict.minesunshineone.cookery.dish.SourceDishBehavior.TYPE, ict.minesunshineone.cookery.dish.SourceDishBehavior.FACTORY);
+        ict.minesunshineone.cookery.dish.SourceDishQuality.registerLoot();
         if (SOURCE_TEACUP == null) SOURCE_TEACUP = RegistryUtils.registerBlockBehavior(
                 ict.minesunshineone.cookery.teacup.TeaTrayBehavior.TYPE, ict.minesunshineone.cookery.teacup.TeaTrayBehavior.FACTORY);
         if (COOKING_POT == null) {

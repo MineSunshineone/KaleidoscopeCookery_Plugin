@@ -175,7 +175,7 @@ public final class FlexMatcher {
         return buildDish(match.recipe().result(), match.quality());
     }
 
-    static Item buildDish(Key result, DishQuality quality) {
+    public static Item buildDish(Key result, DishQuality quality) {
         Item item = InventoryUtils.createOrEmpty(result);
         if (ItemUtils.isEmpty(item)) {
             return null;
@@ -191,6 +191,7 @@ public final class FlexMatcher {
                 .decoration(TextDecoration.ITALIC, false);
         item.loreComponent(List.of(lore));
 
+        ict.minesunshineone.cookery.dish.SourceDishQuality.stamp(item, quality);
         return DishFoodScaler.scale(item, quality.ratio());
     }
 
