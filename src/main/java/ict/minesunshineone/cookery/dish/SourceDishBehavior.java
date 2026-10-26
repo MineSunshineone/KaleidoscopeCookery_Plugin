@@ -25,16 +25,17 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Source serving rules, driven only by interactions; all progress lives in CE block state. */
-public final class SourceDishBehavior extends BukkitBlockBehavior implements BlockShape {
+public class SourceDishBehavior extends BukkitBlockBehavior implements BlockShape {
     public static final Key TYPE = Key.of("kaleidoscopecookery:source_dish");
-    public static final BlockBehaviorFactory<SourceDishBehavior> FACTORY = SourceDishBehavior::new;
+    public static final BlockBehaviorFactory<SourceDishBehavior> FACTORY = (block, section) -> section.getBoolean("wide", false)
+            ? new WideSourceDishBehavior(block, section) : new SourceDishBehavior(block, section);
     private record Effect(double probability, List<Function<Context>> qualities) { }
     private final int maxBites, nutrition;
     private final double saturation;
     private final boolean always;
     private final List<Effect> effects;
     private final Object shape;
-    private SourceDishBehavior(BlockDefinition block, ConfigSection section) {
+    protected SourceDishBehavior(BlockDefinition block, ConfigSection section) {
         super(block);
         maxBites = section.getInt("bites", 3); nutrition = section.getInt("nutrition", 0);
         saturation = section.getDouble("saturation-modifier", 0); always = section.getBoolean("always-edible", false);
@@ -70,15 +71,20 @@ public final class SourceDishBehavior extends BukkitBlockBehavior implements Blo
                 .with(state.<Integer>getProperty("bites"), 0).with(state.<Integer>getProperty("quality"), SourceDishQuality.read(context.getItem()));
     }
     private static Location at(UseOnContext context) { var p = context.getClickedPos(); return new Location((World) context.getLevel().platformWorld(), p.x(), p.y(), p.z()); }
-    private static boolean ready(Player player, Location at, ImmutableBlockState state) {
+    protected boolean structureReady(Location at, ImmutableBlockState state) { return true; }
+    protected boolean canInteract(UseOnContext context, Location at, ImmutableBlockState state) { return InteractGuard.canInteract((Player) context.getPlayer().platformPlayer(), at); }
+    protected boolean canBreak(UseOnContext context, Location at, ImmutableBlockState state) { return InteractGuard.canBreak(context.getPlayer(), context.getLevel(), at.getBlockX(), at.getBlockY(), at.getBlockZ()); }
+    protected boolean change(Location at, ImmutableBlockState old, ImmutableBlockState next) { return CraftEngineBlocks.place(at, next, false); }
+    protected boolean remove(Location at, ImmutableBlockState old) { return CraftEngineBlocks.remove(at.getBlock()); }
+    private boolean ready(Player player, Location at, ImmutableBlockState state) {
         return Bukkit.isOwnedByCurrentRegion(player) && Bukkit.isOwnedByCurrentRegion(at) && player.getWorld() == at.getWorld()
                 && player.isValid() && !player.isDead() && player.getGameMode() != GameMode.SPECTATOR
-                && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state;
+                && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state && structureReady(at, state);
     }
     @Override public InteractionResult useWithoutItem(UseOnContext context, ImmutableBlockState state) {
         if (context.getPlayer() == null || context.getHand() != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         Player player = (Player) context.getPlayer().platformPlayer(); Location at = at(context);
-        if (!ready(player, at, state) || !InteractGuard.canInteract(player, at) || !ready(player, at, state)) return InteractionResult.FAIL;
+        if (!ready(player, at, state) || !canInteract(context, at, state) || !ready(player, at, state)) return InteractionResult.FAIL;
         int bites = state.get(state.<Integer>getProperty("bites"));
         if (bites >= maxBites) return clear(context, player, at, state);
         if (!always && player.getFoodLevel() >= 20 && player.getGameMode() != GameMode.CREATIVE) return InteractionResult.PASS;
@@ -88,9 +94,9 @@ public final class SourceDishBehavior extends BukkitBlockBehavior implements Blo
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled() || !ready(player, at, state) || player.getFoodLevel() != oldFood || player.getSaturation() != oldSaturation) return InteractionResult.FAIL;
         var next = state.with(state.<Integer>getProperty("bites"), bites + 1);
-        if (!CraftEngineBlocks.place(at, next, false)) return InteractionResult.FAIL;
+        if (!change(at, state, next)) return InteractionResult.FAIL;
         if (!ready(player, at, next) || player.getFoodLevel() != oldFood || player.getSaturation() != oldSaturation) {
-            if (Bukkit.isOwnedByCurrentRegion(at) && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == next) CraftEngineBlocks.place(at, state, false);
+            if (Bukkit.isOwnedByCurrentRegion(at) && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == next) change(at, next, state);
             return InteractionResult.FAIL;
         }
         player.setFoodLevel(Math.max(0, Math.min(20, event.getFoodLevel())));
@@ -102,13 +108,13 @@ public final class SourceDishBehavior extends BukkitBlockBehavior implements Blo
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
     private InteractionResult clear(UseOnContext context, Player player, Location at, ImmutableBlockState state) {
-        if (!InteractGuard.canBreak(context.getPlayer(), context.getLevel(), at.getBlockX(), at.getBlockY(), at.getBlockZ())) return InteractionResult.FAIL;
+        if (!canBreak(context, at, state)) return InteractionResult.FAIL;
         BlockBreakEvent event = new BlockBreakEvent(at.getBlock(), player); Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled() || !ready(player, at, state)) return InteractionResult.FAIL;
         var position = new WorldPosition(context.getLevel(), at.getX()+.5, at.getY()+.5, at.getZ()+.5);
         var drops = state.getDrops(ContextHolder.builder().withParameter(DirectContextParameters.CUSTOM_BLOCK_STATE, state)
                 .withParameter(DirectContextParameters.POSITION, position).build(), context.getLevel(), context.getPlayer());
-        if (!CraftEngineBlocks.remove(at.getBlock())) return InteractionResult.FAIL;
+        if (!remove(at, state)) return InteractionResult.FAIL;
         if (event.isDropItems() && Boolean.TRUE.equals(at.getWorld().getGameRuleValue(GameRule.DO_TILE_DROPS)))
             for (var drop : drops) context.getLevel().dropItemNaturally(position, drop);
         return InteractionResult.SUCCESS_AND_CANCEL;
