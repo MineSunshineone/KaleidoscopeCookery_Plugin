@@ -10,7 +10,8 @@ import java.util.zip.*;
 public final class ContentInstaller {
     private static final Map<String,String> KITCHEN_VARIANTS = Map.of(
             "configuration/item/items.yml", "compat/kitchen-items.yml",
-            "configuration/block/kitchen_blocks.yml", "compat/kitchen-blocks.yml");
+            "configuration/block/kitchen_blocks.yml", "compat/kitchen-blocks.yml",
+            "configuration/block/tea_blocks.yml", "compat/tea-blocks.yml");
     private ContentInstaller() { }
     public static void install(InputStream input, Path root) throws IOException {
         install(input, root, false);

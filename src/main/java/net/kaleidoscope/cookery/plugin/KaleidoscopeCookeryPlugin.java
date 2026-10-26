@@ -66,6 +66,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
     private volatile AdvancementTracker advancementTracker;
     private BaoziThrowListener baoziThrows;
     private SteamerTransientBlockListener steamerTransients;
+    private ict.minesunshineone.cookery.teacup.TeaTrayShapes teaTrayShapes;
     private volatile net.kaleidoscope.cookery.effect.EffectIntegration effectIntegration;
     private Object effectCallback(String name) { return effectIntegration == null ? null : effectIntegration.callback(name); }
     public Object ictBinaryEffectApply() { return effectCallback("apply"); }
@@ -143,6 +144,8 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
         Conditions.register();
         BlockBehaviors.register();
         ItemBehaviors.register();
+        teaTrayShapes = new ict.minesunshineone.cookery.teacup.TeaTrayShapes();
+        getServer().getPluginManager().registerEvents(teaTrayShapes, this);
         FurnitureBehaviors.register();
         getServer().getPluginManager().registerEvents(new AdvancementPlacementListener(), this);
         getServer().getPluginManager().registerEvents(new AdvancementGameplayListener(), this);
@@ -154,6 +157,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
 
     @Override
     public void onDisable() {
+        if (teaTrayShapes != null) teaTrayShapes.close();
         if (effectIntegration != null) try { effectIntegration.close(); }
         catch (RuntimeException error) { getLogger().log(java.util.logging.Level.SEVERE, "Cannot close kitchen effects", error); }
         net.kaleidoscope.cookery.recipe.edit.RecipeEditService.close();

@@ -9,6 +9,7 @@ import net.kaleidoscope.cookery.item.behavior.TransmutationLunchBagBehavior;
 
 // 物品行为注册
 public final class ItemBehaviors {
+    public static ItemBehaviorType<ict.minesunshineone.cookery.teacup.TeaTrayItemBehavior> SOURCE_TEACUP;
     public static ItemBehaviorType<SickleRangeHarvestBehavior> SICKLE_RANGE_HARVEST;
     public static ItemBehaviorType<TeapotItemBehavior> TEAPOT;
     public static ItemBehaviorType<OilPotItemBehavior> OIL_POT;
@@ -17,6 +18,8 @@ public final class ItemBehaviors {
     private ItemBehaviors() {}
 
     public static void register() {
+        if (SOURCE_TEACUP == null) SOURCE_TEACUP = RegistryUtils.registerItemBehavior(Key.of("kaleidoscopecookery:source_teacup_item"),
+                (pack, path, id, section) -> new ict.minesunshineone.cookery.teacup.TeaTrayItemBehavior(section.getNonNullIdentifier("block"), id, section.getBoolean("empty", false)));
         if (SICKLE_RANGE_HARVEST == null) {
             SICKLE_RANGE_HARVEST = RegistryUtils.registerItemBehavior(
                     Key.of("kaleidoscopecookery:sickle_range_harvest"),

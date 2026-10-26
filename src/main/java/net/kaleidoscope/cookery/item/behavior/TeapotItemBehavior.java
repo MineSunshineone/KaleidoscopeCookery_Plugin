@@ -72,17 +72,19 @@ public class TeapotItemBehavior extends BlockItemBehavior {
     }
 
     // 手持完成态茶壶右键杯垫 倒入首个空杯 倒一份扣一份 倒空恢复空壶
-    private boolean tryPour(UseOnContext context, Player player, InteractionHand hand) {
+    public static boolean tryPour(UseOnContext context, Player player, InteractionHand hand) {
         Item held = player.getItemInHand(hand);
         if (held.isEmpty()) {
             return false;
         }
+        var before = ItemStackUtils.getBukkitStack(held).clone();
         Tag tag = held.getSparrowTag(TeapotBar.ITEM_DATA_KEY);
         if (!(tag instanceof CompoundTag data) || data.getInt("status", 0) != TeapotController.FINISHED) {
             return false;
         }
         int capacity = data.getInt("fixed_servings", 0);
-        if (capacity < 0 || capacity > 64 || data.getInt("servings", TeapotBar.CELLS) <= 0) return false;
+        int servings = data.getInt("servings", TeapotBar.CELLS);
+        if (capacity < 0 || capacity > 64 || servings <= 0 || servings > (capacity > 0 ? capacity : TeapotBar.CELLS)) return false;
         Tag resultTag = data.get("result");
         if (resultTag == null) {
             return false;
@@ -96,16 +98,26 @@ public class TeapotItemBehavior extends BlockItemBehavior {
         if (!InteractGuard.canInteract(player, context.getLevel(), context.getClickedPos())) {
             return false;
         }
-        BlockEntity blockEntity = context.getLevel().storageWorld().getBlockEntityAtIfLoaded(context.getClickedPos());
-        if (blockEntity == null) {
-            return false;
+        var actor = (org.bukkit.entity.Player) player.platformPlayer();
+        var at = new org.bukkit.Location((org.bukkit.World) context.getLevel().platformWorld(), context.getClickedPos().x(), context.getClickedPos().y(), context.getClickedPos().z());
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(actor) || !org.bukkit.Bukkit.isOwnedByCurrentRegion(at)
+                || !actor.isValid() || !ItemStackUtils.getBukkitStack(player.getItemInHand(hand)).equals(before)) return false;
+        var state = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.getCustomBlockState(at.getBlock());
+        var sourceTray = ict.minesunshineone.cookery.teacup.TeaTrayBehavior.from(state);
+        if (sourceTray != null) {
+            if (!sourceTray.pour(context, state, tea.id())) return false;
+        } else {
+            BlockEntity blockEntity = context.getLevel().storageWorld().getBlockEntityAtIfLoaded(context.getClickedPos());
+            if (blockEntity == null) {
+                return false;
+            }
+            TeacupCoasterController coaster = blockEntity.controller.get(TeacupCoasterController.class, 0);
+            if (coaster == null || !coaster.pourInto(tea.id())) {
+                return false;
+            }
         }
-        TeacupCoasterController coaster = blockEntity.controller.get(TeacupCoasterController.class, 0);
-        if (coaster == null || !coaster.pourInto(tea.id())) {
-            return false;
-        }
-        // 创造不消耗手中茶壶 其余每倒一杯扣一份 倒空恢复空壶
-        if (!player.canInstabuild()) {
+        // 原版茶盘在创造模式也扣份数；现有厨房茶托保留创造不消耗规则。
+        if (sourceTray != null || !player.canInstabuild()) {
             String fluidStr = data.getString("fluid");
             Key fluidKey = (fluidStr == null || fluidStr.isEmpty()) ? null : Key.of(fluidStr);
             int remaining = data.getInt("servings", TeapotBar.CELLS) - 1;
