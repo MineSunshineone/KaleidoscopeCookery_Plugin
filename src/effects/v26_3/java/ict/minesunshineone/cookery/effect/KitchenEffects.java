@@ -41,7 +41,7 @@ public final class KitchenEffects extends LivingEffects {
     private final ProjectileDodge dodge;
     private final WarmthHeatSources warmth = new WarmthHeatSources();
     private final Set<UUID> coldUsers = ConcurrentHashMap.newKeySet();
-    private final Method uuid, bukkit, movementPos, level;
+    private final Method movementPos, level;
     private final Map<Object, Float> coldSpeeds;
 
     public KitchenEffects(JavaPlugin plugin) {
@@ -51,7 +51,6 @@ public final class KitchenEffects extends LivingEffects {
         mustard = new MustardRepulsion(plugin);
         try {
             var entity = Class.forName("net.minecraft.world.entity.Entity");
-            uuid = entity.getMethod("getUUID"); bukkit = entity.getMethod("getBukkitEntity");
             movementPos = entity.getMethod("getBlockPosBelowThatAffectsMyMovement"); level = entity.getMethod("level");
             var friction = Class.forName("net.minecraft.world.level.block.Block").getMethod("getFriction");
             var blocks = Class.forName("net.minecraft.world.level.block.Blocks");
@@ -109,9 +108,9 @@ public final class KitchenEffects extends LivingEffects {
     public static float tundraSpeed(float friction) { return 1.1f + Math.max(1 - friction, 0) * .5f; }
     public Object tundraOverride(Object nativeActor, String method) {
         try {
-            if (!coldUsers.contains((UUID) uuid.invoke(nativeActor))) return null;
+            if (!coldUsers.contains(net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy.INSTANCE.getUUID(nativeActor))) return null;
             if (method.equals("walk")) return true;
-            if (!(bukkit.invoke(nativeActor) instanceof LivingEntity actor) || !Bukkit.isOwnedByCurrentRegion(actor)) return null;
+            if (!(net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy.INSTANCE.getBukkitEntity(nativeActor) instanceof LivingEntity actor) || !Bukkit.isOwnedByCurrentRegion(actor)) return null;
             Object rawPos = movementPos.invoke(nativeActor);
             int chunkX = Vec3iProxy.INSTANCE.getX(rawPos) >> 4, chunkZ = Vec3iProxy.INSTANCE.getZ(rawPos) >> 4;
             var world = actor.getWorld();

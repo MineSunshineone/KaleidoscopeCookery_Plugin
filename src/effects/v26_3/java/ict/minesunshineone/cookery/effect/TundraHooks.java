@@ -44,9 +44,9 @@ public final class TundraHooks implements AutoCloseable {
     public static final class SpeedAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Float enter(@Advice.This Object actor) throws ReflectiveOperationException {
+        public static Float enter(@Advice.This Object actor) {
             var plugin = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin"); if (plugin == null || !plugin.isEnabled()) return null;
-            Object callback = plugin.getClass().getMethod("ictTundra").invoke(plugin);
+            Object callback = plugin instanceof java.util.function.Function getter ? getter.apply("ictTundra") : null;
             return callback instanceof BiFunction function ? (Float) function.apply(actor, "speed") : null;
         }
         @Advice.OnMethodExit
@@ -55,9 +55,9 @@ public final class TundraHooks implements AutoCloseable {
     public static final class WalkAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.Argument(0) Object actor) throws ReflectiveOperationException {
+        public static Boolean enter(@Advice.Argument(0) Object actor) {
             var plugin = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin"); if (plugin == null || !plugin.isEnabled()) return null;
-            Object callback = plugin.getClass().getMethod("ictTundra").invoke(plugin);
+            Object callback = plugin instanceof java.util.function.Function getter ? getter.apply("ictTundra") : null;
             return callback instanceof BiFunction function ? (Boolean) function.apply(actor, "walk") : null;
         }
         @Advice.OnMethodExit
