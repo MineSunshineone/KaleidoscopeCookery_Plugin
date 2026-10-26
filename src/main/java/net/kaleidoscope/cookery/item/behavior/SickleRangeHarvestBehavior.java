@@ -76,6 +76,8 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
             return InteractionResult.PASS;
         }
         org.bukkit.entity.Player bukkitPlayer = (org.bukkit.entity.Player) player.platformPlayer();
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(bukkitPlayer) || !bukkitPlayer.isValid() || bukkitPlayer.isDead()
+                || bukkitPlayer.getGameMode() == org.bukkit.GameMode.SPECTATOR) return InteractionResult.FAIL;
         Item held = context.getItem();
         ItemStack heldStack = held instanceof BukkitItem bukkitItem ? bukkitItem.getBukkitItem() : null;
         if (heldStack != null && bukkitPlayer.hasCooldown(heldStack)) {
@@ -92,7 +94,7 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
             }
         }
 
-        if (harvested == 0) {
+        if (harvested == 0 || !available(sweep)) {
             return InteractionResult.PASS;
         }
 
@@ -117,15 +119,18 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
 
     // 收割一根竖列 返回这列收到的数量
     private int harvestColumn(Sweep sweep, int x, int baseY, int z) {
+        if (!available(sweep) || !sweep.world.isChunkLoaded(x >> 4, z >> 4)
+                || !org.bukkit.Bukkit.isOwnedByCurrentRegion(sweep.world, x >> 4, z >> 4)) return 0;
         int harvested = 0;
         for (int y = baseY; y < baseY + this.height; y++) {
+            if (y < sweep.world.getMinHeight() || y >= sweep.world.getMaxHeight() || !available(sweep)) continue;
             Block block = sweep.world.getBlockAt(x, y, z);
             // 空气格先筛掉 领地查询比读方块贵得多 一刀几十格全查会把它变成热点
             if (block.getType().isAir()) {
                 continue;
             }
             // 逐格校验破坏权限 范围收割不能整片穿透领地保护
-            if (!InteractGuard.canBreak(sweep.player, sweep.level, x, y, z)) {
+            if (!InteractGuard.canBreak(sweep.player, sweep.level, x, y, z) || !available(sweep, block)) {
                 continue;
             }
             if (harvestOne(sweep, block)) {
@@ -134,8 +139,17 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
         }
         return harvested;
     }
+    private static boolean available(Sweep sweep) {
+        return org.bukkit.Bukkit.isOwnedByCurrentRegion(sweep.bukkitPlayer) && sweep.bukkitPlayer.isValid() && !sweep.bukkitPlayer.isDead()
+                && sweep.bukkitPlayer.getWorld() == sweep.world && sweep.bukkitPlayer.getGameMode() != org.bukkit.GameMode.SPECTATOR;
+    }
+    private static boolean available(Sweep sweep, Block block) {
+        return available(sweep) && sweep.world.isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)
+                && org.bukkit.Bukkit.isOwnedByCurrentRegion(sweep.world, block.getX() >> 4, block.getZ() >> 4);
+    }
 
     private boolean harvestOne(Sweep sweep, Block block) {
+        if (!available(sweep, block)) return false;
         // CE 自定义方块的 getType 返回的是视觉方块 绊线甘蔗之类 拿它查白名单既割不到自定义作物
         // 也会被视觉方块误判成原版作物 所以必须先把自定义方块分流出去
         ImmutableBlockState customState = CraftEngineBlocks.getCustomBlockState(block);
@@ -144,6 +158,7 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
             if (taken != null) {
                 return taken;
             }
+            if (!available(sweep, block) || CraftEngineBlocks.getCustomBlockState(block) != customState) return false;
             return harvestCustomCrop(sweep, block, customState);
         }
         Key id = blockKey(block);
@@ -155,6 +170,7 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
         if (taken != null) {
             return taken;
         }
+        if (!available(sweep, block) || CraftEngineBlocks.getCustomBlockState(block) != null) return false;
         // 只认白名单里的作物 火焰 甘蔗 竹子 仙人掌 海带在 bukkit 里都是 Ageable
         // 用 instanceof 泛判会把火重置成 age 0 烧不完 也会让甘蔗白掉一个产物
         if (crops.contains(id)) {
