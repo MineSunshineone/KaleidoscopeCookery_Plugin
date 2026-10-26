@@ -151,3 +151,33 @@ processResources {
         expand props
     }
 }
+
+// Optional 26.3 compatibility build; the Java 21 main plugin keeps its older server baseline.
+def effectServer = providers.gradleProperty('binaryEffectsServerDir').orNull
+if (effectServer != null) {
+    sourceSets.create('binaryEffects') {
+        java.srcDir('src/effects/v26_3/java')
+        resources.srcDir('src/effects/v26_3/resources')
+        compileClasspath = files("${effectServer}/plugins/craft-engine-paper-plugin-26.10-SNAPSHOT.jar") +
+                sourceSets.main.output + configurations.binaryEffectsCompileClasspath
+    }
+    dependencies {
+        binaryEffectsCompileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
+        binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy") { include '**/*.jar' }
+        binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/bytebuddy") { include '**/*-remapped.jar' }
+        binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/kyori") { include '**/*-remapped.jar' }
+    }
+    tasks.named('compileBinaryEffectsJava', JavaCompile) {
+        javaCompiler.set(javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) })
+        options.release.set(25)
+    }
+    def effectPack = tasks.register('kitchenEffectsPack', Zip) {
+        from('src/effects/v26_3/pack')
+        archiveFileName = 'kitchen-effects-pack.zip'
+        destinationDirectory = layout.buildDirectory.dir('generated/effect-pack')
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    tasks.named('processBinaryEffectsResources') { from(effectPack) }
+    tasks.named('shadowJar') { from(sourceSets.binaryEffects.output) }
+}

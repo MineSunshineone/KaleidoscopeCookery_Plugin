@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/KaleidoscopeMods/KaleidoscopeCookery",
+  "commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "copyright": "Kaleidoscope Official Production Team",
+  "license": "CC-BY-NC-SA-4.0",
+  "changes": "OGG audio copied unchanged; sound/subtitle namespaces adapted in generated CE configuration.",
+  "files": {
+    "fart_0.ogg": {
+      "path": "src/main/resources/assets/kaleidoscope_cookery/sounds/entity/fart/fart_0.ogg",
+      "sha256": "cac31566d939e8c8b054dd07acc9ef439d59d04505dd0b9de42e8a0c21ffae2d"
+    },
+    "fart_1.ogg": {
+      "path": "src/main/resources/assets/kaleidoscope_cookery/sounds/entity/fart/fart_1.ogg",
+      "sha256": "0c1b8d97d44a86db2d60bf62231aff21ed1577246910e558163028dd20a88874"
+    },
+    "fart_2.ogg": {
+      "path": "src/main/resources/assets/kaleidoscope_cookery/sounds/entity/fart/fart_2.ogg",
+      "sha256": "390701ae7d915a563b964e9d47c960ae05fec7cb644d53d0f2e0e9b89d6dcd9c"
+    }
+  }
+}

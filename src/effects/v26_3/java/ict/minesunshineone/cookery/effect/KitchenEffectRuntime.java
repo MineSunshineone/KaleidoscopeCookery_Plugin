@@ -1,0 +1,88 @@
+package ict.minesunshineone.cookery.effect;
+
+import ict.minesunshineone.addons.effect.*;
+import ict.minesunshineone.addons.item.NativeConsumptionBridge;
+import net.kaleidoscope.cookery.effect.EffectIntegration;
+import net.momirealms.craftengine.core.registry.BuiltInRegistries;
+import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.Material;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.configuration.file.YamlConfiguration;
+import java.util.*;
+import java.util.function.*;
+
+public final class KitchenEffectRuntime implements EffectIntegration {
+    private final JavaPlugin plugin;
+    private final KitchenEffects effects;
+    private NativeConsumptionBridge consumption;
+    private final List<AutoCloseable> resources = new ArrayList<>();
+    private final Map<String, Object> callbacks;
+    private volatile boolean closed;
+    public KitchenEffectRuntime(JavaPlugin plugin) {
+        this.plugin = plugin;
+        // Old mixed-version providers retain live clocks; never silently start a second owner beside them.
+        for (String id : KitchenEffectMigration.IDS) {
+            var existing = BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(Key.of(id));
+            if (existing != null) try {
+                if (!plugin.getName().equals(existing.factory().getClass().getMethod("binaryOwner").invoke(existing.factory())))
+                    throw new IllegalStateException("Kitchen effects require the updated addons and a full server restart: " + id);
+            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Unknown existing kitchen effect provider: " + id, error); }
+        }
+        if (!plugin.getConfig().isSet("satiated-shield")) {
+            var old = YamlConfiguration.loadConfiguration(plugin.getDataFolder().toPath().getParent().resolve("KaleidoscopeChineseFoodPlugin/config.yml").toFile());
+            var section = old.getConfigurationSection("satiated-shield");
+            if (section != null) {
+                SatiatedShieldRules.load(old);
+                section.getValues(false).forEach((key, value) -> plugin.getConfig().set("satiated-shield." + key, value));
+                plugin.saveConfig();
+            }
+        }
+        effects = new KitchenEffects(plugin); resources.add(effects::close);
+        callbacks = Map.ofEntries(
+                Map.entry("effects", effects),
+                Map.entry("apply", (BiFunction<LivingEntity, Map<String, Object>, Boolean>) (actor, data) -> effects.apply(actor, (String) data.get("id"), (Integer) data.get("duration"), (Integer) data.get("amplifier"))),
+                Map.entry("active", (BiFunction<LivingEntity, String, Boolean>) (actor, id) -> effects.has(actor.getUniqueId(), id)),
+                Map.entry("remove", (BiConsumer<LivingEntity, String>) effects::remove),
+                Map.entry("durations", (Function<LivingEntity, Map<String, Integer>>) effects::durations),
+                Map.entry("boost", (BiConsumer<LivingEntity, Map<String, Integer>>) effects::boostNew),
+                Map.entry("tundra", (BiFunction<Object, String, Object>) effects::tundraOverride),
+                Map.entry("sulfur", (BiConsumer<Object, Object>) effects::sulfurTarget),
+                Map.entry("satiated", (BiConsumer<Object, org.bukkit.event.entity.EntityDamageEvent>) effects::satiatedDamage),
+                Map.entry("after", (BiConsumer<LivingEntity, ItemStack>) this::after),
+                Map.entry("nested", (BiConsumer<LivingEntity, ItemStack>) (actor, food) -> { consume(actor, food); after(actor, food); }));
+        try {
+            KitchenEffectAssets.install(plugin);
+            resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
+            consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
+            effects.start();
+        } catch (RuntimeException | Error error) {
+            try { close(); } catch (RuntimeException cleanup) { error.addSuppressed(cleanup); }
+            throw error;
+        }
+    }
+    private void consume(LivingEntity actor, ItemStack food) { if (food.getType() == Material.MILK_BUCKET) effects.cure(actor); }
+    private void after(LivingEntity actor, ItemStack food) {
+        if (effects.has(actor.getUniqueId(), KitchenEffects.PRESERVATION)) FoodPreservation.nativeEffects(actor, food);
+    }
+    @Override public Object callback(String name) {
+        // A disabled owner can still host the shared dispatcher until the last addon releases it.
+        if (consumption != null) switch (name) {
+            case "dispatcher": return consumption.nativeDispatcher();
+            case "nesting": return consumption.nativeNesting();
+            case "gate": return consumption.nativeGate();
+            case "consume": return consumption.nativeHandler();
+        }
+        if (closed || !plugin.isEnabled() || name.equals("tundra") && !effects.tundraNeeded()
+                || name.equals("satiated") && !effects.satiatedNeeded()) return null;
+        return callbacks.get(name);
+    }
+    @Override public void reload() { effects.reloadSettings(); }
+    @Override public void close() {
+        closed = true; RuntimeException failure = null;
+        for (AutoCloseable resource : resources.reversed()) try { resource.close(); }
+        catch (Exception error) { if (failure == null) failure = new IllegalStateException("Cannot close kitchen effects", error); else failure.addSuppressed(error); }
+        resources.clear(); if (failure != null) throw failure;
+    }
+}

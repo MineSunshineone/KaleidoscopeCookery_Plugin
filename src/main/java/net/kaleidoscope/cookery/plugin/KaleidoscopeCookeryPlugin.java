@@ -65,11 +65,38 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin {
     private volatile AdvancementTracker advancementTracker;
     private BaoziThrowListener baoziThrows;
     private SteamerTransientBlockListener steamerTransients;
+    private volatile net.kaleidoscope.cookery.effect.EffectIntegration effectIntegration;
+    private Object effectCallback(String name) { return effectIntegration == null ? null : effectIntegration.callback(name); }
+    public Object ictBinaryEffectApply() { return effectCallback("apply"); }
+    public Object ictBinaryEffectActive() { return effectCallback("active"); }
+    public Object ictBinaryEffectRemove() { return effectCallback("remove"); }
+    public Object ictEffectDurations() { return effectCallback("durations"); }
+    public Object ictBoostNewEffects() { return effectCallback("boost"); }
+    public Object ictTundra() { return effectCallback("tundra"); }
+    public Object ictSulfurTarget() { return effectCallback("sulfur"); }
+    public Object ictSatiatedShield() { return effectCallback("satiated"); }
+    public Object ictKitchenEffects() { return effectCallback("effects"); }
+    public Object ictNativeConsumptionDispatcher() { return effectCallback("dispatcher"); }
+    public Object ictNativeConsumptionHandler() { return effectCallback("consume"); }
+    public Object ictNativeConsumptionNesting() { return effectCallback("nesting"); }
+    public Object ictNativeConsumptionGate() { return effectCallback("gate"); }
+    public Object ictNativeConsumptionAfter() { return effectCallback("after"); }
+    public Object ictNestedFoodHandler() { return effectCallback("nested"); }
+    @Override public void reloadConfig() { super.reloadConfig(); if (effectIntegration != null) effectIntegration.reload(); }
 
     @Override
     public void onEnable() {
         instance = this;
         warmUpShutdownClasses();
+        if (getServer().getMinecraftVersion().equals("26.3")) {
+            try {
+                effectIntegration = (net.kaleidoscope.cookery.effect.EffectIntegration) Class.forName(
+                        "ict.minesunshineone.cookery.effect.KitchenEffectRuntime", true, getClassLoader())
+                        .getConstructor(JavaPlugin.class).newInstance(this);
+            } catch (ClassNotFoundException standardBuild) {
+                getLogger().info("当前构建不含26.3厨房通用效果组件。");
+            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot start kitchen effects", error); }
+        }
         saveDefaultConfig();
         ConsoleMessages.load(this);
         RecipeMenuConfig.load();
@@ -126,6 +153,8 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (effectIntegration != null) try { effectIntegration.close(); }
+        catch (RuntimeException error) { getLogger().log(java.util.logging.Level.SEVERE, "Cannot close kitchen effects", error); }
         net.kaleidoscope.cookery.recipe.edit.RecipeEditService.close();
         net.kaleidoscope.cookery.recipe.RecipeLoadRecovery.close();
         net.kaleidoscope.cookery.recipe.FoodRecipeRegistry.instance().close();

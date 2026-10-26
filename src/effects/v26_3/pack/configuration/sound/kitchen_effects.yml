@@ -1,0 +1,8 @@
+sounds:
+  kaleidoscopecookery:entity.fart:
+    attenuation_distance: 16
+    subtitle: subtitles.kaleidoscopecookery.entity.fart
+    sounds:
+      - name: kaleidoscopecookery:entity/fart/fart_0
+      - name: kaleidoscopecookery:entity/fart/fart_1
+      - name: kaleidoscopecookery:entity/fart/fart_2

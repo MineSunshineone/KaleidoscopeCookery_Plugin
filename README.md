@@ -1667,6 +1667,20 @@ teapot_result:
 
 ---
 
+## 26.3 附属通用效果兼容构建
+
+Nether、ChineseFood、End 引用的十种厨房效果归本插件提供：寒地行者、阻碍、温暖、活力、保鲜、弹射物闪避、芥末、硫磺、胀气和饱腹代偿。中式附属只负责自身的熔岩游泳；下界、末地不需要为了厨房效果额外安装中式附属。原版客户端运动表现、部分成就和完整物品用途仍有未验收项，不能把提供者注册齐全视为完整 Mod 还原。
+
+这是 Java 25 / Minecraft 26.3 的显式兼容构建；普通构建仍使用原来的版本基线，不包含这个组件。在本地已安装 CE 26.10 的服务器目录下构建：
+
+```powershell
+.\gradlew.bat --offline shadowJar -PbinaryEffectsServerDir=E:/DesktopProjects/Test-McServer/26.3 -Pversion=1.3.1-binary-compat-SNAPSHOT
+```
+
+构建同时需要原项目的 Java 21 工具链和新增组件的 Java 25 工具链。组件源码位于 `src/effects/v26_3/java/ict/minesunshineone/cookery/effect`；共享内核随本 JAR 编译，**没有第四个运行时前置插件**。三段原音效、字幕及许可位于 `src/effects/v26_3/pack`，内嵌包启动后安装到 CE 的 `kaleidoscopecookery_effects` 内容目录。
+
+从旧兼容版升级时，应一起更新厨房与三个附属 JAR，再完整重启。迁移保留旧中式效果存档的剩余 tick 与隐藏层，将厨房效果转入厨房命名空间，熔岩游泳仍由中式保存。旧 `satiated-shield` 自定义设置在厨房未显式配置时迁入厨房配置；旧音效文件移动到厨房内容包，已有目标文件发生冲突时保留目标并将旧文件备份到厨房数据目录的 `legacy-effects-content`。损坏存档不进行破坏性迁移。旧中式 JAR 与新厨房混装、热替换运行中的旧提供者不属于支持的升级方式。
+
 ## 📜 致谢与许可
 
 - 玩法 / 美术原型：[森罗物语 · Kaleidoscope Cookery](https://github.com/KaleidoscopeMods/KaleidoscopeCookery) 模组团队。

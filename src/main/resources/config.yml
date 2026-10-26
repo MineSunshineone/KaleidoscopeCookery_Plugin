@@ -76,3 +76,15 @@ recipe_menu:
 # 默认开启。改为 false 可关闭本插件向 bStats 发送匿名统计数据。
 metrics:
   enabled: true
+
+# Source kitchen effect defaults; foods and recipes remain in the CE content pack.
+satiated-shield:
+  enabled: true
+  absorb-excess: true
+  disable-when-hungry: true
+  min-food: 4
+  exhaustion-per-damage: 2.0
+  reduction-percent: 1.0
+  max-reduction: 64.0
+  min-damage: 0.0
+  weakness-multiplier: 2.0
