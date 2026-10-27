@@ -176,12 +176,15 @@ public final class FlexMatcher {
     }
 
     public static Item buildDish(Key result, DishQuality quality) {
-        Item item = InventoryUtils.createOrEmpty(result);
+        return buildDish(InventoryUtils.createOrEmpty(result), quality);
+    }
+
+    public static Item buildDish(Item item, DishQuality quality) {
         if (ItemUtils.isEmpty(item)) {
             return null;
         }
         Component base = item.hoverNameComponent()
-                .orElseGet(() -> Component.translatable(itemTranslationKey(result)));
+                .orElseGet(() -> Component.translatable(itemTranslationKey(item.id())));
         Component name = base.colorIfAbsent(NamedTextColor.NAMES.value(quality.color()))
                 .decoration(TextDecoration.ITALIC, false);
         item.customNameComponent(name);
