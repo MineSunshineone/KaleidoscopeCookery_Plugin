@@ -14,6 +14,8 @@ import org.bukkit.*;
 public final class SoilSeedItemBehavior extends BlockItemBehavior {
     private static final Key SOUL_PEPPER=Key.of("kaleidoscope_nether:soul_pepper");
     public SoilSeedItemBehavior(Key normalCrop){super(normalCrop);}
+    // CE applies item block_state after the crop chooses its initial growth stage.
+    @Override protected ImmutableBlockState updateBlockStateProperties(ImmutableBlockState state,net.momirealms.craftengine.core.item.Item item){return state;}
     private static boolean known(UseOnContext context,BlockPos pos){
         var world=(World)context.getLevel().platformWorld();return world.isChunkLoaded(pos.x()>>4,pos.z()>>4)&&Bukkit.isOwnedByCurrentRegion(world,pos.x()>>4,pos.z()>>4);
     }
