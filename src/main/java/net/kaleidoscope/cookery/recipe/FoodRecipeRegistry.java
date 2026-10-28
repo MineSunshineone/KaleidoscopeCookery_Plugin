@@ -509,6 +509,7 @@ public final class FoodRecipeRegistry {
 
     public int recipeCount(ApplianceType cook) {
         int count = flexRecipeCount(cook) + accurateRecipeCount(cook);
+        for (ExactFoodRecipe recipe : state().exactRecipes) if (recipe.cook() == cook) count++;
         if (cook == ApplianceType.CHOPPING_BOARD) {
             count += choppingRecipeCount();
         } else if (cook == ApplianceType.TEAPOT) {

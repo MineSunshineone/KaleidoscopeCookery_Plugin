@@ -11,6 +11,7 @@ import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.cookery.recipe.ChoppingBoardRecipe;
 import net.kaleidoscope.cookery.recipe.ChoppingResult;
 import net.kaleidoscope.cookery.recipe.FlexFoodRecipe;
+import net.kaleidoscope.cookery.recipe.ExactFoodRecipe;
 import net.kaleidoscope.cookery.recipe.TeapotRecipe;
 import net.kaleidoscope.cookery.recipe.WeightedResult;
 import net.momirealms.craftengine.core.entity.player.Player;
@@ -42,6 +43,40 @@ public final class RecipeDetailMenu {
             "#B#######"};
 
     private static final int MAX_SLOTS = 7;
+
+    public static void openExact(org.bukkit.entity.Player bukkitPlayer, ExactFoodRecipe recipe, Runnable back) {
+        if (RecipeMenuHooks.instance().dispatchDetail(bukkitPlayer, recipe.cook(), recipe.id())) return;
+        Player viewer = RecipeMenus.adapt(bukkitPlayer); if (viewer == null) return;
+        String[] rows = LAYOUT.clone(); rows[2] = "#II######";
+        GuiLayout layout = new GuiLayout(rows);
+        layout.addIngredient('#', Ingredient.simple(MenuIcons.filler(viewer)));
+        List<GuiElement> ingredients = new ArrayList<>();
+        for (var choices : recipe.ingredients()) {
+            List<Item> previews = choices.stream().sorted(java.util.Comparator.comparing(Key::asString))
+                    .map(id -> MenuIcons.nativePreview(id, viewer)).toList();
+            ingredients.add(GuiElement.recipeIngredient(previews, (element, click) -> click.cancel()));
+        }
+        layout.addIngredient('I', new Ingredient() {
+            private int index;
+            @Override public GuiElement element(Gui gui) {
+                return index < ingredients.size() ? ingredients.get(index++) : MenuIcons.filler(viewer);
+            }
+        });
+        Item result = MenuIcons.nativePreview(recipe.result(), viewer); result.count(recipe.resultCount());
+        layout.addIngredient('R', MenuIcons.button(result, () -> {}));
+        List<Component> details = new ArrayList<>(MenuIcons.lore("固定配方 · 只读", "产出：" + recipe.resultCount(),
+                "烹饪时间：" + (recipe.cook() == ApplianceType.STOCKPOT && recipe.cookingTime() == 0
+                        ? "厨具默认" : recipe.cookingTime() / 20d + " 秒")));
+        if (recipe.cook() == ApplianceType.POT) details.add(MenuIcons.gray("翻炒次数：" + recipe.stirFryCount()));
+        layout.addIngredient('H', MenuIcons.button(MenuIcons.icon(MenuButton.MODE, viewer,
+                MenuIcons.text("加工信息", NamedTextColor.GOLD), details), () -> {}));
+        layout.addIngredient('C', MenuIcons.button(carrierIcon(viewer, recipe.carrier()), () -> {}));
+        layout.addIngredient('L', MenuIcons.button(liquidIcon(viewer, recipe.liquids()), () -> {}));
+        layout.addIngredient('B', MenuIcons.back(viewer, back));
+        Gui gui = BasicGuiImpl.builder().layout(layout).inventoryClickConsumer(RecipeMenus.inventoryGuard()).build();
+        gui.title(RecipeMenuStyle.instance().title(MenuScreen.DETAIL_ACCURATE, "recipe", MenuIcons.itemNameText(recipe.result())))
+                .refresh().open(viewer);
+    }
 
     public static void openAccurate(org.bukkit.entity.Player bukkitPlayer, AccurateFoodRecipe recipe,
                                     Runnable back) {
@@ -161,7 +196,7 @@ public final class RecipeDetailMenu {
     }
 
     private static Item carrierIcon(Player viewer, Key carrier) {
-        if (carrier == null) {
+        if (carrier == null || carrier.asString().equals("minecraft:air")) {
             return MenuIcons.icon(MenuButton.FILLER, viewer,
                     MenuIcons.text("空手盛出", NamedTextColor.GREEN),
                     MenuIcons.lore("这道菜不需要容器"));
