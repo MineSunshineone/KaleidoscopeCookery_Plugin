@@ -1,0 +1,21 @@
+{
+  "source_repository": "KaleidoscopeMods/KaleidoscopeCookery",
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "source_prefix": "src/main/resources/assets/kaleidoscope_cookery/",
+  "source_files_sha256": {
+    "textures/mob_effect/tundra_strider.png": "8e4ec20b4828af8980c0fb703244600512ee8fefe48f9c5a4c35436a983649a3",
+    "textures/mob_effect/hinder.png": "c27363442faebdec3ab3ea3fec6ee477856a5f5f284aad0c16644a8b9d16e2fd",
+    "textures/mob_effect/warmth.png": "01e56d2be5c43adc6e500578a356510ae30240f0cd48bfff63395cccdfffa640",
+    "textures/mob_effect/vigor.png": "ba349581b277832642fe013386298fffe23251ea75733ab88359e3a6bd0fcbc9",
+    "textures/mob_effect/preservation.png": "758fd9b249e67a77dbeb089af228037bd913dd299b881b31abed9ed6d606f075",
+    "textures/mob_effect/projectile_dodge.png": "d282e6e6142021f79ee11b4b9b89f14696484f8b8bac5c8b96ed48f78de7767c",
+    "textures/mob_effect/mustard.png": "bc94b488185a9d2746b6aa78ca852ab4fc8009f7192f36a2a0c3f64673f9d8c2",
+    "textures/mob_effect/sulfur.png": "c0a53bdbd4986d6e9e49965d8f2c03561d754bb60bc2c0d3fc2ec8e8187ea97a",
+    "textures/mob_effect/flatulence.png": "00640d7b7eb23811515041633dfd6f3f098aa8530b875b0fcf31958d2b056c27",
+    "textures/mob_effect/satiated_shield.png": "c2662215cd96c957cebfe91b2d2936ecce9080a241f78addb8b4ed6db2ee40d5",
+    "textures/mob_effect/instant_smelting.png": "2b40f136049fc12f8066966aa2bfdcd8da86f580d6f9a085e972507fbd8805b5",
+    "lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b",
+    "lang/en_us.json": "185278b54ad128e486159de8552d8f99580d12043eba200de3a1fd204d24ca79"
+  },
+  "adaptation": "Source PNG bytes unchanged; effect language keys relocated to the plugin namespace; CE font HUD uses the existing effect clock. Original asset terms retained in kitchen-effect-audio-LICENSE-ASSETS."
+}
