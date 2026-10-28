@@ -143,7 +143,8 @@ public final class RecipeListMenu {
 
     private static ItemWithAction teapotEntry(org.bukkit.entity.Player bukkitPlayer, Player viewer,
                                               TeapotRecipe recipe, boolean editable) {
-        Item item = MenuIcons.nativePreview(recipe.result(), viewer);
+        Item item = MenuIcons.teapotYield(MenuIcons.nativePreview(recipe.result(), viewer),
+                recipe.resultCount(), recipe.fixedServings());
         return new ItemWithAction(item, (element, click) -> {
             click.cancel();
             if (editable) {

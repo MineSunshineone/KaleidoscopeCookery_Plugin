@@ -17,6 +17,7 @@ import net.momirealms.craftengine.core.plugin.gui.GuiElement;
 import net.momirealms.craftengine.core.plugin.gui.GuiLayout;
 import net.momirealms.craftengine.core.plugin.gui.Ingredient;
 import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.libraries.adventure.text.format.NamedTextColor;
 
 import java.util.ArrayList;
@@ -113,6 +114,7 @@ public final class TeapotEditMenu {
                 ? MenuIcons.icon(MenuButton.INVALID, viewer, MenuIcons.text("设置原料", NamedTextColor.GOLD),
                         MenuIcons.lore("左键选取物品，右键修改消耗数量"))
                 : MenuIcons.nativePreview(draft.input(), viewer);
+        if (draft.input() != null && !ItemUtils.isEmpty(icon)) icon.count(draft.ingredientCount());
         return GuiElement.constant(icon, (element, click) -> {
             click.cancel();
             if ("RIGHT".equals(click.type()) || "SHIFT_RIGHT".equals(click.type())) {
@@ -135,7 +137,8 @@ public final class TeapotEditMenu {
         Item icon = draft.result() == null
                 ? MenuIcons.icon(MenuButton.INVALID, viewer, MenuIcons.text("设置成品", NamedTextColor.GOLD),
                         MenuIcons.lore("左键选取物品，右键修改产出数量", "须有茶杯模型"))
-                : MenuIcons.nativePreview(draft.result(), viewer);
+                : MenuIcons.teapotYield(MenuIcons.nativePreview(draft.result(), viewer),
+                        draft.resultCount(), draft.fixedServings());
         return GuiElement.constant(icon, (element, click) -> {
             click.cancel();
             if ("RIGHT".equals(click.type()) || "SHIFT_RIGHT".equals(click.type())) {

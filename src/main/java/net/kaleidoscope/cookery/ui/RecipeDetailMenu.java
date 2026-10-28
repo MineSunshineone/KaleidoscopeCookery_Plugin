@@ -22,6 +22,7 @@ import net.momirealms.craftengine.core.plugin.gui.GuiElement;
 import net.momirealms.craftengine.core.plugin.gui.GuiLayout;
 import net.momirealms.craftengine.core.plugin.gui.Ingredient;
 import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.libraries.adventure.text.Component;
 import net.momirealms.craftengine.libraries.adventure.text.format.NamedTextColor;
 
@@ -94,7 +95,7 @@ public final class RecipeDetailMenu {
         List<Item> inputs = List.of(MenuIcons.nativePreview(recipe.input(), viewer));
 
         openTitled(viewer, RecipeMenuStyle.instance().title(MenuScreen.DETAIL_ACCURATE, "recipe",
-                MenuIcons.itemNameText(recipe.primaryResult())), inputs, results, null, List.of(), false, back);
+                MenuIcons.itemNameText(recipe.primaryResult())), inputs, results, null, List.of(), null, back);
     }
 
     public static void openFlex(org.bukkit.entity.Player bukkitPlayer, FlexFoodRecipe recipe, Runnable back) {
@@ -113,7 +114,7 @@ public final class RecipeDetailMenu {
 
         openTitled(viewer, RecipeMenuStyle.instance().title(MenuScreen.DETAIL_FLEX, "recipe",
                 MenuIcons.itemNameText(recipe.result())), inputs, results,
-                recipe.carrier(), recipe.liquids(), true, back);
+                recipe.carrier(), recipe.liquids(), MenuIcons.qualityHint(viewer), back);
     }
 
 
@@ -133,7 +134,7 @@ public final class RecipeDetailMenu {
         }
         Key titleKey = recipe.results().isEmpty() ? recipe.input() : recipe.results().get(0).key();
         openTitled(viewer, RecipeMenuStyle.instance().title(MenuScreen.DETAIL_CHOPPING, "recipe",
-                MenuIcons.itemNameText(titleKey)), inputs, results, null, List.of(), false, back);
+                MenuIcons.itemNameText(titleKey)), inputs, results, null, List.of(), null, back);
     }
 
     public static void openTeapot(org.bukkit.entity.Player bukkitPlayer,
@@ -145,15 +146,22 @@ public final class RecipeDetailMenu {
         if (viewer == null) {
             return;
         }
-        List<Item> inputs = List.of(MenuIcons.nativePreview(recipe.input(), viewer));
-        List<Item> results = List.of(MenuIcons.nativePreview(recipe.result(), viewer));
+        Item input = MenuIcons.nativePreview(recipe.input(), viewer);
+        if (!ItemUtils.isEmpty(input)) input.count(recipe.ingredientCount());
+        List<Item> inputs = List.of(input);
+        List<Item> results = List.of(MenuIcons.teapotYield(MenuIcons.nativePreview(recipe.result(), viewer),
+                recipe.resultCount(), recipe.fixedServings()));
+        GuiElement info = MenuIcons.button(MenuIcons.icon(MenuButton.MODE, viewer,
+                MenuIcons.text("加工信息", NamedTextColor.GOLD), MenuIcons.lore(
+                        "消耗原料：" + recipe.ingredientCount(), "熬煮时间：" + recipe.time() / 20d + " 秒",
+                        "需要热源；完成后空手右键取走整壶")), () -> {});
         openTitled(viewer, RecipeMenuStyle.instance().title(MenuScreen.DETAIL_TEAPOT, "recipe",
                 MenuIcons.itemNameText(recipe.result())), inputs, results,
-                null, List.of(recipe.fluid()), false, back);
+                null, List.of(recipe.fluid()), info, back);
     }
 
     private static void openTitled(Player viewer, Component title, List<Item> inputs, List<Item> results,
-                             Key carrier, List<Key> liquids, boolean showQualityHint, Runnable back) {
+                             Key carrier, List<Key> liquids, GuiElement hint, Runnable back) {
         GuiLayout layout = new GuiLayout(LAYOUT);
         layout.addIngredient('#', Ingredient.simple(MenuIcons.filler(viewer)));
 
@@ -180,7 +188,7 @@ public final class RecipeDetailMenu {
                 ? MenuIcons.icon(MenuButton.INVALID, viewer, MenuIcons.text("无成品", NamedTextColor.RED))
                 : results.get(0);
         layout.addIngredient('R', MenuIcons.button(result, () -> {}));
-        layout.addIngredient('H', showQualityHint ? MenuIcons.qualityHint(viewer) : MenuIcons.filler(viewer));
+        layout.addIngredient('H', hint == null ? MenuIcons.filler(viewer) : hint);
 
         layout.addIngredient('C', MenuIcons.button(carrierIcon(viewer, carrier), () -> {}));
         layout.addIngredient('L', MenuIcons.button(liquidIcon(viewer, liquids), () -> {}));
@@ -198,8 +206,8 @@ public final class RecipeDetailMenu {
     private static Item carrierIcon(Player viewer, Key carrier) {
         if (carrier == null || carrier.asString().equals("minecraft:air")) {
             return MenuIcons.icon(MenuButton.FILLER, viewer,
-                    MenuIcons.text("空手盛出", NamedTextColor.GREEN),
-                    MenuIcons.lore("这道菜不需要容器"));
+                    MenuIcons.text("空手取出", NamedTextColor.GREEN),
+                    MenuIcons.lore("不需要额外容器"));
         }
         return MenuIcons.nativePreview(carrier, viewer);
     }

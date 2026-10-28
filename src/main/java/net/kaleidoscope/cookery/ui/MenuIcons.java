@@ -4,6 +4,7 @@ import net.kaleidoscope.cookery.api.ui.MenuButton;
 import net.kaleidoscope.cookery.api.ui.RecipeMenuStyle;
 import net.kaleidoscope.cookery.item.ItemKeys;
 import net.kaleidoscope.cookery.item.ItemNames;
+import net.kaleidoscope.cookery.block.entity.TeapotBar;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
 import net.kaleidoscope.cookery.recipe.TeapotLiquid;
@@ -163,6 +164,14 @@ public final class MenuIcons {
             item.customNameComponent(name);
         }
         return appendLore(item, lore);
+    }
+
+    static Item teapotYield(Item item, int perServing, int fixedServings) {
+        if (ItemUtils.isEmpty(item)) return item;
+        item.count(perServing);
+        return appendLore(item, lore("每份成品：" + perServing,
+                fixedServings > 0 ? "整壶份数：固定 " + fixedServings
+                        : "满料产出：" + TeapotBar.CELLS + " 份，少量投料按比例"));
     }
 
     // 在菜单自有图标上追加提示，不重解析或覆盖 CE 已生成的物品说明。
