@@ -35,8 +35,10 @@ public final class KitchenEffects extends LivingEffects {
     public static final String FLATULENCE = "kaleidoscopecookery:flatulence";
     public static final String SATIATED = "kaleidoscopecookery:satiated_shield";
     public static final String SMELTING = "kaleidoscopecookery:instant_smelting";
-    private static final Set<String> SUPPORTED = Set.of(TUNDRA, HINDER, WARMTH, VIGOR, PRESERVATION, DODGE, MUSTARD, SULFUR, FLATULENCE, SATIATED, SMELTING);
+    public static final String VITALITY = "kaleidoscopecookery:vitality";
+    private static final Set<String> SUPPORTED = Set.of(TUNDRA, HINDER, WARMTH, VIGOR, PRESERVATION, DODGE, MUSTARD, SULFUR, FLATULENCE, SATIATED, SMELTING, VITALITY);
     private final InstantSmelting smelting;
+    private final VitalityRebirth vitality;
     private final EffectHud hud;
     private final SatiatedShield satiated;
     private final Set<UUID> satiatedUsers = ConcurrentHashMap.newKeySet();
@@ -51,6 +53,7 @@ public final class KitchenEffects extends LivingEffects {
     public KitchenEffects(JavaPlugin plugin) {
         super(plugin, "kaleidoscopecookery");
         hud = new EffectHud(plugin, "kaleidoscopecookery");
+        vitality = new VitalityRebirth(id -> has(id, VITALITY), () -> ThreadLocalRandom.current().nextInt(20) == 0);
         smelting = new InstantSmelting(plugin, actor -> amplifier(actor, SMELTING),
                 () -> Bukkit.getPluginManager().isPluginEnabled("KaleidoscopeChineseFoodPlugin"));
         satiated = new SatiatedShield(plugin.getConfig());
@@ -82,7 +85,7 @@ public final class KitchenEffects extends LivingEffects {
     }
     @Override protected void departed(LivingEntity actor) { if (actor instanceof Player player) hud.remove(player); smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
     @Override protected void ended(LivingEntity actor, String id, boolean expired) { if (id.equals(SMELTING)) smelting.forget(actor); }
-    @Override public void start() { super.start(); smelting.start(plugin); }
+    @Override public void start() { super.start(); smelting.start(plugin); Bukkit.getPluginManager().registerEvents(vitality, plugin); }
     public void reloadSettings() { satiated.reload(plugin.getConfig()); }
     public boolean satiatedNeeded() { return satiated.enabled() && !satiatedUsers.isEmpty(); }
     public void satiatedDamage(Object actor, EntityDamageEvent event) {
@@ -148,5 +151,5 @@ public final class KitchenEffects extends LivingEffects {
         if (remainingTicks(actor, DODGE) <= 200) remove(actor, DODGE); else spend(actor, DODGE, 200);
         dodge.start(actor);
     }
-    @Override public void close() { hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
+    @Override public void close() { vitality.close(); hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
 }

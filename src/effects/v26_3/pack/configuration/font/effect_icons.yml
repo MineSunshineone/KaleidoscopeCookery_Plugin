@@ -54,3 +54,8 @@ images:
     file: kaleidoscopecookery:mob_effect/instant_smelting.png
     height: 12
     ascent: 10
+  kaleidoscopecookery:status/kaleidoscopecookery/vitality:
+    font: kaleidoscopecookery:effects
+    file: kaleidoscopecookery:mob_effect/vitality.png
+    height: 12
+    ascent: 10

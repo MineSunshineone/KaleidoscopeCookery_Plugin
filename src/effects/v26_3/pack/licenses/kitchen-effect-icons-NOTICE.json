@@ -15,7 +15,8 @@
     "textures/mob_effect/satiated_shield.png": "c2662215cd96c957cebfe91b2d2936ecce9080a241f78addb8b4ed6db2ee40d5",
     "textures/mob_effect/instant_smelting.png": "2b40f136049fc12f8066966aa2bfdcd8da86f580d6f9a085e972507fbd8805b5",
     "lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b",
-    "lang/en_us.json": "185278b54ad128e486159de8552d8f99580d12043eba200de3a1fd204d24ca79"
+    "lang/en_us.json": "185278b54ad128e486159de8552d8f99580d12043eba200de3a1fd204d24ca79",
+    "textures/mob_effect/vitality.png": "8caf5c56f7f6a45d04c3b943771b9cf788647977115cc1d45adedf652789c171"
   },
   "adaptation": "Source PNG bytes unchanged; effect language keys relocated to the plugin namespace; CE font HUD uses the existing effect clock. Original asset terms retained in kitchen-effect-audio-LICENSE-ASSETS."
 }
