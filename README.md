@@ -1680,7 +1680,7 @@ Nether、ChineseFood、End 引用的十种厨房效果归本插件提供：寒�
 这是 Java 25 / Minecraft 26.3 的显式兼容构建；普通构建仍使用原来的版本基线，不包含这个组件。在本地已安装 CE 26.10 的服务器目录下构建：
 
 ```powershell
-.\gradlew.bat --offline shadowJar -PbinaryEffectsServerDir=E:/DesktopProjects/Test-McServer/26.3 -Pversion=1.3.1-binary-compat-SNAPSHOT
+.\gradlew.bat --offline shadowJar '-PbinaryEffectsServerDir=E:/DesktopProjects/Test-McServer/26.3' '-Pversion=1.3.1-binary-compat-SNAPSHOT'
 ```
 
 构建同时需要原项目的 Java 21 工具链和新增组件的 Java 25 工具链。组件源码位于 `src/effects/v26_3/java/ict/minesunshineone/cookery/effect`；共享内核随本 JAR 编译，**没有第四个运行时前置插件**。三段原音效、字幕及许可位于 `src/effects/v26_3/pack`，内嵌包启动后安装到 CE 的 `kaleidoscopecookery_effects` 内容目录。
