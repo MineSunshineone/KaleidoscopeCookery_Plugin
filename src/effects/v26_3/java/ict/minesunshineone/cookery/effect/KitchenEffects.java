@@ -74,6 +74,7 @@ public final class KitchenEffects extends LivingEffects {
     @Override protected Set<String> supported() { return SUPPORTED; }
     @Override public String category(String id) { return SUPPORTED.contains(id) ? "beneficial" : "unknown"; }
     @Override protected void changed(LivingEntity actor) {
+        smelting.changed(actor, has(actor, SMELTING));
         if (actor instanceof Player player) hud.update(player, this);
         if (has(actor, TUNDRA)) coldUsers.add(actor.getUniqueId()); else coldUsers.remove(actor.getUniqueId());
         mustard.carrier(actor, has(actor, MUSTARD));
@@ -81,7 +82,7 @@ public final class KitchenEffects extends LivingEffects {
     }
     @Override protected void departed(LivingEntity actor) { if (actor instanceof Player player) hud.remove(player); smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
     @Override protected void ended(LivingEntity actor, String id, boolean expired) { if (id.equals(SMELTING)) smelting.forget(actor); }
-    @Override public void start() { super.start(); Bukkit.getPluginManager().registerEvents(smelting, plugin); }
+    @Override public void start() { super.start(); smelting.start(plugin); }
     public void reloadSettings() { satiated.reload(plugin.getConfig()); }
     public boolean satiatedNeeded() { return satiated.enabled() && !satiatedUsers.isEmpty(); }
     public void satiatedDamage(Object actor, EntityDamageEvent event) {
