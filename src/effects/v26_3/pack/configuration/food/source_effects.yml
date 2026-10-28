@@ -1,0 +1,23 @@
+kaleidoscopecookery:source_food_effects:
+  kaleidoscopecookery:beef_noodle:
+    effect: kaleidoscopecookery:vitality
+    duration: 9600
+    quality: true
+  kaleidoscopecookery:hui_noodle:
+    effect: kaleidoscopecookery:vitality
+    duration: 9600
+    quality: true
+  kaleidoscopecookery:udon_noodle:
+    effect: kaleidoscopecookery:vitality
+    duration: 9600
+    quality: true
+  kaleidoscopecookery:hot_dry_noodles:
+    effect: kaleidoscopecookery:vitality
+    duration: 9600
+    quality: true
+  kaleidoscopecookery:barley_tea:
+    effect: kaleidoscopecookery:vitality
+    duration: 9600
+  kaleidoscopecookery:tieguanyin:
+    effect: kaleidoscopecookery:instant_smelting
+    duration: 7200

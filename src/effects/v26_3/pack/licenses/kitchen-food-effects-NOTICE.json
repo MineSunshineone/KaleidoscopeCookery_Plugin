@@ -1,0 +1,12 @@
+{
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "source_files_sha256": {
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModFoods.java": "46e11f81c4c5f3dd7c44026e9a4ef13b59608bd5aaaf1d2bc7ce9f8f198f14ec",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/registry/TeacupRegistry.java": "9c427b86d0c7409e5d1c3fdea1ec55fde056c0c1a0c91ea233c5530355a008b6",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/Quality.java": "c7c36f8e541c45c264180c7c1eacb7cf89331244c85742fa20f16648e0044e01",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils.java": "d696f1d1887e220beb789f94c79834b3e7e3fdfc8d9fcbd4da00aed513370efb"
+  },
+  "configuration": "configuration/food/source_effects.yml",
+  "configuration_sha256": "b2557d096a59097f989cf8aa93a6b09f5c02cc47f68fab3b53755e53ac9c8d89",
+  "scope": "Four source noodle vitality profiles (9600 ticks and optional dish-quality ratio), barley tea vitality 9600 and Tieguanyin instant smelting 7200; no change to other base Kitchen food effects."
+}

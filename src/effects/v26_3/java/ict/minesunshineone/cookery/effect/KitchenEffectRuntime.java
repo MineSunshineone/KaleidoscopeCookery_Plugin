@@ -16,6 +16,7 @@ import java.util.function.*;
 public final class KitchenEffectRuntime implements EffectIntegration {
     private final JavaPlugin plugin;
     private final KitchenEffects effects;
+    private final KitchenFoodEffects foods;
     private NativeConsumptionBridge consumption;
     private final List<AutoCloseable> resources = new ArrayList<>();
     private final Map<String, Object> callbacks;
@@ -39,7 +40,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 plugin.saveConfig();
             }
         }
-        effects = new KitchenEffects(plugin); resources.add(effects::close);
+        effects = new KitchenEffects(plugin); resources.add(effects::close); foods = new KitchenFoodEffects(plugin,effects);
         callbacks = Map.ofEntries(
                 Map.entry("effects", effects),
                 Map.entry("apply", (BiFunction<LivingEntity, Map<String, Object>, Boolean>) (actor, data) -> effects.apply(actor, (String) data.get("id"), (Integer) data.get("duration"), (Integer) data.get("amplifier"))),
@@ -54,6 +55,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 Map.entry("nested", (BiConsumer<LivingEntity, ItemStack>) (actor, food) -> { consume(actor, food); after(actor, food); }));
         try {
             KitchenEffectAssets.install(plugin);
+            registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
             effects.start();
@@ -62,7 +64,21 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             throw error;
         }
     }
-    private void consume(LivingEntity actor, ItemStack food) { if (food.getType() == Material.MILK_BUCKET) effects.cure(actor); }
+    private void registerFoodProfiles() {
+        try {
+        var previous=BuiltInRegistries.CONFIG_PARSER.getValue(foods.type());
+        if(previous!=null){
+            if(!plugin.getName().equals(previous.getClass().getMethod("binaryParserOwner").invoke(previous)))throw new IllegalStateException("Another plugin owns Kitchen source food effects");
+            previous.getClass().getMethod("activate",net.momirealms.craftengine.core.plugin.config.ConfigParser.class).invoke(previous,foods);
+            resources.add(()->previous.getClass().getMethod("deactivate").invoke(previous));
+        }else{
+            var managed=new ict.minesunshineone.addons.plugin.ManagedConfigParser(plugin.getName(),foods);
+            if(!net.momirealms.craftengine.core.plugin.CraftEngine.instance().packManager().registerConfigSectionParser(managed))throw new IllegalStateException("Cannot register Kitchen source food profiles");
+            resources.add(managed::deactivate);
+        }
+        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot activate Kitchen food profiles",error); }
+    }
+    private void consume(LivingEntity actor, ItemStack food) { if (food.getType() == Material.MILK_BUCKET) effects.cure(actor);else foods.consume(actor,food); }
     private void after(LivingEntity actor, ItemStack food) {
         if (effects.has(actor.getUniqueId(), KitchenEffects.PRESERVATION)) FoodPreservation.nativeEffects(actor, food);
     }
