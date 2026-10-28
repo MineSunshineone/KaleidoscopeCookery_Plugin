@@ -18,5 +18,24 @@
     "lang/en_us.json": "185278b54ad128e486159de8552d8f99580d12043eba200de3a1fd204d24ca79",
     "textures/mob_effect/vitality.png": "8caf5c56f7f6a45d04c3b943771b9cf788647977115cc1d45adedf652789c171"
   },
-  "adaptation": "Source PNG bytes unchanged; effect language keys relocated to the plugin namespace; CE font HUD uses the existing effect clock. Original asset terms retained in kitchen-effect-audio-LICENSE-ASSETS."
+  "adaptation": "Source PNG bytes unchanged; effect language keys relocated to the plugin namespace; CE font HUD uses the existing effect clock. Original asset terms retained in kitchen-effect-audio-LICENSE-ASSETS.",
+  "source_effect_registry": {
+    "commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+    "file": "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java",
+    "sha256": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
+    "colors": {
+      "kaleidoscopecookery:flatulence": 16762566,
+      "kaleidoscopecookery:tundra_strider": 10615036,
+      "kaleidoscopecookery:warmth": 16736014,
+      "kaleidoscopecookery:satiated_shield": 16716563,
+      "kaleidoscopecookery:vigor": 8700706,
+      "kaleidoscopecookery:sulfur": 15251294,
+      "kaleidoscopecookery:mustard": 5926153,
+      "kaleidoscopecookery:preservation": 11454009,
+      "kaleidoscopecookery:hinder": 10387034,
+      "kaleidoscopecookery:projectile_dodge": 9316343,
+      "kaleidoscopecookery:instant_smelting": 15760412,
+      "kaleidoscopecookery:vitality": 6987342
+    }
+  }
 }
