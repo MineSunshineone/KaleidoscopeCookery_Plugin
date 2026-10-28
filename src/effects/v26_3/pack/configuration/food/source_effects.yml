@@ -1,23 +1,421 @@
 kaleidoscopecookery:source_food_effects:
+  kaleidoscopecookery:tea_egg:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:sulfur
+        duration: 1200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:donkey_burger:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 900
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:shengjian_mantou:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:dumpling:
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:meat_pie:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:scramble_egg_with_tomatoes:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:scramble_egg_with_tomatoes_rice_bowl:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:braised_beef:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:braised_beef_rice_bowl:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:stir_fried_pork_with_peppers:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:stir_fried_pork_with_peppers_rice_bowl:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:sweet_and_sour_pork:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:sweet_and_sour_pork_rice_bowl:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fish_flavored_shredded_pork:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fish_flavored_shredded_pork_rice_bowl:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:pork_bone_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fearsome_thick_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:sulfur
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:lamb_and_radish_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:tundra_strider
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:braised_beef_with_potatoes:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:pufferfish_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 12000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:borscht:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:beef_meatball_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:chicken_and_mushroom_stew:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:laba_congee:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:beef_noodle:
-    effect: kaleidoscopecookery:vitality
-    duration: 9600
     quality: true
+    effects:
+      - id: kaleidoscopecookery:vitality
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:hui_noodle:
-    effect: kaleidoscopecookery:vitality
-    duration: 9600
     quality: true
+    effects:
+      - id: kaleidoscopecookery:vitality
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:udon_noodle:
-    effect: kaleidoscopecookery:vitality
-    duration: 9600
     quality: true
+    effects:
+      - id: kaleidoscopecookery:vitality
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:hot_dry_noodles:
-    effect: kaleidoscopecookery:vitality
-    duration: 9600
     quality: true
+    effects:
+      - id: kaleidoscopecookery:vitality
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:slime_ball_meal:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 700
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fondant_pie:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:dongpo_pork:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fondant_spider_eye:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 700
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:chorus_fried_egg:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 700
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:spicy_chicken:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:pan_seared_knight_steak:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1800
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:stargazy_pie:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:sweet_and_sour_ender_pearls:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 700
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:frost_lamb_chop:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:tundra_strider
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:nether_style_sashimi:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:end_style_sashimi:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:desert_style_sashimi:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:tundra_style_sashimi:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:cold_style_sashimi:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:mustard
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:candied_potato:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:stuffed_tiger_skin_pepper:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:spicy_rabbit_head:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fried_caterpillar:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:flatulence
+        duration: 200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:fried_spring_roll:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:braised_pork_ribs:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:oil_splashed_fish:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:dough_drop_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:four_joy_meatball_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:brown_mushroom_pot_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:red_mushroom_pot_soup:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 6000
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:buddha_jumps_over_the_wall:
+    quality: true
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:barley_tea:
-    effect: kaleidoscopecookery:vitality
-    duration: 9600
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:vitality
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:tieguanyin:
-    effect: kaleidoscopecookery:instant_smelting
-    duration: 7200
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:instant_smelting
+        duration: 7200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:biluochun:
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:projectile_dodge
+        duration: 7200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:butter_tea:
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:projectile_dodge
+        duration: 900
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:sakura_fubuki:
+    quality: false
+    effects:
+      - id: kaleidoscopecookery:hinder
+        duration: 7200
+        amplifier: 0
+        probability: 1.0

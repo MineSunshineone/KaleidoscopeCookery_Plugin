@@ -2,11 +2,997 @@
   "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
   "source_files_sha256": {
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModFoods.java": "46e11f81c4c5f3dd7c44026e9a4ef13b59608bd5aaaf1d2bc7ce9f8f198f14ec",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModItems.java": "7cec2e0c23c281c6a511f445dc1037a8b294df98eb71ef11619c5da1ac1638f5",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/registry/FoodBiteRegistry.java": "1ff689e4d2b2feceda8dcac413dde903d4ca017ab966d00a9bc8c5c73368462e",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/registry/TeacupRegistry.java": "9c427b86d0c7409e5d1c3fdea1ec55fde056c0c1a0c91ea233c5530355a008b6",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/FoodWithEffectsItem.java": "91c875d65bc1838d711395be920b26a3a506c13a38eaf34cf7028428304ac6d9",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/BowlFoodOnlyItem.java": "56196f17e1e70318745f3abaaaa253f22a4cf5e2575b828f60833e2d9375a80a",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/BowlFoodBlockItem.java": "f2ded6a500a3515f87e234598755d2acb0e5e49f000786eb455a1e979bfce190",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/Quality.java": "c7c36f8e541c45c264180c7c1eacb7cf89331244c85742fa20f16648e0044e01",
-    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils.java": "d696f1d1887e220beb789f94c79834b3e7e3fdfc8d9fcbd4da00aed513370efb"
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils.java": "d696f1d1887e220beb789f94c79834b3e7e3fdfc8d9fcbd4da00aed513370efb",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b"
+  },
+  "source_assets_sha256": {
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/tea_egg.png": "e3852c17398d79a3b5812eb4ed7aa96ed68c5f994ad5a8f33483cf436d54e949",
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/butter_tea.png": "b47d9de3bec044406c0560c2be9022262ca03b3efe4eac8ac395a72af47cde3e",
+    "src/main/resources/assets/kaleidoscope_cookery/lang/en_us.json": "185278b54ad128e486159de8552d8f99580d12043eba200de3a1fd204d24ca79",
+    "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "b2557d096a59097f989cf8aa93a6b09f5c02cc47f68fab3b53755e53ac9c8d89",
-  "scope": "Four source noodle vitality profiles (9600 ticks and optional dish-quality ratio), barley tea vitality 9600 and Tieguanyin instant smelting 7200; no change to other base Kitchen food effects."
+  "configuration_sha256": "ddfe05c1906d4eea4fee41d91165aa8435d435f63be86e02ef61b0602f901f9c",
+  "scope": "All custom Kitchen effect profiles declared by pinned direct item, FoodBite item and teacup registrations; native vanilla effects, placed bites, special constructor food and missing item definitions remain separately scoped.",
+  "profiles": 60,
+  "effect_entries": 60,
+  "items": {
+    "kaleidoscopecookery:tea_egg": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:sulfur",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:donkey_burger": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 900,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:shengjian_mantou": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:dumpling": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:meat_pie": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:scramble_egg_with_tomatoes": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:scramble_egg_with_tomatoes_rice_bowl": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:braised_beef": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:braised_beef_rice_bowl": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:stir_fried_pork_with_peppers": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:stir_fried_pork_with_peppers_rice_bowl": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:sweet_and_sour_pork": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:sweet_and_sour_pork_rice_bowl": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fish_flavored_shredded_pork": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fish_flavored_shredded_pork_rice_bowl": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:pork_bone_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vigor",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fearsome_thick_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:sulfur",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:lamb_and_radish_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:tundra_strider",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:braised_beef_with_potatoes": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:pufferfish_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 12000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:borscht": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:beef_meatball_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:chicken_and_mushroom_stew": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:laba_congee": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:beef_noodle": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vitality",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:hui_noodle": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vitality",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:udon_noodle": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vitality",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:hot_dry_noodles": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vitality",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:slime_ball_meal": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fondant_pie": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:dongpo_pork": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fondant_spider_eye": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:chorus_fried_egg": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:spicy_chicken": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:pan_seared_knight_steak": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:stargazy_pie": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:sweet_and_sour_ender_pearls": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:frost_lamb_chop": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:tundra_strider",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:nether_style_sashimi": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:end_style_sashimi": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:desert_style_sashimi": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:tundra_style_sashimi": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:cold_style_sashimi": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:candied_potato": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:stuffed_tiger_skin_pepper": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:spicy_rabbit_head": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fried_caterpillar": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:fried_spring_roll": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:braised_pork_ribs": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:oil_splashed_fish": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:dough_drop_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:four_joy_meatball_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:brown_mushroom_pot_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:red_mushroom_pot_soup": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:buddha_jumps_over_the_wall": {
+      "quality": true,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:barley_tea": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:vitality",
+          "duration": 9600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:tieguanyin": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:instant_smelting",
+          "duration": 7200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:biluochun": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:projectile_dodge",
+          "duration": 7200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:butter_tea": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:projectile_dodge",
+          "duration": 900,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    },
+    "kaleidoscopecookery:sakura_fubuki": {
+      "quality": false,
+      "effects": [
+        {
+          "id": "kaleidoscopecookery:hinder",
+          "duration": 7200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ]
+    }
+  },
+  "nutrition": {
+    "kaleidoscopecookery:tea_egg": {
+      "nutrition": 4,
+      "saturation": 4.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:donkey_burger": {
+      "nutrition": 12,
+      "saturation": 19.2,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:shengjian_mantou": {
+      "nutrition": 8,
+      "saturation": 16.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:dumpling": {
+      "nutrition": 8,
+      "saturation": 16.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:meat_pie": {
+      "nutrition": 8,
+      "saturation": 16.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:scramble_egg_with_tomatoes": {
+      "nutrition": 9,
+      "saturation": 10.998,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:scramble_egg_with_tomatoes_rice_bowl": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:braised_beef": {
+      "nutrition": 9,
+      "saturation": 10.998,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:braised_beef_rice_bowl": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:stir_fried_pork_with_peppers": {
+      "nutrition": 9,
+      "saturation": 10.998,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:stir_fried_pork_with_peppers_rice_bowl": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:sweet_and_sour_pork": {
+      "nutrition": 9,
+      "saturation": 10.998,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:sweet_and_sour_pork_rice_bowl": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fish_flavored_shredded_pork": {
+      "nutrition": 9,
+      "saturation": 10.998,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fish_flavored_shredded_pork_rice_bowl": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:pork_bone_soup": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fearsome_thick_soup": {
+      "nutrition": 4,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:lamb_and_radish_soup": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:braised_beef_with_potatoes": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:pufferfish_soup": {
+      "nutrition": 4,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:borscht": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:beef_meatball_soup": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:chicken_and_mushroom_stew": {
+      "nutrition": 6,
+      "saturation": 8.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:laba_congee": {
+      "nutrition": 12,
+      "saturation": 12.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:beef_noodle": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:hui_noodle": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:udon_noodle": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:hot_dry_noodles": {
+      "nutrition": 14,
+      "saturation": 18.004,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:slime_ball_meal": {
+      "nutrition": 9,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fondant_pie": {
+      "nutrition": 20,
+      "saturation": 22.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:dongpo_pork": {
+      "nutrition": 20,
+      "saturation": 22.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fondant_spider_eye": {
+      "nutrition": 8,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:chorus_fried_egg": {
+      "nutrition": 9,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:spicy_chicken": {
+      "nutrition": 20,
+      "saturation": 22.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:pan_seared_knight_steak": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:stargazy_pie": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:sweet_and_sour_ender_pearls": {
+      "nutrition": 9,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:frost_lamb_chop": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:nether_style_sashimi": {
+      "nutrition": 16,
+      "saturation": 6.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:end_style_sashimi": {
+      "nutrition": 16,
+      "saturation": 6.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:desert_style_sashimi": {
+      "nutrition": 16,
+      "saturation": 6.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:tundra_style_sashimi": {
+      "nutrition": 16,
+      "saturation": 6.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:cold_style_sashimi": {
+      "nutrition": 16,
+      "saturation": 6.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:candied_potato": {
+      "nutrition": 20,
+      "saturation": 22.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:stuffed_tiger_skin_pepper": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:spicy_rabbit_head": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fried_caterpillar": {
+      "nutrition": 12,
+      "saturation": 19.2,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:fried_spring_roll": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:braised_pork_ribs": {
+      "nutrition": 16,
+      "saturation": 25.6,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:oil_splashed_fish": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:dough_drop_soup": {
+      "nutrition": 8,
+      "saturation": 16.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:four_joy_meatball_soup": {
+      "nutrition": 13,
+      "saturation": 15.99,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:brown_mushroom_pot_soup": {
+      "nutrition": 18,
+      "saturation": 24.012,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:red_mushroom_pot_soup": {
+      "nutrition": 18,
+      "saturation": 24.012,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:buddha_jumps_over_the_wall": {
+      "nutrition": 20,
+      "saturation": 22.0,
+      "can_always_eat": true
+    }
+  },
+  "base_dish_hand_foods": [
+    "kaleidoscopecookery:shengjian_mantou",
+    "kaleidoscopecookery:slime_ball_meal",
+    "kaleidoscopecookery:fondant_pie",
+    "kaleidoscopecookery:dongpo_pork",
+    "kaleidoscopecookery:fondant_spider_eye",
+    "kaleidoscopecookery:chorus_fried_egg",
+    "kaleidoscopecookery:spicy_chicken",
+    "kaleidoscopecookery:pan_seared_knight_steak",
+    "kaleidoscopecookery:stargazy_pie",
+    "kaleidoscopecookery:sweet_and_sour_ender_pearls",
+    "kaleidoscopecookery:frost_lamb_chop",
+    "kaleidoscopecookery:nether_style_sashimi",
+    "kaleidoscopecookery:end_style_sashimi",
+    "kaleidoscopecookery:desert_style_sashimi",
+    "kaleidoscopecookery:tundra_style_sashimi",
+    "kaleidoscopecookery:cold_style_sashimi",
+    "kaleidoscopecookery:candied_potato",
+    "kaleidoscopecookery:stuffed_tiger_skin_pepper",
+    "kaleidoscopecookery:spicy_rabbit_head",
+    "kaleidoscopecookery:fried_caterpillar",
+    "kaleidoscopecookery:fried_spring_roll",
+    "kaleidoscopecookery:braised_pork_ribs",
+    "kaleidoscopecookery:oil_splashed_fish",
+    "kaleidoscopecookery:dough_drop_soup",
+    "kaleidoscopecookery:four_joy_meatball_soup",
+    "kaleidoscopecookery:brown_mushroom_pot_soup",
+    "kaleidoscopecookery:red_mushroom_pot_soup",
+    "kaleidoscopecookery:buddha_jumps_over_the_wall"
+  ],
+  "base_dishes_sha256": "55c88b0a8f1f03e1192e1b54e3692068cb4eda9db78fdc4ee194f23f642a77d2",
+  "remaining": "Hand-consumed original plate extra loot/byproducts, all vanilla potion defaults and placed-bite effects remain separate; butter tea currently has a hand item only."
 }

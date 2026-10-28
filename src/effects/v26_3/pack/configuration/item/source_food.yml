@@ -1,0 +1,32 @@
+items:
+  kaleidoscopecookery:tea_egg:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_food/tea_egg
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.tea_egg>
+      components:
+        minecraft:food:
+          nutrition: 4
+          saturation: 4.0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+  kaleidoscopecookery:butter_tea:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_food/butter_tea
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.butter_tea>
+      components:
+        minecraft:food:
+          nutrition: 0
+          saturation: 0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          sound: minecraft:item.honey_bottle.drink
+        minecraft:max_stack_size: 16
+      use_remainder:
+        id: kaleidoscopecookery:empty_cup
