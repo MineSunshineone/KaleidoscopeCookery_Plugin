@@ -181,7 +181,7 @@ public class StockpotController extends BlockEntityController {
     public void tick() {
         if (stage == StockpotStage.COOKING && cookingPlan == null) {
             cookingPlan = FoodRecipeRegistry.instance()
-                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime)
+                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime, ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed())
                     .withWorkRequired(Math.max(1, currentTick));
             super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
         }
@@ -258,7 +258,7 @@ public class StockpotController extends BlockEntityController {
 
         if (stage == StockpotStage.PUT_INGREDIENT && !ingredients.isEmpty() && Math.floorMod(gameTime + posStagger(), 5) == 0) {
             cookingPlan = FoodRecipeRegistry.instance()
-                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime);
+                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime, ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed());
             stage = StockpotStage.COOKING;
             currentTick = cookingPlan.workRequired();
             completionBlocked = false;

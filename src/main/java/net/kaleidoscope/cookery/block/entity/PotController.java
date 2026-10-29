@@ -315,14 +315,14 @@ public class PotController extends BlockEntityController {
                 }
             }
             cookingPlan = FoodRecipeRegistry.instance().planFlex(ApplianceType.POT,
-                    ingredients.stream().map(Item::id).toList(), null, Math.max(1, behavior.stirFryCount));
+                    ingredients.stream().map(Item::id).toList(), null, Math.max(1, behavior.stirFryCount), ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed());
             // 旧档已翻炒的批次仍沿用原厨具默认阈值。
             if (stirFryCount > 0) cookingPlan = cookingPlan.withWorkRequired(Math.max(1, behavior.stirFryCount));
         }
     }
 
     private void startExactCooking(ExactFoodRecipe recipe) {
-        cookingPlan = recipe.plan(behavior.stirFryCount);
+        cookingPlan = recipe.plan(behavior.stirFryCount, ingredients.stream().map(Item::id).toList(), ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed());
         exactCooking = new ExactPotCooking(recipe.cookingTime(), recipe.stirFryCount());
         currentTick = 0;
         stage = PotStage.COOKING;

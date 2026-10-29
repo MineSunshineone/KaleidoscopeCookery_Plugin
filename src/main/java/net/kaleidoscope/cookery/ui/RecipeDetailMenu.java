@@ -65,10 +65,11 @@ public final class RecipeDetailMenu {
         });
         Item result = MenuIcons.nativePreview(recipe.result(), viewer); result.count(recipe.resultCount());
         layout.addIngredient('R', MenuIcons.button(result, () -> {}));
-        List<Component> details = new ArrayList<>(MenuIcons.lore("固定配方 · 只读", "产出：" + recipe.resultCount(),
+        List<Component> details = new ArrayList<>(MenuIcons.lore(recipe.distinctInputs() ? "模糊配方 · 固定产量" : "固定配方 · 只读", "产出：" + recipe.resultCount(),
                 "烹饪时间：" + (recipe.cook() == ApplianceType.STOCKPOT && recipe.cookingTime() == 0
                         ? "厨具默认" : recipe.cookingTime() / 20d + " 秒")));
         if (recipe.cook() == ApplianceType.POT) details.add(MenuIcons.gray("翻炒次数：" + recipe.stirFryCount()));
+        if (recipe.distinctInputs()) details.addAll(MenuIcons.lore("同种食材数量可变，不能加入其他种类", "品质由配比与世界中的固定标准决定"));
         layout.addIngredient('H', MenuIcons.button(MenuIcons.icon(MenuButton.MODE, viewer,
                 MenuIcons.text("加工信息", NamedTextColor.GOLD), details), () -> {}));
         layout.addIngredient('C', MenuIcons.button(carrierIcon(viewer, recipe.carrier()), () -> {}));

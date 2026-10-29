@@ -3,9 +3,13 @@ package net.kaleidoscope.cookery.recipe;
 import net.momirealms.craftengine.core.util.Key;
 import java.util.*;
 
-/** Multi-slot source recipes: one input per group, fixed output, without flex quality scaling. */
+/** Exact slots or source distinct-item matching; both retain fixed output counts. */
 public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<Key>> ingredients,
-                              List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount) {
+                              List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount, boolean distinctInputs) {
+    public ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<Key>> ingredients,
+                           List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount) {
+        this(id,result,cook,ingredients,liquids,carrier,resultCount,cookingTime,stirFryCount,false);
+    }
     public ExactFoodRecipe {
         Objects.requireNonNull(id); Objects.requireNonNull(result);
         ingredients = ingredients.stream().map(Set::copyOf).toList(); liquids = List.copyOf(liquids);
@@ -15,6 +19,10 @@ public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<K
             throw new IllegalArgumentException("Invalid exact cooking recipe");
     }
     public boolean matches(ApplianceType appliance, List<Key> inputs, Key liquid) {
+        if (distinctInputs) {
+            if (inputs.size() > 9) return false;
+            inputs = List.copyOf(new LinkedHashSet<>(inputs));
+        }
         if (cook != appliance || inputs.size() != ingredients.size()
                 || cook == ApplianceType.STOCKPOT && !liquids.isEmpty() && !liquids.contains(liquid)) return false;
         int[] assigned = new int[ingredients.size()]; Arrays.fill(assigned, -1);
@@ -31,9 +39,14 @@ public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<K
         return false;
     }
     public CookingPlan plan(int defaultWork) {
+        return plan(defaultWork, null, 0);
+    }
+
+    public CookingPlan plan(int defaultWork, List<Key> inputs, long worldSeed) {
         // The exact pot controller snapshots time and zero-stir recipes separately from the legacy work field.
         int work = cook == ApplianceType.POT ? stirFryCount : cookingTime;
         return new CookingPlan(true, true, id, work > 0 ? work : Math.max(1, defaultWork), ingredients.size(), carrier,
-                List.of(new CookingPlan.Output(result, resultCount, List.of(), null)), List.of());
+                List.of(new CookingPlan.Output(result, resultCount, List.of(), distinctInputs && inputs != null
+                        ? ict.minesunshineone.cookery.recipe.SourceCookingQuality.evaluate(inputs, ingredients, id, worldSeed) : null)), List.of());
     }
 }

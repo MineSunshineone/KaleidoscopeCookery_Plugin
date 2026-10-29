@@ -107,7 +107,7 @@ public final class FoodRecipeRegistry {
 
         State freeze(FoodGroupView matchingGroups) {
             flexRecipes = sourceOrdered(flexRecipes); menuFlexRecipes = sourceOrdered(menuFlexRecipes);
-            exactRecipes = exactRecipes.stream().sorted(Comparator.comparing(recipe -> recipe.id().asString())).toList();
+            exactRecipes = exactRecipes.stream().sorted(Comparator.comparing(ExactFoodRecipe::distinctInputs).thenComparing(recipe -> recipe.id().asString())).toList();
             accurateRecipes = sourceOrdered(accurateRecipes); menuAccurateRecipes = sourceOrdered(menuAccurateRecipes);
             choppingRecipes = sourceOrdered(choppingRecipes); menuChoppingRecipes = sourceOrdered(menuChoppingRecipes);
             teapotRecipes = sourceOrdered(teapotRecipes); menuTeapotRecipes = sourceOrdered(menuTeapotRecipes);
@@ -429,10 +429,14 @@ public final class FoodRecipeRegistry {
     }
 
     public CookingPlan planFlex(ApplianceType type, List<Key> inputs, Key liquid, int defaultWork) {
+        return planFlex(type, inputs, liquid, defaultWork, 0);
+    }
+
+    public CookingPlan planFlex(ApplianceType type, List<Key> inputs, Key liquid, int defaultWork, long worldSeed) {
         try {
             State view = state();
             ExactFoodRecipe exact = findExact(view, type, inputs, liquid);
-            if (exact != null) return stockVisuals(view, type, exact.plan(defaultWork));
+            if (exact != null) return stockVisuals(view, type, exact.plan(defaultWork, inputs, worldSeed));
             FlexMatcher.Match match = match(view, type, inputs, liquid);
             if (match == null) return stockVisuals(view, type, CookingPlan.unmatched(defaultWork));
             FlexFoodRecipe recipe = match.recipe();
@@ -461,6 +465,8 @@ public final class FoodRecipeRegistry {
     public void clearExact(ApplianceType type) {
         atomicUpdate(() -> state().exactRecipes.removeIf(recipe -> recipe.cook() == type));
     }
+
+    void clearSourceFlex() { atomicUpdate(() -> state().exactRecipes.removeIf(ExactFoodRecipe::distinctInputs)); }
 
     public void registerExact(ExactFoodRecipe recipe) {
         atomicUpdate(() -> {
@@ -1160,7 +1166,7 @@ public final class FoodRecipeRegistry {
     public Optional<FoodRecipeResult> cookFlex(ApplianceType type, List<Key> ingredientIds, Key liquid) {
         State view = state();
         ExactFoodRecipe exact = findExact(view, type, ingredientIds, liquid);
-        if (exact != null) return exact.plan(1).buildResult();
+        if (exact != null) return exact.plan(1, ingredientIds, 0).buildResult();
         FlexMatcher.Match match = match(view, type, ingredientIds, liquid);
         if (match == null) {
             return Optional.empty();
