@@ -41,7 +41,10 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             }
         }
         effects = new KitchenEffects(plugin); resources.add(effects::close); foods = new KitchenFoodEffects(plugin,effects);
+        var lunchBag=new KitchenLunchBag();
         callbacks = Map.ofEntries(
+                Map.entry("lunchbag",(BiFunction<LivingEntity,ItemStack,ItemStack>)lunchBag::consume),
+                Map.entry("lunchbagActive",(Predicate<org.bukkit.entity.Player>)lunchBag::active),
                 Map.entry("effects", effects),
                 Map.entry("apply", (BiFunction<LivingEntity, Map<String, Object>, Boolean>) (actor, data) -> effects.apply(actor, (String) data.get("id"), (Integer) data.get("duration"), (Integer) data.get("amplifier"))),
                 Map.entry("active", (BiFunction<LivingEntity, String, Boolean>) (actor, id) -> effects.has(actor.getUniqueId(), id)),

@@ -22,7 +22,10 @@ import java.util.List;
 public final class LunchBagContents {
     private LunchBagContents() {}
 
-    public static final int MAX_SLOTS = 16;
+    public static final int MAX_SLOTS = 24;
+    private static final Object FOOD = DataComponentTypes.byId(net.momirealms.craftengine.core.item.component.DataComponentKeys.FOOD);
+    private static final Object CONSUMABLE = DataComponentTypes.byId(net.momirealms.craftengine.core.item.component.DataComponentKeys.CONSUMABLE);
+    private static final Object POTION = DataComponentTypes.byId(Key.of("minecraft:potion_contents"));
 
     public static boolean isLunchBag(Item item) {
         return ItemMatch.is(item, ItemKeys.TRANSMUTATION_LUNCH_BAG);
@@ -41,23 +44,29 @@ public final class LunchBagContents {
         return switchForm(eating, ItemKeys.TRANSMUTATION_LUNCH_BAG);
     }
 
-    // 只搬内容物 名称 lore 附魔等不跟随 数量必须带上 否则整摞饭袋会被烧成一个
+    // Transmute the base carrier while preserving the bag's components, name and external data.
     private static Item switchForm(Item from, Key targetId) {
         Item target = InventoryUtils.createOrEmpty(targetId);
         if (ItemUtils.isEmpty(target)) {
             return Item.empty();
         }
-        target.count(from.count());
-        Tag tag = from.getComponentAsSparrowTag(DataComponentTypes.BUNDLE_CONTENTS);
-        if (tag instanceof ListTag list) {
-            target.setSparrowTagComponent(DataComponentTypes.BUNDLE_CONTENTS, list);
+        Item switched=from.transmuteCopy(target.vanillaId(),from.count());
+        switched.customId(targetId);
+        for(Object component:new Object[]{FOOD,CONSUMABLE})if(component!=null) {
+            if(target.hasComponent(component))switched.setExactComponent(component,target.getExactComponent(component));
+            else switched.removeComponent(component);
         }
-        return target;
+        return switched;
     }
 
-    // 当前仅接收熟牛肉
     public static boolean canAdd(Item food) {
-        return ItemMatch.is(food, ItemKeys.COOKED_BEEF);
+        if(ItemUtils.isEmpty(food)||isLunchBag(food)||isEatingForm(food))return false;
+        String material=ItemStackUtils.getBukkitStack(food).getType().name();
+        return !material.endsWith("SHULKER_BOX")&&(FOOD!=null&&food.hasComponent(FOOD)||POTION!=null&&food.hasComponent(POTION));
+    }
+
+    public static boolean canConsume(Item food) {
+        return !ItemUtils.isEmpty(food)&&(FOOD!=null&&food.hasComponent(FOOD)||food.vanillaId().equals(Key.of("minecraft:potion")));
     }
 
     // 底材是原版 minecraft:bundle 原版有多条塞入路径 逐个事件去拦容易漏
@@ -129,7 +138,7 @@ public final class LunchBagContents {
             if (remaining <= 0) {
                 break;
             }
-            if (!stored.id().equals(food.id()) || stored.count() >= max) {
+            if (!ItemStackUtils.getBukkitStack(stored).isSimilar(ItemStackUtils.getBukkitStack(food)) || stored.count() >= max) {
                 continue;
             }
             int toAdd = Math.min(max - stored.count(), remaining);

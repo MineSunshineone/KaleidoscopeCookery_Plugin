@@ -13,6 +13,7 @@
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/block/food/FoodBiteBlock.java": "c16234ec0830c041f9f580119670fcb9b87e774f3a2e254ef685fe3d5733a7cd",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/registry/CommonRegistry.java": "cd0a6cc3b05037b4067dbdf72f74404b2744939585e94089c0069d76e6188ef3",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/datagen/lootable/BlockLootTables.java": "9297d19982e8c4723da97e311ee342cc5fdbabcda53005c0be762c2828561c1a",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/TransmutationLunchBagItem.java": "03c07aea3bca2945010164703a3343a33ea2f777ef52305e29e83e37b1518b1a",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/ChiliItem.java": "dd5ed43453503bb333df9dd25d1d93ce4555aaad8e67bcd30bdb51c9e3996cc4",
@@ -2232,7 +2233,7 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "base_special_items_sha256": "9f702b6956f4ff1be37319b82978ddd5069ff6586515bf9ea34757806c00b45a",
+  "base_special_items_sha256": "e56fc48a5956fbdb90d9ffe09e3c2689b9d7324244a007d1d926d6568d1e5402",
   "constructor_magic_damage": {
     "kaleidoscopecookery:red_chili": 2,
     "kaleidoscopecookery:green_chili": 1

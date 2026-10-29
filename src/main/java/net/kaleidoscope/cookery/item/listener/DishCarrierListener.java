@@ -23,6 +23,8 @@ public final class DishCarrierListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onConsume(PlayerItemConsumeEvent event) {
+        var active=KaleidoscopeCookeryPlugin.instance().ictLunchBagActive();
+        if(active instanceof java.util.function.Predicate<?> predicate&&((java.util.function.Predicate<org.bukkit.entity.Player>)predicate).test(event.getPlayer()))return;
         if (DishCarriers.isEmpty()) {
             return;
         }

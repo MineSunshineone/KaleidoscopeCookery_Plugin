@@ -166,7 +166,8 @@ public final class NativeConsumptionBridge implements AutoCloseable {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static boolean enter(@Advice.This Object nativeStack, @Advice.Argument(1) Object nativeActor,
-                                 @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food) throws ReflectiveOperationException {
+                                 @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food,
+                                 @Advice.Local("replacement") ItemStack replacement) throws ReflectiveOperationException {
             Object bukkit = Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity").invoke(nativeActor);
             if (bukkit instanceof LivingEntity living) {
                 actor = living;
@@ -183,6 +184,13 @@ public final class NativeConsumptionBridge implements AutoCloseable {
                 }
                 Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
                 if (kitchen != null && kitchen.isEnabled()) {
+                    Object lunchBag = null;
+                    try { lunchBag = kitchen.getClass().getMethod("ictLunchBagHandler").invoke(kitchen); }
+                    catch (NoSuchMethodException olderKitchen) { }
+                    if (lunchBag instanceof BiFunction handler) {
+                        replacement = (ItemStack) handler.apply(actor, food);
+                        if (replacement != null) return true;
+                    }
                     Object before = null;
                     try { before = kitchen.getClass().getMethod("ictNativeConsumptionBefore").invoke(kitchen); }
                     catch (NoSuchMethodException olderKitchen) { }
@@ -195,8 +203,12 @@ public final class NativeConsumptionBridge implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object nativeStack, @Advice.Enter boolean cancelled,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
-                                @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food) throws ReflectiveOperationException {
-            if (cancelled) { result = nativeStack; return; }
+                                @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food,
+                                 @Advice.Local("replacement") ItemStack replacement) throws ReflectiveOperationException {
+            if (cancelled) {
+                result = replacement == null ? nativeStack : Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack").getMethod("asNMSCopy", ItemStack.class).invoke(null, replacement);
+                return;
+            }
             if (actor == null || food == null) return;
             // Inlined server code only names Bukkit/JDK types; disabled owners retain the shared dispatcher until its last handler closes.
             for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {

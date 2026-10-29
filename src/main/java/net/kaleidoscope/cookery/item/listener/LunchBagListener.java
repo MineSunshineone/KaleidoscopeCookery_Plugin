@@ -50,6 +50,7 @@ public class LunchBagListener implements Listener {
         if (!LunchBagContents.isEatingForm(eating)) {
             return;
         }
+        if(net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin.instance().ictLunchBagHandler()!=null)return;
         event.setCancelled(true);
         LunchBagEating.finish(event.getPlayer(), event.getHand(), eating);
     }
@@ -97,6 +98,24 @@ public class LunchBagListener implements Listener {
         boolean bagInSlot = isLunchBag(current);
         boolean bagOnCursor = isLunchBag(cursor);
         if (!bagInSlot && !bagOnCursor) {
+            return;
+        }
+        if(event.getClick()==ClickType.RIGHT) {
+            event.setCancelled(true);
+            if(!(event.getWhoClicked() instanceof org.bukkit.entity.Player owner)||!org.bukkit.Bukkit.isOwnedByCurrentRegion(owner)
+                    ||event.getClickedInventory()==null||event.getSlotType()!=org.bukkit.event.inventory.InventoryType.SlotType.CONTAINER&&event.getSlotType()!=org.bukkit.event.inventory.InventoryType.SlotType.QUICKBAR)return;
+            Item bag=wrap(bagInSlot?current:cursor);if(bag.count()!=1)return;
+            Item incoming=wrap(bagInSlot?cursor:current);
+            if(!incoming.isEmpty()) {
+                int moved=LunchBagContents.add(bag,incoming);if(moved==0)return;incoming.shrink(moved);
+                if(bagInSlot){event.setCurrentItem(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(bag));event.getView().setCursor(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(incoming));}
+                else{event.getView().setCursor(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(bag));event.setCurrentItem(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(incoming));}
+            }else {
+                var contents=LunchBagContents.read(bag);if(contents.isEmpty())return;
+                Item extracted=contents.remove(0);LunchBagContents.write(bag,contents);
+                if(bagInSlot){event.setCurrentItem(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(bag));event.getView().setCursor(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(extracted));}
+                else{event.getView().setCursor(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(bag));event.setCurrentItem(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(extracted));}
+            }
             return;
         }
 

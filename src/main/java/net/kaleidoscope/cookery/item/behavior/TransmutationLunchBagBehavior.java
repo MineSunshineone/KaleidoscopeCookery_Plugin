@@ -55,23 +55,16 @@ public class TransmutationLunchBagBehavior extends ItemBehavior {
     }
 
     private InteractionResult fill(Player player, InteractionHand hand, Item bag) {
-        int owned = InventoryUtils.countItem(player, ItemKeys.COOKED_BEEF);
-        if (owned <= 0) {
-            return InteractionResult.PASS;
+        org.bukkit.entity.Player owner=(org.bukkit.entity.Player)player.platformPlayer();
+        if(!org.bukkit.Bukkit.isOwnedByCurrentRegion(owner))return InteractionResult.FAIL;
+        int added=0;
+        for(int slot=0;slot<36;slot++) {
+            var stack=owner.getInventory().getItem(slot);if(stack==null||stack.isEmpty())continue;
+            Item food=net.momirealms.craftengine.bukkit.util.ItemStackUtils.wrap(stack);
+            int moved=LunchBagContents.add(bag,food);if(moved==0)continue;
+            food.shrink(moved);owner.getInventory().setItem(slot,net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(food));added+=moved;
         }
-        Item beef = InventoryUtils.createOrEmpty(ItemKeys.COOKED_BEEF);
-        if (ItemUtils.isEmpty(beef)) {
-            return InteractionResult.PASS;
-        }
-        int added = LunchBagContents.add(bag, beef.copyWithCount(owned));
-        if (added <= 0) {
-            return InteractionResult.PASS;
-        }
-        // 扣失败说明数量对不上 回滚已装入的部分 别让袋里凭空多出货
-        if (!InventoryUtils.consumeItem(player, ItemKeys.COOKED_BEEF, added)) {
-            LunchBagContents.remove(bag, added);
-            return InteractionResult.PASS;
-        }
+        if(added==0)return InteractionResult.PASS;
         // Item 是包装对象 改完必须写回手上槽位 与 TeapotItemBehavior 的约定一致
         player.setItemInHand(hand, bag);
         org.bukkit.entity.Player bukkitPlayer = (org.bukkit.entity.Player) player.platformPlayer();
