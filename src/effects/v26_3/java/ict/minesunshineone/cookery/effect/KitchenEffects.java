@@ -141,8 +141,9 @@ public final class KitchenEffects extends LivingEffects {
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void hinder(EntityDamageEvent event) {
+        LivingEntity attacker=ict.minesunshineone.addons.util.RangedActors.attacker(event.getDamageSource());
         if (!(event.getEntity() instanceof LivingEntity target)
-                || !(event.getDamageSource().getCausingEntity() instanceof LivingEntity attacker)
+                || attacker==null
                 || !has(attacker.getUniqueId(), HINDER) || !Bukkit.isOwnedByCurrentRegion(target)) return;
         // Source Pre runs before absorption; fully absorbed hits must still apply the debuff.
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 1));

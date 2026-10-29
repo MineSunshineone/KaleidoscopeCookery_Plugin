@@ -25,7 +25,8 @@ public final class VitalityRebirth implements Listener,AutoCloseable {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void death(EntityDeathEvent event){
         LivingEntity victim=event.getEntity();
-        if(closed||!Bukkit.isOwnedByCurrentRegion(victim)||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity attacker)
+        LivingEntity attacker=ict.minesunshineone.addons.util.RangedActors.attacker(event.getDamageSource());
+        if(closed||!Bukkit.isOwnedByCurrentRegion(victim)||attacker==null
                 ||!active.test(attacker.getUniqueId()))return;
         EntityType type=victim.getType();
         if(ageable.isInstance(CraftEntityProxy.INSTANCE.getEntity(victim))&&victim instanceof Ageable growing){if(!growing.isAdult())return;}
