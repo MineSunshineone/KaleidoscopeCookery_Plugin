@@ -1,4 +1,7 @@
 items:
+  show:kaleidoscopecookery/source_milk/milk_surface:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_milk/milk_surface
   kaleidoscopecookery:tieguanyin_tea_bag:
     material: minecraft:paper
     texture: kaleidoscopecookery:item/source_milk/tieguanyin_tea_bag

@@ -69,7 +69,7 @@ stock_food_raw:
     - kaleidoscopecookery:butter_tea_bag
   liquid:
     - item: minecraft:milk_bucket
-      show: show:stove_water
+      show: show:kaleidoscopecookery/source_milk/milk_surface
 stock_exact_foods:
   kaleidoscopecookery:source_milk/stockpot/1:
     result: kaleidoscopecookery:clay_pot_milk_tea

@@ -1,0 +1,6 @@
+images:
+  kaleidoscopecookery:tea_milk_full:
+    font: kaleidoscopecookery:trashcan
+    file: kaleidoscopecookery:font/source_milk/full.png
+    height: 8
+    ascent: 8

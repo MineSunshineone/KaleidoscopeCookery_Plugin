@@ -63,7 +63,7 @@
     "configuration/item/source_extra_tea_models.yml": "50ab1b44f2ef881cc91472645b4f9393e30eb40ca4494824fecfa3406baaa83a",
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_tea/butter_tea_bag.png": "2e11be3b4c48116759f5c04e0a670521098c1f57f6d806253ccde3b491db45ea",
     "configuration/item/source_tea_bag.yml": "8442ce319fd30326080758b99b5f3e30477096672bd1b948e71e17ce064c46b2",
-    "configuration/recipe/source_extra_teas.yml": "f7af0df0bad68d7742d4e49b049756a330362082c21c79d0a5213e22f119a6af",
+    "configuration/recipe/source_extra_teas.yml": "20bc8c23ba5fcf36fa0d843cafcb30b8af5df3f25fd385070cfbdeb6012aad96",
     "configuration/lang/source_extra_teas.yml": "c2f983a74d4714e97142a7d80bdfffb79d28cbaf8515cb30227379b352314dbe",
     "licenses/source_extra_teas/LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
   },

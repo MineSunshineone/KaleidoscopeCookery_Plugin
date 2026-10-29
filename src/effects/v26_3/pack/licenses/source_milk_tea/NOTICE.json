@@ -1,6 +1,8 @@
 {
   "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
   "source_files_sha256": {
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/render/soupbase/FluidSoupBaseRender.java": "de32e390af7624a8f7e24c9db1961afcd405531a9781af45b14ecfa54cf67c26",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/TeapotItem.java": "9afb335b86c9b0792f5ff08bb10f6939f37b1ecdb38935310bd56ea6b97ab031",
     "src/generated/resources/data/kaleidoscope_cookery/recipe/tieguanyin_tea_bag.json": "8910e54bd2f1033a2c63fd65ec993f5d1d70a630740aa71646882eeafd73fd77",
     "src/main/resources/assets/kaleidoscope_cookery/textures/item/tieguanyin_tea_bag.png": "79f052ffd93a7d7524276c6d84551901ec2184640a550dbeaa31711f16f3ae9e",
     "src/generated/resources/data/kaleidoscope_cookery/recipe/biluochun_tea_bag.json": "ffabf0a8f0b05837ff84448693795ec131b6eabdb2e7e369ea4feb0841943e02",
@@ -33,6 +35,12 @@
     "LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
   },
   "outputs_sha256": {
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/milk_still.png": "fc2fabbd47c86ac3a205a4b4925bde843e4ae2d3a40af75a75ed4dfd1d9db5cc",
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/milk_still.png.mcmeta": "af915735740bd046c85e66fc03c47bb31517ef64f1721726151ea5de8cf121e3",
+    "licenses/source_milk_tea/NeoForge-LICENSE.txt": "a8746534d481c0d1046a1c6c02acc034231ad45b56f04ca35212e1f23e3f2712",
+    "resourcepack/assets/kaleidoscopecookery/textures/font/source_milk/full.png": "f7e7977fd551d4c6fe7b9546911f4271c8126a6024bd3bd0fb30155969f88e9e",
+    "configuration/font/source_milk.yml": "d21d091204ed245b70e502f91438e3f39eee72dbee9b26ac481c86c6242f7cc9",
+    "resourcepack/assets/kaleidoscopecookery/models/source_milk/milk_surface.json": "ee2716dc233d1e7df3974d84377a7c61510729e415ffe919893268b1f9c4a74b",
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/tieguanyin_tea_bag.png": "79f052ffd93a7d7524276c6d84551901ec2184640a550dbeaa31711f16f3ae9e",
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/biluochun_tea_bag.png": "52f4852aa291cd40477adb1eac3ada456ba1b7dacf1a4ef377158f3d91e1fdca",
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/oolong_tea_bag.png": "a1d95e061a520bf1eb5095212848a9aac0f6d050a5e82e49883147a2c76df5c4",
@@ -40,9 +48,9 @@
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/barley_tea_bag.png": "639e6b92319c92076bfb641a8d4dd814508e20d0e8a2fa67943dd6b2f2f4ea5d",
     "resourcepack/assets/kaleidoscopecookery/models/source_milk/clay_pot_milk_tea.json": "d05bc234f891743454a0fc3bec6b5e03ca9d13037d717a7959b026452102c4c7",
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/clay_pot_milk_tea.png": "0cafa91b00cbe520ac3e3cd22e9e97d17cbd9fb9ce1c4f9602c573a2e0ecbb51",
-    "configuration/item/source_milk_tea.yml": "345c17c6fb97a9f37ac5fd86784e130ffc550729c91238c2058c32ca7a549faf",
+    "configuration/item/source_milk_tea.yml": "a8d524cae7cac81a0ae6859b696de77f6bd2fe88120c833b761998f517d5e515",
     "configuration/block/source_milk_tea.yml": "cbf87d52484335316868c88fc3ab582bbc30dd9fa127b9d853f61a8b16657b25",
-    "configuration/recipe/source_milk_tea.yml": "469e956f42171d134a0fa1cb9c31585af02f520ec611fad84074686e275bd6c8",
+    "configuration/recipe/source_milk_tea.yml": "29cdeeb6d216ba49586f375ea849a2f9286c19970d1185f65523c81114700eb2",
     "configuration/lang/source_milk_tea.yml": "cee32059ff88a3c4138476ef776e1bc812bde6fdc595893876d9344921b6819c",
     "licenses/source_milk_tea/LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
   },
@@ -201,9 +209,28 @@
     }
   },
   "states": 4,
+  "milk_visuals": {
+    "neoforge_version": "21.1.230",
+    "jar_sha256": "e36c18ddf28b86a50c224e6f7cde34275a403c2e327b1c90b4271ebee68bfc91",
+    "archive_files_sha256": {
+      "assets/neoforge/textures/block/milk_still.png": "fc2fabbd47c86ac3a205a4b4925bde843e4ae2d3a40af75a75ed4dfd1d9db5cc",
+      "assets/neoforge/textures/block/milk_still.png.mcmeta": "af915735740bd046c85e66fc03c47bb31517ef64f1721726151ea5de8cf121e3",
+      "net/neoforged/neoforge/client/ClientNeoForgeMod$3.class": "106ce0642fbf184824ccd9d5a5512d1a3d6155f4dd59a626f491ad1923d5f80e",
+      "net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions.class": "8d4e11ffc71a2910f230bbf5df98da0b030bb1259c9eddc83025911f6782d6aa"
+    },
+    "source_url": "https://github.com/neoforged/NeoForge/tree/1.21.1",
+    "license_url": "https://raw.githubusercontent.com/neoforged/NeoForge/1.21.1/LICENSE.txt",
+    "license_sha256": "a8746534d481c0d1046a1c6c02acc034231ad45b56f04ca35212e1f23e3f2712",
+    "milk_tint_argb": 4294967295,
+    "still_frame_ticks": 3,
+    "kitchen_water_bar_sha256": "e44eb34f2b1f62519a14e844f491127137780003634f643745ef3bfa7616d5d0",
+    "modified_bar_pixels": 12,
+    "model_item": "show:kaleidoscopecookery/source_milk/milk_surface",
+    "bar_image": "kaleidoscopecookery:tea_milk_full"
+  },
   "remaining": [
     "source idle particles",
-    "original milk soup visuals",
+    "source cooking/finished recipe-specific soup visuals",
     "real client rendering and independent-region/multiplayer acceptance"
   ]
 }
