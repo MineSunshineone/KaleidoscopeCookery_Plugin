@@ -233,6 +233,8 @@ public abstract class LivingEffects implements Listener {
 
     @EventHandler public void added(EntityAddToWorldEvent event) {
         if (event.getEntity() instanceof LivingEntity living && !(living instanceof Player)) {
+            // Native transfers finish before the next entity task; restore status before callers can use the new handle.
+            if (Bukkit.isOwnedByCurrentRegion(living) && hasSavedEffects(living)) restore(living);
             living.getScheduler().run(plugin, task -> {
                 loaded(living);
                 if (hasSavedEffects(living)) restore(living);
