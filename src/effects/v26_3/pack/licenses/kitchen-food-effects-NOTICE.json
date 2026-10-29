@@ -15,6 +15,7 @@
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/datagen/lootable/BlockLootTables.java": "9297d19982e8c4723da97e311ee342cc5fdbabcda53005c0be762c2828561c1a",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/ChiliItem.java": "dd5ed43453503bb333df9dd25d1d93ce4555aaad8e67bcd30bdb51c9e3996cc4",
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/dark_cuisine.json": "1c97f27500c256aec45a1cc142888d0819447b083e13b7788899af7d53e96030",
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/suspicious_stir_fry.json": "0a63886de014231c32b1702e10efc29b1ff66af1c28891eea79e2b7d799c2696",
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/slime_ball_meal.json": "f515fd185965ab996c7944e893c6d6de9b4f92e11f5a9357d1e0773163acbb94",
@@ -62,11 +63,21 @@
     "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "fa35ec11b7908cc605ffc521dc71e2c86f20c871a460b8b1a905185c2326c3dd",
+  "configuration_sha256": "5f5df4190d74ed44a10e0af7c3e3c5ffc1e4744a8d2519c6d607e9987af44720",
   "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item, placed-bite and teacup registrations; special constructor food remains separately scoped.",
-  "profiles": 79,
+  "profiles": 81,
   "effect_entries": 87,
   "items": {
+    "kaleidoscopecookery:red_chili": {
+      "quality": false,
+      "effects": [],
+      "magic_damage": 2
+    },
+    "kaleidoscopecookery:green_chili": {
+      "quality": false,
+      "effects": [],
+      "magic_damage": 1
+    },
     "kaleidoscopecookery:caterpillar": {
       "quality": false,
       "effects": [
@@ -1736,6 +1747,16 @@
     }
   },
   "nutrition": {
+    "kaleidoscopecookery:red_chili": {
+      "nutrition": 1,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
+    "kaleidoscopecookery:green_chili": {
+      "nutrition": 1,
+      "saturation": 0.0,
+      "can_always_eat": true
+    },
     "kaleidoscopecookery:caterpillar": {
       "nutrition": 18,
       "saturation": 7.2,
@@ -2211,5 +2232,10 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
+  "base_special_items_sha256": "9f702b6956f4ff1be37319b82978ddd5069ff6586515bf9ea34757806c00b45a",
+  "constructor_magic_damage": {
+    "kaleidoscopecookery:red_chili": 2,
+    "kaleidoscopecookery:green_chili": 1
+  },
   "remaining": "Special-constructor defaults, source client particles and full client/network acceptance remain separate."
 }

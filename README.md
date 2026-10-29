@@ -1709,6 +1709,8 @@ teapot_result:
 
 酥油茶与谜之茶的独立四杯茶盘、单杯杯托模型及原始贴图随26.3兼容包安装。酥油茶包按八片干茶叶加油合成，牛奶加一包煮12杯；无匹配配方时按原版200 tick备料、2400 tick烹煮得到四杯谜之茶，保留存档和携带容量。回退仅在谜之茶已注册为茶杯时启用，正常配方优先，不向配方浏览器加入伪造配方。牛奶配置已归厨房所有，新版中式包不再定义；管理员应合并旧 `.new` 并迁移重复的 `teapot_liquid.minecraft:milk`，保留自定义值。原闲置粒子、牛奶进度条专用颜色及真人客户端验收仍待处理。
 
+红、青辣椒的原构造器伤害分别为2/1点 MAGIC，已由 CE `source_effects.yml` 中的 `magic_damage` 在食用事件通过后的原生方法入口执行，并保持伤害先于营养，避免同优先级较晚取消食用时已扣血。更新时必须同时移除 `generated_full_items.yml` 中这两个物品原 `events.consume` 的 `damage` 动作；其余本地动作和字段应保留，旧动作与新回调并存会重复伤害。已验证主副手/品质、晚取消食用、取消伤害事件及非玩家完成；伤害先于FoodLevelChangeEvent的原版顺序已核对，致死场景和全部保护插件组合仍未全面验证。
+
 ## 📜 致谢与许可
 
 - 玩法 / 美术原型：[森罗物语 · Kaleidoscope Cookery](https://github.com/KaleidoscopeMods/KaleidoscopeCookery) 模组团队。

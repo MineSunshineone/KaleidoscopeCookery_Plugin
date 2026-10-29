@@ -27,7 +27,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Source defaults are CE data; successful native consumption applies one current immutable profile. */
 public final class KitchenFoodEffects extends IdSectionConfigParser {
     private record Effect(String id,PotionEffectType vanilla,int duration,int amplifier,double probability) { }
-    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,List<Key> extraLoot,boolean quality) { }
+    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,List<Key> extraLoot,int magicDamage,boolean quality) { }
+    private static final org.bukkit.damage.DamageSource MAGIC=org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MAGIC).build();
     private final JavaPlugin plugin;private final KitchenEffects effects;
     private final LoadingStage stage=new LoadingStage("Kitchen source food effects");
     private final Map<String,Profile> pending=new LinkedHashMap<>();
@@ -44,12 +45,13 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
         List<Effect> values=section.get("effects")==null
                 ? List.of(effect(section.getNonNullIdentifier("effect").asString(),section))
                 : section.getList("effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
-        if(values.size()>128||values.isEmpty()&&section.get("placed_food")==null)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
+        int damage=section.getInt("magic_damage",0);
+        if(damage<0||damage>100||values.size()>128||values.isEmpty()&&section.get("placed_food")==null&&damage==0)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
         var placed=section.getList("placed_effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         if(placed.size()>128)throw new IllegalArgumentException("Invalid Kitchen placed food effect count: "+id);
         var extra=section.getStringList("extra_loot").stream().map(Key::of).toList();
         if(extra.size()>128||extra.stream().anyMatch(key->net.momirealms.craftengine.core.item.Item.byId(key)==null))throw new IllegalArgumentException("Invalid Kitchen extra loot: "+id);
-        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),extra,section.getBoolean("quality",false)));
+        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),extra,damage,section.getBoolean("quality",false)));
     }
     private Effect effect(String id,ConfigSection data){
         int duration=data.getInt("duration",0),amplifier=data.getInt("amplifier",0);double probability=data.getDouble("probability",1);
@@ -64,6 +66,11 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
         var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;
         giveExtras(actor,profile.extraLoot);
         apply(actor,item,profile.effects,profile.quality);
+    }
+    public void before(LivingEntity actor,ItemStack food){
+        if(!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||!food.hasData(DataComponentTypes.FOOD))return;
+        var profile=profiles.get(ItemStackUtils.wrap(food).id().asString());
+        if(profile!=null&&profile.magicDamage>0)actor.damage(profile.magicDamage,MAGIC);
     }
     private void giveExtras(LivingEntity actor,List<Key> extra) {
         if(extra.isEmpty()||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid())return;

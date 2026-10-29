@@ -176,7 +176,17 @@ public final class NativeConsumptionBridge implements AutoCloseable {
                     Object gate;
                     try { gate = plugin.getClass().getMethod("ictNativeConsumptionGate").invoke(plugin); }
                     catch (NoSuchMethodException unrelated) { continue; }
-                    if (gate instanceof BiFunction handler) return Boolean.FALSE.equals(handler.apply(actor, food));
+                    if (gate instanceof BiFunction handler) {
+                        if (Boolean.FALSE.equals(handler.apply(actor, food))) return true;
+                        break;
+                    }
+                }
+                Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
+                if (kitchen != null && kitchen.isEnabled()) {
+                    Object before = null;
+                    try { before = kitchen.getClass().getMethod("ictNativeConsumptionBefore").invoke(kitchen); }
+                    catch (NoSuchMethodException olderKitchen) { }
+                    if (before instanceof BiConsumer consumer) consumer.accept(actor, food);
                 }
             }
             return false;

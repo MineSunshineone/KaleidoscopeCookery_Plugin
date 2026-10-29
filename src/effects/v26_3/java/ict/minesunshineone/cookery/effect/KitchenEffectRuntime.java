@@ -52,6 +52,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 Map.entry("sulfur", (BiConsumer<Object, Object>) effects::sulfurTarget),
                 Map.entry("satiated", (BiConsumer<Object, org.bukkit.event.entity.EntityDamageEvent>) effects::satiatedDamage),
                 Map.entry("after", (BiConsumer<LivingEntity, ItemStack>) this::after),
+                Map.entry("before", (BiConsumer<LivingEntity, ItemStack>) foods::before),
                 Map.entry("placed", (BiConsumer<LivingEntity, ItemStack>) foods::placed),
                 Map.entry("nested", (BiConsumer<LivingEntity, ItemStack>) (actor, food) -> { consume(actor, food); after(actor, food); }));
         try {

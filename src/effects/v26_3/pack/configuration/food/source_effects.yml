@@ -1,4 +1,12 @@
 kaleidoscopecookery:source_food_effects:
+  kaleidoscopecookery:red_chili:
+    quality: false
+    effects: &id001 []
+    magic_damage: 2
+  kaleidoscopecookery:green_chili:
+    quality: false
+    effects: *id001
+    magic_damage: 1
   kaleidoscopecookery:caterpillar:
     quality: false
     effects:
