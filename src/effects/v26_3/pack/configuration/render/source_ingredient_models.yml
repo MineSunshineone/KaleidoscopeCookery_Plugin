@@ -1,0 +1,29 @@
+items:
+  show:kaleidoscopecookery/source_ingredient/rice:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_ingredient/rice
+  show:kaleidoscopecookery/source_ingredient/honey:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_ingredient/honey
+  show:kaleidoscopecookery/source_ingredient/egg:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_ingredient/egg
+  show:kaleidoscopecookery/source_ingredient/oil_in_millstone:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_ingredient/oil_in_millstone
+ingredient_models:
+  pot:
+    kaleidoscopecookery:cooked_rice: show:kaleidoscopecookery/source_ingredient/rice
+    minecraft:honey_bottle: show:kaleidoscopecookery/source_ingredient/honey
+    minecraft:egg: show:kaleidoscopecookery/source_ingredient/egg
+  stockpot_cooking:
+    kaleidoscopecookery:cooked_rice: show:kaleidoscopecookery/source_ingredient/rice
+    minecraft:honey_bottle: show:kaleidoscopecookery/source_ingredient/honey
+    minecraft:egg: show:kaleidoscopecookery/source_ingredient/egg
+  stockpot_finished:
+    kaleidoscopecookery:cooked_rice: show:kaleidoscopecookery/source_ingredient/rice
+    minecraft:honey_bottle: show:kaleidoscopecookery/source_ingredient/honey
+    minecraft:egg: show:kaleidoscopecookery/source_ingredient/egg
+  millstone:
+    kaleidoscopecookery:oil_pot: show:kaleidoscopecookery/source_ingredient/oil_in_millstone
+  steamer: {}

@@ -38,7 +38,7 @@ public final class SteamerElement implements BlockEntityElement {
                 float zOffset = ((i / 2) % 2) * 0.3f - 0.15f;
 
                 ItemDisplayPackets packets = ItemDisplayPackets.at(basePos)
-                        .item(items[i])
+                        .item(ict.minesunshineone.cookery.recipe.IngredientModels.STEAMER.display(items[i]))
                         .scale(0.5f)
                         .translation(xOffset, yOffset, zOffset)
                         .leftRotation(new Quaternionf().rotateX((float) Math.toRadians(-90)))

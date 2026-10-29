@@ -44,6 +44,7 @@ public final class FoodRecipeManager {
     public static final LoadingStage STOCK_EXACT_FOODS = new LoadingStage("stock exact foods");
     public static final LoadingStage STOCK_VISUALS = new LoadingStage("stock visuals");
     public static final LoadingStage SOURCE_FLEX_FOODS = new LoadingStage("source fuzzy foods");
+    public static final LoadingStage INGREDIENT_MODELS = new LoadingStage("ingredient models");
     public static final LoadingStage ACCURATE_FOODS = new LoadingStage("accurate foods");
     public static final LoadingStage CHOPPING_BOARD_RAWS = new LoadingStage("chopping board raws");
     public static final LoadingStage TEAPOT_LIQUID = new LoadingStage("teapot liquid");
@@ -72,6 +73,7 @@ public final class FoodRecipeManager {
         CraftEngine.instance().packManager().registerConfigSectionParser(new ExactFoodsParser(ApplianceType.STOCKPOT));
         CraftEngine.instance().packManager().registerConfigSectionParser(new StockVisualsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new SourceFlexFoodsParser());
+        CraftEngine.instance().packManager().registerConfigSectionParser(new IngredientModelsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new AccurateFoodsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new ChoppingBoardRawsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new TeapotLiquidParser());
@@ -102,7 +104,7 @@ public final class FoodRecipeManager {
         @Override public Key type() { return Key.of("kaleidoscopecookery:recipe_snapshot_publish"); }
         @Override public LoadingStage loadingStage() { return RECIPE_LOAD_END; }
         @Override public List<LoadingStage> dependencies() {
-            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, POT_EXACT_FOODS, STOCK_EXACT_FOODS, STOCK_VISUALS, SOURCE_FLEX_FOODS, ACCURATE_FOODS,
+            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, POT_EXACT_FOODS, STOCK_EXACT_FOODS, STOCK_VISUALS, SOURCE_FLEX_FOODS, INGREDIENT_MODELS, ACCURATE_FOODS,
                     CHOPPING_BOARD_RAWS, TEAPOT_LIQUID, TEA_CUP, TEAPOT_RESULT,
                     net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS,
                     FoodGroups.EQUIVALENT_FOODS, FoodGroups.SEASONINGS, DishCarriers.DISH_CARRIERS);
@@ -455,6 +457,25 @@ public final class FoodRecipeManager {
             ApplianceFoodRegistry.instance().register(cook, ingredient);
         }
         return true;
+    }
+
+    private static final class IngredientModelsParser extends CookerySectionParser {
+        IngredientModelsParser() { super(INGREDIENT_MODELS,List.of(LoadingStages.ITEM),"ingredient_models"); }
+        @Override protected void reset() { FoodRecipeRegistry.instance().clearIngredientModels(); }
+        @Override protected int parseAndCount(Pack pack, Path path, ConfigSection section) {
+            int count=0;
+            for (String contextName : section.keySet()) {
+                var context=ict.minesunshineone.cookery.recipe.IngredientModels.valueOf(contextName.toUpperCase(java.util.Locale.ROOT));
+                ConfigSection models=section.getSection(contextName);
+                if (models==null) throw new IllegalArgumentException(section.path()+" requires an ingredient/model mapping");
+                for (String input : models.keySet()) {
+                    Key model=models.getNonNullIdentifier(input);
+                    if (net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(model))) throw new IllegalArgumentException(models.path()+" references an unavailable display item: "+model);
+                    FoodRecipeRegistry.instance().registerIngredientModel(context,Key.of(input),model);count++;
+                }
+            }
+            return count;
+        }
     }
 
     private static final class StockVisualsParser extends IdSectionConfigParser {

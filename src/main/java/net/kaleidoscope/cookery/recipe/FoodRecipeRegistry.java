@@ -4,6 +4,7 @@ import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.AdventureHelper;
 import net.kaleidoscope.cookery.util.InventoryUtils;
 import ict.minesunshineone.cookery.recipe.StockpotVisuals;
+import ict.minesunshineone.cookery.recipe.IngredientModels;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 
@@ -74,6 +75,7 @@ public final class FoodRecipeRegistry {
         Map<ApplianceType, Set<Key>> allowed = new EnumMap<>(ApplianceType.class);
         Map<Key, Key> soupBases = new LinkedHashMap<>();
         Map<Key, StockpotVisuals> stockVisuals = new LinkedHashMap<>();
+        Map<IngredientModels, Map<Key, Key>> ingredientModels = new EnumMap<>(IngredientModels.class);
         Map<Key, Key> configuredCarriers = new LinkedHashMap<>();
         List<FlexFoodRecipe> carrierRecipes;
         Map<Key, Key> carriers = Map.of();
@@ -96,6 +98,7 @@ public final class FoodRecipeRegistry {
             allowed.forEach((type, values) -> copy.allowed.put(type, new LinkedHashSet<>(values)));
             copy.soupBases.putAll(soupBases); copy.configuredCarriers.putAll(configuredCarriers);
             copy.stockVisuals.putAll(stockVisuals);
+            ingredientModels.forEach((context, values) -> copy.ingredientModels.put(context, new LinkedHashMap<>(values)));
             copy.carrierRecipes = carrierRecipes;
             copy.minFlexScore = minFlexScore;
             return copy;
@@ -127,6 +130,9 @@ public final class FoodRecipeRegistry {
             allowed = Collections.unmodifiableMap(allow);
             soupBases = Map.copyOf(soupBases); configuredCarriers = Map.copyOf(configuredCarriers);
             stockVisuals = Map.copyOf(stockVisuals);
+            Map<IngredientModels, Map<Key, Key>> models = new EnumMap<>(IngredientModels.class);
+            ingredientModels.forEach((context, values) -> models.put(context, Map.copyOf(values)));
+            ingredientModels = Collections.unmodifiableMap(models);
             Map<Key, Key> carrierMap = new LinkedHashMap<>();
             for (FlexFoodRecipe recipe : carrierRecipes == null ? flexRecipes : carrierRecipes) {
                 if (recipe.carrier() != null) carrierMap.putIfAbsent(recipe.result(), recipe.carrier());
@@ -383,6 +389,9 @@ public final class FoodRecipeRegistry {
     Map<Key, Key> soupBases() { return state().soupBases; }
     public void registerStockVisuals(Key id, StockpotVisuals visuals) { atomicUpdate(() -> state().stockVisuals.put(id, visuals)); }
     void clearStockVisuals() { atomicUpdate(() -> state().stockVisuals.clear()); }
+    public void registerIngredientModel(IngredientModels context, Key input, Key model) { atomicUpdate(() -> state().ingredientModels.computeIfAbsent(context, ignored -> new LinkedHashMap<>()).put(input, model)); }
+    void clearIngredientModels() { atomicUpdate(() -> state().ingredientModels.clear()); }
+    public Key ingredientModel(IngredientModels context, Key input) { return state().ingredientModels.getOrDefault(context, Map.of()).get(input); }
 
     private static CookingPlan stockVisuals(State view, ApplianceType type, CookingPlan plan) {
         if (type != ApplianceType.STOCKPOT) return plan;

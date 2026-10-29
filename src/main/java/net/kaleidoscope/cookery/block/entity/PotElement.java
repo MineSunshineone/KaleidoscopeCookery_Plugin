@@ -95,7 +95,7 @@ public final class PotElement implements BlockEntityElement {
         this.randomAngles[index] = angle;
 
         ItemDisplayPackets packets = ItemDisplayPackets.at(basePos)
-                .item(items.get(index))
+                .item(ict.minesunshineone.cookery.recipe.IngredientModels.POT.display(items.get(index)))
                 .scale(0.5f)
                 .translation(0, stackHeight, 0)
                 .rotation(angle)

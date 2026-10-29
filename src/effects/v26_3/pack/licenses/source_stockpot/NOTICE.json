@@ -126,7 +126,7 @@
   },
   "scope": "Original default cooking/finished and rice finished sprites, selected once per batch and persisted in its CookingPlan; legacy plans without visuals keep prior display behavior.",
   "remaining": [
-    "source bubble particle shapes/colors and cooking-ingredient item model replacements",
+    "source bubble particle shapes/colors",
     "connected-client rendering, full cross-region/protection and multiplayer acceptance"
   ]
 }

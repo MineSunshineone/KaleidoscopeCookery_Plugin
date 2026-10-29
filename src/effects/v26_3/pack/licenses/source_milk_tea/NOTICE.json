@@ -229,7 +229,7 @@
     "bar_image": "kaleidoscopecookery:tea_milk_full"
   },
   "remaining": [
-    "source idle particles and cooking-ingredient item model replacements",
+    "source idle particles",
     "real client rendering and independent-region/multiplayer acceptance"
   ]
 }

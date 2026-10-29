@@ -125,7 +125,7 @@ public final class MillstoneElement implements FurnitureElement {
 
     private void buildGrindSlotPackets(int slot, Item item) {
         Object spawn = ItemDisplayPackets.at(basePos).spawn(grindDisplay.id(slot), grindDisplay.uuid(slot));
-        grindDisplay.setPackets(slot, spawn, model.grindStaticMeta(grindDisplay.id(slot), item));
+        grindDisplay.setPackets(slot, spawn, model.grindStaticMeta(grindDisplay.id(slot), ict.minesunshineone.cookery.recipe.IngredientModels.MILLSTONE.display(item)));
         grindRot[slot] = model.grindRotMeta(grindDisplay.id(slot), slot);
     }
 

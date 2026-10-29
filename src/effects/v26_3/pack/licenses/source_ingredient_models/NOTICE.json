@@ -1,0 +1,60 @@
+{
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "source_files_sha256": {
+    "src/main/resources/assets/kaleidoscope_cookery/models/item_render_replacer.json": "bad9517a59a804103399d1285903a9badd7a185c90ceec4db4292dc642bdf50f",
+    "src/generated/resources/assets/kaleidoscope_cookery/models/item/rice.json": "1001e7b5b49c04bb5f39bbc8614d7e4ab5ac4677c0b7ac96f33725354c8d7e1f",
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/rice.png": "e5ba53f5d861a220578dd081af8f3baf2e1886362a53703fd1ae12865201ac80",
+    "src/generated/resources/assets/kaleidoscope_cookery/models/item/honey.json": "b67cf4558ff878e337372d4732d77624b3f9e7d6b0bb28743072ef2a205905a0",
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/honey.png": "b37aea64fd05ec702084d1a8a9d7d8c7ec2d6c2e5bf72401b83fa80cc3b516de",
+    "src/generated/resources/assets/kaleidoscope_cookery/models/item/egg.json": "3ca14a5de13c4994edadc60ef3597fbefb83b7a8dedb9d2920a7d04fbf3b5c52",
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/egg.png": "b7cc719def4c6fb16fc87c772952de03ef6714fc164269cf4acb028ae44fec87",
+    "src/generated/resources/assets/kaleidoscope_cookery/models/item/oil_in_millstone.json": "2cce392eb8cfb60654a638bf2347f61b2fa7c05d614862e8c83dd6de93753bb2",
+    "src/main/resources/assets/kaleidoscope_cookery/textures/item/oil_in_millstone.png": "bc198d67eb11a69b5e6b654c2596eaa6a677a9c0a0ac955fe056efb063137682",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/resources/ItemRenderReplacer.java": "ac39a82c55c49bcdd68c4d8639aa96103116d64b4c620167b457d1f19076f21d",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/resources/ItemRenderReplacerReloadListener.java": "fec03db529e595e1e0c5d1e85f6f52351b8386b8b2410c685616ed04bad687fb",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/render/block/PotBlockEntityRender.java": "d0f9dc7dffd7c81fa24791c2d81a86253c75aea07bf05f199d28c71b91c27ba4",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/render/block/StockpotBlockEntityRender.java": "a407fe23b6a0a0309ee2db531f11fd578b74b0026cb67972f0382e119772a166",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/client/render/block/MillstoneBlockEntityRender.java": "cf73419cb90bbde0d7a1a8ed6872bc5154fc16ccbb9528bc30eabf2a851a4481",
+    "LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
+  },
+  "outputs_sha256": {
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_ingredient/rice.png": "e5ba53f5d861a220578dd081af8f3baf2e1886362a53703fd1ae12865201ac80",
+    "resourcepack/assets/kaleidoscopecookery/models/source_ingredient/rice.json": "3c404682358d95219120ec4b65e6dc8ab580f2b20496c0a101e27c5132bdd819",
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_ingredient/honey.png": "b37aea64fd05ec702084d1a8a9d7d8c7ec2d6c2e5bf72401b83fa80cc3b516de",
+    "resourcepack/assets/kaleidoscopecookery/models/source_ingredient/honey.json": "e7e654e30736908d30cf9e8b6568803244cb077bbfdcfa8128222dd1066c0e33",
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_ingredient/egg.png": "b7cc719def4c6fb16fc87c772952de03ef6714fc164269cf4acb028ae44fec87",
+    "resourcepack/assets/kaleidoscopecookery/models/source_ingredient/egg.json": "36aea47c9e87459f1fd77de1393ee65fced633e8f6881d9206fcba33f2b7ee80",
+    "resourcepack/assets/kaleidoscopecookery/textures/item/source_ingredient/oil_in_millstone.png": "bc198d67eb11a69b5e6b654c2596eaa6a677a9c0a0ac955fe056efb063137682",
+    "resourcepack/assets/kaleidoscopecookery/models/source_ingredient/oil_in_millstone.json": "0affb1c11a34789a2784d97fff0b2516a839b829716984376e5e6cc86022e57e",
+    "configuration/render/source_ingredient_models.yml": "7c6e0f5a3afc5353acc5fad3dd0e6ceb5b8acf676e30d739fe0aa6ac95aab096",
+    "licenses/source_ingredient_models/LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
+  },
+  "contexts": {
+    "pot": {
+      "kaleidoscopecookery:cooked_rice": "show:kaleidoscopecookery/source_ingredient/rice",
+      "minecraft:honey_bottle": "show:kaleidoscopecookery/source_ingredient/honey",
+      "minecraft:egg": "show:kaleidoscopecookery/source_ingredient/egg"
+    },
+    "stockpot_cooking": {
+      "kaleidoscopecookery:cooked_rice": "show:kaleidoscopecookery/source_ingredient/rice",
+      "minecraft:honey_bottle": "show:kaleidoscopecookery/source_ingredient/honey",
+      "minecraft:egg": "show:kaleidoscopecookery/source_ingredient/egg"
+    },
+    "stockpot_finished": {
+      "kaleidoscopecookery:cooked_rice": "show:kaleidoscopecookery/source_ingredient/rice",
+      "minecraft:honey_bottle": "show:kaleidoscopecookery/source_ingredient/honey",
+      "minecraft:egg": "show:kaleidoscopecookery/source_ingredient/egg"
+    },
+    "millstone": {
+      "kaleidoscopecookery:oil_pot": "show:kaleidoscopecookery/source_ingredient/oil_in_millstone"
+    },
+    "steamer": {}
+  },
+  "mappings": 10,
+  "models": 4,
+  "stage_semantics": "Source stockpot PUT_INGREDIENT uses stockpot_cooking, COOKING uses stockpot_finished, FINISHED has no displayed ingredient stacks. Pot/millstone use their dedicated table; source steamer table is empty.",
+  "remaining": [
+    "connected-client model position/animation and all third-party rendering overrides",
+    "live custom table edits require an existing device render rebuild for cached pot/millstone frames"
+  ]
+}

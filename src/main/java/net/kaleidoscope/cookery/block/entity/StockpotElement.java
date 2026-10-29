@@ -91,7 +91,10 @@ public final class StockpotElement implements BlockEntityElement {
     private ItemDisplayPackets ingredientPackets(Item item, boolean withPos, float animY) {
         int h = item.minecraftItem().hashCode();
         ItemDisplayPackets p = withPos ? ItemDisplayPackets.at(basePos) : ItemDisplayPackets.builder();
-        return p.item(item).scale(0.5f)
+        var context = controller.stage() == StockpotStage.COOKING
+                ? ict.minesunshineone.cookery.recipe.IngredientModels.STOCKPOT_FINISHED
+                : ict.minesunshineone.cookery.recipe.IngredientModels.STOCKPOT_COOKING;
+        return p.item(context.display(item)).scale(0.5f)
                 .translation(ingredientX(h), ingredientY(h) + animY, ingredientZ(h))
                 .leftRotation(ingredientRot(h))
                 .itemTransform((byte) 8);
