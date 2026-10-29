@@ -1705,6 +1705,8 @@ teapot_result:
 
 从旧兼容版升级时，应一起更新厨房与三个附属 JAR，再完整重启。迁移保留旧中式效果存档的剩余 tick 与隐藏层，将厨房效果转入厨房命名空间，熔岩游泳仍由中式保存。旧 `satiated-shield` 自定义设置在厨房未显式配置时迁入厨房配置；旧音效文件移动到厨房内容包，已有目标文件发生冲突时保留目标并将旧文件备份到厨房数据目录的 `legacy-effects-content`。损坏存档不进行破坏性迁移。旧中式 JAR 与新厨房混装、热替换运行中的旧提供者不属于支持的升级方式。
 
+26.3 兼容构建还支持 `kaleidoscopecookery:source_dish_effects` CE 家具函数。基础内容包的36种盘菜通过 `arguments.extra_effects` 调用，效果来自原版 FoodBite 的每口 BLOCK 食物数据（45条），与整份手持效果分开配置；品质读取 CE 家具已保存的原物品。更新厨房 JAR 时须合并对应 dishes.yml 和 source_effects.yml，保留本地修改及安装器生成的 `.new`。已验证冷启动与CE重载后的实际家具函数、品质、阶段和保鲜边界；原版营养/完整份数、网络交互取消和客户端画面仍待补齐。
+
 ## 📜 致谢与许可
 
 - 玩法 / 美术原型：[森罗物语 · Kaleidoscope Cookery](https://github.com/KaleidoscopeMods/KaleidoscopeCookery) 模组团队。

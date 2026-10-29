@@ -84,6 +84,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
     public Object ictNativeConsumptionGate() { return effectCallback("gate"); }
     public Object ictNativeConsumptionAfter() { return effectCallback("after"); }
     public Object ictNestedFoodHandler() { return effectCallback("nested"); }
+    public Object ictPlacedFoodHandler() { return effectCallback("placed"); }
     @Override public void reloadConfig() { super.reloadConfig(); if (effectIntegration != null) effectIntegration.reload(); }
 
     @Override

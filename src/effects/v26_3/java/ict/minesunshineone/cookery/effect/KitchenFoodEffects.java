@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Source defaults are CE data; successful native consumption applies one current immutable profile. */
 public final class KitchenFoodEffects extends IdSectionConfigParser {
     private record Effect(String id,PotionEffectType vanilla,int duration,int amplifier,double probability) { }
-    private record Profile(List<Effect> effects,List<String> declared,boolean quality) { }
+    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,boolean quality) { }
     private final JavaPlugin plugin;private final KitchenEffects effects;
     private final LoadingStage stage=new LoadingStage("Kitchen source food effects");
     private final Map<String,Profile> pending=new LinkedHashMap<>();
@@ -42,7 +42,9 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
                 ? List.of(effect(section.getNonNullIdentifier("effect").asString(),section))
                 : section.getList("effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         if(values.isEmpty()||values.size()>128)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
-        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),section.getBoolean("quality",false)));
+        var placed=section.getList("placed_effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
+        if(placed.size()>128)throw new IllegalArgumentException("Invalid Kitchen placed food effect count: "+id);
+        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),section.getBoolean("quality",false)));
     }
     private Effect effect(String id,ConfigSection data){
         int duration=data.getInt("duration",0),amplifier=data.getInt("amplifier",0);double probability=data.getDouble("probability",1);
@@ -55,9 +57,17 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
     public void consume(LivingEntity actor,ItemStack food){
         if(!food.hasData(DataComponentTypes.FOOD))return;
         var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;
-        int quality=profile.quality?SourceDishQuality.read(item):4;
+        apply(actor,item,profile.effects,profile.quality);
+    }
+    public void placed(LivingEntity actor,ItemStack food){
+        var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;
+        apply(actor,item,profile.placed,true);
+        FoodPreservation.declaredEffects(actor,food,profile.placedDeclared);
+    }
+    private void apply(LivingEntity actor,net.momirealms.craftengine.core.item.Item item,List<Effect> values,boolean graded){
+        int quality=graded?SourceDishQuality.read(item):4;
         double ratio=quality<4?DishQuality.values()[quality].ratio():1;
-        for(var effect:profile.effects){
+        for(var effect:values){
             if(effect.probability<1&&ThreadLocalRandom.current().nextDouble()>=effect.probability)continue;
             int duration=(int)Math.min(Integer.MAX_VALUE,Math.round(effect.duration*ratio));
             if(duration>0){if(effect.vanilla!=null)actor.addPotionEffect(new PotionEffect(effect.vanilla,duration,effect.amplifier));else effects.apply(actor,effect.id,duration,effect.amplifier);}

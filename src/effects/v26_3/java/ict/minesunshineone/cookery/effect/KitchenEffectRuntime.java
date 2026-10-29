@@ -52,6 +52,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 Map.entry("sulfur", (BiConsumer<Object, Object>) effects::sulfurTarget),
                 Map.entry("satiated", (BiConsumer<Object, org.bukkit.event.entity.EntityDamageEvent>) effects::satiatedDamage),
                 Map.entry("after", (BiConsumer<LivingEntity, ItemStack>) this::after),
+                Map.entry("placed", (BiConsumer<LivingEntity, ItemStack>) foods::placed),
                 Map.entry("nested", (BiConsumer<LivingEntity, ItemStack>) (actor, food) -> { consume(actor, food); after(actor, food); }));
         try {
             KitchenEffectAssets.install(plugin);
@@ -59,6 +60,9 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
             effects.start();
+            var placedId=Key.of("kaleidoscopecookery:source_dish_effects");
+            if(BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(placedId)==null)
+                net.momirealms.craftengine.core.plugin.context.CommonFunctions.register(placedId,section->new KitchenPlacedFoodFunction());
         } catch (RuntimeException | Error error) {
             try { close(); } catch (RuntimeException cleanup) { error.addSuppressed(cleanup); }
             throw error;

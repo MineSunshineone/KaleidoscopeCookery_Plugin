@@ -22,8 +22,8 @@
     "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "4b568cf506bf7be0ac0133d5ae51f618100380e80268205793005eadcf580a3d",
-  "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item and teacup registrations; placed bites and special constructor food remain separately scoped.",
+  "configuration_sha256": "c5760424c8bc341dc299d0d9546abb19ddb6bfc7cc5cbe7b714018927a034ec5",
+  "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item, placed-bite and teacup registrations; special constructor food remains separately scoped.",
   "profiles": 78,
   "effect_entries": 87,
   "items": {
@@ -416,11 +416,63 @@
           "amplifier": 0,
           "probability": 0.33
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "minecraft:blindness",
+          "duration": 300,
+          "amplifier": 0,
+          "probability": 0.33
+        },
+        {
+          "id": "minecraft:poison",
+          "duration": 100,
+          "amplifier": 0,
+          "probability": 0.33
+        }
       ]
     },
     "kaleidoscopecookery:suspicious_stir_fry": {
       "quality": true,
       "effects": [
+        {
+          "id": "minecraft:speed",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 0.15
+        },
+        {
+          "id": "minecraft:jump_boost",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 0.15
+        },
+        {
+          "id": "minecraft:haste",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 0.15
+        },
+        {
+          "id": "minecraft:luck",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 0.15
+        },
+        {
+          "id": "minecraft:mining_fatigue",
+          "duration": 1200,
+          "amplifier": 0,
+          "probability": 0.15
+        },
+        {
+          "id": "minecraft:nausea",
+          "duration": 400,
+          "amplifier": 0,
+          "probability": 0.15
+        }
+      ],
+      "placed_effects": [
         {
           "id": "minecraft:speed",
           "duration": 1200,
@@ -468,11 +520,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:fondant_pie": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
           "duration": 1600,
@@ -490,11 +558,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:fondant_spider_eye": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
           "duration": 700,
@@ -512,11 +596,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:spicy_chicken": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
           "duration": 1600,
@@ -534,11 +634,39 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 1800,
+          "amplifier": 0,
+          "probability": 1.0
+        },
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 800,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:stargazy_pie": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 600,
+          "amplifier": 0,
+          "probability": 1.0
+        },
+        {
+          "id": "minecraft:unluck",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
           "duration": 600,
@@ -562,11 +690,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 700,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:crystal_lamb_chop": {
       "quality": true,
       "effects": [
+        {
+          "id": "minecraft:haste",
+          "duration": 6000,
+          "amplifier": 1,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "minecraft:haste",
           "duration": 6000,
@@ -584,11 +728,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:frost_lamb_chop": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:tundra_strider",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:tundra_strider",
           "duration": 1600,
@@ -606,11 +766,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:end_style_sashimi": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
           "duration": 6000,
@@ -628,11 +804,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:tundra_style_sashimi": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
           "duration": 6000,
@@ -650,11 +842,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:mustard",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:candied_potato": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 1600,
@@ -672,11 +880,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:spicy_rabbit_head": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 1600,
@@ -694,11 +918,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:flatulence",
+          "duration": 200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:fried_spring_roll": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 1600,
@@ -716,11 +956,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:oil_splashed_fish": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 1600,
@@ -738,11 +994,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:four_joy_meatball_soup": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 1600,
@@ -760,11 +1032,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 2400,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:spicy_blood_stew": {
       "quality": true,
       "effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 1600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
           "duration": 1600,
@@ -782,11 +1070,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:red_mushroom_pot_soup": {
       "quality": true,
       "effects": [
+        {
+          "id": "kaleidoscopecookery:warmth",
+          "duration": 6000,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
           "duration": 6000,
@@ -804,11 +1108,27 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 2400,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:crimson_fungus_pot_soup": {
       "quality": true,
       "effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "duration": 2400,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
           "duration": 2400,
@@ -826,11 +1146,33 @@
           "amplifier": 0,
           "probability": 1.0
         }
+      ],
+      "placed_effects": [
+        {
+          "id": "kaleidoscopecookery:satiated_shield",
+          "duration": 3600,
+          "amplifier": 0,
+          "probability": 1.0
+        }
       ]
     },
     "kaleidoscopecookery:golden_salad": {
       "quality": true,
       "effects": [
+        {
+          "id": "minecraft:resistance",
+          "duration": 2000,
+          "amplifier": 0,
+          "probability": 1.0
+        },
+        {
+          "id": "minecraft:regeneration",
+          "duration": 200,
+          "amplifier": 0,
+          "probability": 1.0
+        }
+      ],
+      "placed_effects": [
         {
           "id": "minecraft:resistance",
           "duration": 2000,
@@ -1331,6 +1673,45 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "base_dishes_sha256": "e9e4ca5a5d2501d75883810cb51da355377998d366f73b2ae469e26b462f93cf",
-  "remaining": "Hand-consumed original plate extra loot/byproducts, placed-bite effects and special-constructor defaults remain separate; butter/mystery tea currently have hand items only."
+  "base_dishes_sha256": "3400344d8193c1b8580f7a19c9d0835b705cb2bfaeb92e1ba9992aac6dd77357",
+  "placed_dishes": [
+    "kaleidoscopecookery:dark_cuisine",
+    "kaleidoscopecookery:suspicious_stir_fry",
+    "kaleidoscopecookery:slime_ball_meal",
+    "kaleidoscopecookery:fondant_pie",
+    "kaleidoscopecookery:dongpo_pork",
+    "kaleidoscopecookery:fondant_spider_eye",
+    "kaleidoscopecookery:chorus_fried_egg",
+    "kaleidoscopecookery:spicy_chicken",
+    "kaleidoscopecookery:pan_seared_knight_steak",
+    "kaleidoscopecookery:stargazy_pie",
+    "kaleidoscopecookery:sweet_and_sour_ender_pearls",
+    "kaleidoscopecookery:crystal_lamb_chop",
+    "kaleidoscopecookery:blaze_lamb_chop",
+    "kaleidoscopecookery:frost_lamb_chop",
+    "kaleidoscopecookery:nether_style_sashimi",
+    "kaleidoscopecookery:end_style_sashimi",
+    "kaleidoscopecookery:desert_style_sashimi",
+    "kaleidoscopecookery:tundra_style_sashimi",
+    "kaleidoscopecookery:cold_style_sashimi",
+    "kaleidoscopecookery:candied_potato",
+    "kaleidoscopecookery:stuffed_tiger_skin_pepper",
+    "kaleidoscopecookery:spicy_rabbit_head",
+    "kaleidoscopecookery:fried_caterpillar",
+    "kaleidoscopecookery:fried_spring_roll",
+    "kaleidoscopecookery:braised_pork_ribs",
+    "kaleidoscopecookery:oil_splashed_fish",
+    "kaleidoscopecookery:dough_drop_soup",
+    "kaleidoscopecookery:four_joy_meatball_soup",
+    "kaleidoscopecookery:numbing_spicy_chicken",
+    "kaleidoscopecookery:spicy_blood_stew",
+    "kaleidoscopecookery:brown_mushroom_pot_soup",
+    "kaleidoscopecookery:red_mushroom_pot_soup",
+    "kaleidoscopecookery:warped_fungus_pot_soup",
+    "kaleidoscopecookery:crimson_fungus_pot_soup",
+    "kaleidoscopecookery:buddha_jumps_over_the_wall",
+    "kaleidoscopecookery:golden_salad"
+  ],
+  "placed_effect_entries": 45,
+  "remaining": "Hand-consumed original plate extra loot/byproducts, placed nutrition/cancellation and special-constructor defaults remain separate; butter/mystery tea currently have hand items only."
 }
