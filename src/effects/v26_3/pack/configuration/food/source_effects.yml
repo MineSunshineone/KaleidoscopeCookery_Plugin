@@ -1,4 +1,11 @@
 kaleidoscopecookery:source_food_effects:
+  kaleidoscopecookery:caterpillar:
+    quality: false
+    effects:
+      - id: minecraft:nausea
+        duration: 200
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:tea_egg:
     quality: true
     effects:
@@ -11,6 +18,13 @@ kaleidoscopecookery:source_food_effects:
     effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 900
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:baozi:
+    quality: true
+    effects:
+      - id: minecraft:absorption
+        duration: 1600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:shengjian_mantou:
@@ -27,11 +41,25 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:samsa:
+    quality: true
+    effects:
+      - id: minecraft:haste
+        duration: 2000
+        amplifier: 1
+        probability: 1.0
   kaleidoscopecookery:meat_pie:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:zongzi:
+    quality: true
+    effects:
+      - id: minecraft:regeneration
+        duration: 400
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:scramble_egg_with_tomatoes:
@@ -111,6 +139,13 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:seafood_miso_soup:
+    quality: true
+    effects:
+      - id: minecraft:water_breathing
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:fearsome_thick_soup:
     quality: true
     effects:
@@ -129,6 +164,13 @@ kaleidoscopecookery:source_food_effects:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:wild_mushroom_rabbit_soup:
+    quality: true
+    effects:
+      - id: minecraft:speed
         duration: 9600
         amplifier: 0
         probability: 1.0
@@ -195,6 +237,44 @@ kaleidoscopecookery:source_food_effects:
         duration: 9600
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:dark_cuisine:
+    quality: true
+    effects:
+      - id: minecraft:blindness
+        duration: 300
+        amplifier: 0
+        probability: 0.33
+      - id: minecraft:poison
+        duration: 100
+        amplifier: 0
+        probability: 0.33
+  kaleidoscopecookery:suspicious_stir_fry:
+    quality: true
+    effects:
+      - id: minecraft:speed
+        duration: 1200
+        amplifier: 0
+        probability: 0.15
+      - id: minecraft:jump_boost
+        duration: 1200
+        amplifier: 0
+        probability: 0.15
+      - id: minecraft:haste
+        duration: 1200
+        amplifier: 0
+        probability: 0.15
+      - id: minecraft:luck
+        duration: 1200
+        amplifier: 0
+        probability: 0.15
+      - id: minecraft:mining_fatigue
+        duration: 1200
+        amplifier: 0
+        probability: 0.15
+      - id: minecraft:nausea
+        duration: 400
+        amplifier: 0
+        probability: 0.15
   kaleidoscopecookery:slime_ball_meal:
     quality: true
     effects:
@@ -251,11 +331,29 @@ kaleidoscopecookery:source_food_effects:
         duration: 600
         amplifier: 0
         probability: 1.0
+      - id: minecraft:unluck
+        duration: 3600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:sweet_and_sour_ender_pearls:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:crystal_lamb_chop:
+    quality: true
+    effects:
+      - id: minecraft:haste
+        duration: 6000
+        amplifier: 1
+        probability: 1.0
+  kaleidoscopecookery:blaze_lamb_chop:
+    quality: true
+    effects:
+      - id: minecraft:fire_resistance
+        duration: 1600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:frost_lamb_chop:
@@ -363,6 +461,20 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:numbing_spicy_chicken:
+    quality: true
+    effects:
+      - id: minecraft:fire_resistance
+        duration: 2400
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:spicy_blood_stew:
+    quality: true
+    effects:
+      - id: minecraft:fire_resistance
+        duration: 1600
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:brown_mushroom_pot_soup:
     quality: true
     effects:
@@ -377,11 +489,43 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:warped_fungus_pot_soup:
+    quality: true
+    effects:
+      - id: minecraft:fire_resistance
+        duration: 2400
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:crimson_fungus_pot_soup:
+    quality: true
+    effects:
+      - id: minecraft:fire_resistance
+        duration: 2400
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:buddha_jumps_over_the_wall:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 3600
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:golden_salad:
+    quality: true
+    effects:
+      - id: minecraft:resistance
+        duration: 2000
+        amplifier: 0
+        probability: 1.0
+      - id: minecraft:regeneration
+        duration: 200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:mystery_tea:
+    quality: false
+    effects:
+      - id: minecraft:blindness
+        duration: 300
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:barley_tea:
@@ -405,6 +549,17 @@ kaleidoscopecookery:source_food_effects:
         duration: 7200
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:oolong:
+    quality: false
+    effects:
+      - id: minecraft:slow_falling
+        duration: 7200
+        amplifier: 0
+        probability: 1.0
+      - id: minecraft:jump_boost
+        duration: 7200
+        amplifier: 0
+        probability: 1.0
   kaleidoscopecookery:butter_tea:
     quality: false
     effects:
@@ -417,5 +572,12 @@ kaleidoscopecookery:source_food_effects:
     effects:
       - id: kaleidoscopecookery:hinder
         duration: 7200
+        amplifier: 0
+        probability: 1.0
+  kaleidoscopecookery:flower_tea:
+    quality: false
+    effects:
+      - id: minecraft:regeneration
+        duration: 400
         amplifier: 0
         probability: 1.0

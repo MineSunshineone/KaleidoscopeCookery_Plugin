@@ -30,3 +30,20 @@ items:
         minecraft:max_stack_size: 16
       use_remainder:
         id: kaleidoscopecookery:empty_cup
+  kaleidoscopecookery:mystery_tea:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_food/mystery_tea
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.mystery_tea>
+      components:
+        minecraft:food:
+          nutrition: 0
+          saturation: 0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          sound: minecraft:item.honey_bottle.drink
+        minecraft:max_stack_size: 16
+      use_remainder:
+        id: kaleidoscopecookery:empty_cup

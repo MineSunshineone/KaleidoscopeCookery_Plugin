@@ -80,7 +80,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
     }
     private void consume(LivingEntity actor, ItemStack food) { if (food.getType() == Material.MILK_BUCKET) effects.cure(actor);else foods.consume(actor,food); }
     private void after(LivingEntity actor, ItemStack food) {
-        if (effects.has(actor.getUniqueId(), KitchenEffects.PRESERVATION)) FoodPreservation.nativeEffects(actor, food);
+        if (effects.has(actor.getUniqueId(), KitchenEffects.PRESERVATION)){FoodPreservation.nativeEffects(actor, food);foods.preserve(actor,food);}
     }
     @Override public Object callback(String name) {
         // A disabled owner can still host the shared dispatcher until the last addon releases it.
