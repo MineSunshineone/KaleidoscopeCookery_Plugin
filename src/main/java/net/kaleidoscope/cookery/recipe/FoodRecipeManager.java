@@ -661,6 +661,10 @@ public final class FoodRecipeManager {
                 results.add(new WeightedResult(section.getNonNullIdentifier("result"), 100));
             }
 
+            if (section.getBoolean("require_available_items", false)
+                    && (net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(input))
+                    || results.stream().anyMatch(result -> net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(result.key()))))) return 0;
+
             ApplianceType cook = ApplianceType.valueOf(
                     section.getNonNullString("cook").toUpperCase());
             int resultCount = Math.max(1,
@@ -889,6 +893,10 @@ public final class FoodRecipeManager {
             ChoppingMode mode = ChoppingMode.fromConfig(section.getString("mode"));
             List<ChoppingResult> results = parseChoppingResults(section.get("result"));
             List<ChoppingResult> extras = parseChoppingResults(section.get("extra"));
+
+            if (section.getBoolean("require_available_items", false)
+                    && (net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(input))
+                    || java.util.stream.Stream.concat(results.stream(), extras.stream()).anyMatch(result -> net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(result.key()))))) return 0;
 
             // single 与 single_extra 的 result 只能是单个产物 配多个则报错跳过该配方
             if ((mode == ChoppingMode.SINGLE || mode == ChoppingMode.SINGLE_EXTRA) && results.size() > 1) {
