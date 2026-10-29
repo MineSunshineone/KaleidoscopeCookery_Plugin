@@ -253,6 +253,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 1
       saturation-modifier: 0.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: minecraft:blindness
         duration: 300
@@ -294,6 +297,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.4
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: minecraft:speed
         duration: 1200
@@ -331,6 +337,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -348,6 +357,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 5
       saturation-modifier: 0.55
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -365,6 +377,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 7
       saturation-modifier: 0.521
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:bamboo
+    extra_loot:
+      - minecraft:bamboo
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -382,6 +399,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 2
       saturation-modifier: 0.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -399,6 +419,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -416,6 +439,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 5
       saturation-modifier: 0.55
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -433,6 +459,13 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.625
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:bone
+      - minecraft:bone_meal
+    extra_loot:
+      - minecraft:bone
+      - minecraft:bone_meal
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1800
@@ -458,6 +491,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 600
@@ -479,6 +515,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -496,6 +535,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.625
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:amethyst_shard
+    extra_loot:
+      - minecraft:amethyst_shard
     placed_effects:
       - id: minecraft:haste
         duration: 6000
@@ -513,6 +557,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.625
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:blaze_rod
+    extra_loot:
+      - minecraft:blaze_rod
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 1600
@@ -530,6 +579,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.625
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:blue_ice
+    extra_loot:
+      - minecraft:blue_ice
     placed_effects:
       - id: kaleidoscopecookery:tundra_strider
         duration: 1600
@@ -547,6 +601,13 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.1875
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:crimson_fungus
+      - minecraft:warped_fungus
+    extra_loot:
+      - minecraft:crimson_fungus
+      - minecraft:warped_fungus
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -564,6 +625,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.1875
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:chorus_fruit
+    extra_loot:
+      - minecraft:chorus_fruit
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -581,6 +647,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.1875
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:cactus
+    extra_loot:
+      - minecraft:cactus
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -598,6 +669,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.1875
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -615,6 +689,13 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.1875
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:snowball
+      - minecraft:snowball
+    extra_loot:
+      - minecraft:snowball
+      - minecraft:snowball
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -632,6 +713,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 5
       saturation-modifier: 0.55
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -649,6 +733,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -666,6 +753,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -683,6 +773,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.8
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 200
@@ -700,6 +793,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -717,6 +813,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.8
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:bone
+    extra_loot:
+      - minecraft:bone
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -730,6 +831,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 4
       saturation-modifier: 0.8
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
   kaleidoscopecookery:oil_splashed_fish:
     quality: true
     effects:
@@ -742,6 +846,11 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+      - minecraft:bone_meal
+    extra_loot:
+      - minecraft:bone_meal
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -759,6 +868,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 2
       saturation-modifier: 1.0
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -776,6 +888,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -793,6 +908,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -810,6 +928,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 3
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 1600
@@ -827,6 +948,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 6
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:flower_pot
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 6000
@@ -844,6 +968,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 6
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:flower_pot
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 6000
@@ -861,6 +988,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 6
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:flower_pot
+    extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -878,6 +1008,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 6
       saturation-modifier: 0.667
       always-edible: true
+    loot_items:
+      - minecraft:flower_pot
+    extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -895,6 +1028,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 7
       saturation-modifier: 0.521
       always-edible: true
+    loot_items:
+      - minecraft:flower_pot
+    extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 3600
@@ -916,6 +1052,9 @@ kaleidoscopecookery:source_food_effects:
       nutrition: 5
       saturation-modifier: 0.55
       always-edible: true
+    loot_items:
+      - minecraft:bowl
+    extra_loot: []
     placed_effects:
       - id: minecraft:resistance
         duration: 2000

@@ -14,6 +14,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import java.nio.file.Path;
@@ -24,7 +27,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Source defaults are CE data; successful native consumption applies one current immutable profile. */
 public final class KitchenFoodEffects extends IdSectionConfigParser {
     private record Effect(String id,PotionEffectType vanilla,int duration,int amplifier,double probability) { }
-    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,boolean quality) { }
+    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,List<Key> extraLoot,boolean quality) { }
     private final JavaPlugin plugin;private final KitchenEffects effects;
     private final LoadingStage stage=new LoadingStage("Kitchen source food effects");
     private final Map<String,Profile> pending=new LinkedHashMap<>();
@@ -44,7 +47,9 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
         if(values.size()>128||values.isEmpty()&&section.get("placed_food")==null)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
         var placed=section.getList("placed_effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         if(placed.size()>128)throw new IllegalArgumentException("Invalid Kitchen placed food effect count: "+id);
-        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),section.getBoolean("quality",false)));
+        var extra=section.getStringList("extra_loot").stream().map(Key::of).toList();
+        if(extra.size()>128||extra.stream().anyMatch(key->net.momirealms.craftengine.core.item.Item.byId(key)==null))throw new IllegalArgumentException("Invalid Kitchen extra loot: "+id);
+        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),extra,section.getBoolean("quality",false)));
     }
     private Effect effect(String id,ConfigSection data){
         int duration=data.getInt("duration",0),amplifier=data.getInt("amplifier",0);double probability=data.getDouble("probability",1);
@@ -57,7 +62,33 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
     public void consume(LivingEntity actor,ItemStack food){
         if(!food.hasData(DataComponentTypes.FOOD))return;
         var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;
+        giveExtras(actor,profile.extraLoot);
         apply(actor,item,profile.effects,profile.quality);
+    }
+    private void giveExtras(LivingEntity actor,List<Key> extra) {
+        if(extra.isEmpty()||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid())return;
+        for(var key:extra) {
+            var item=net.momirealms.craftengine.core.item.Item.byId(key);if(item==null||item.isEmpty())continue;
+            var stack=ItemStackUtils.getBukkitStack(item.copyWithCount(1));
+            if(actor instanceof Player player) {
+                var inventory=player.getInventory();
+                // finishUsingItem's caller still replaces the active hand after this callback returns.
+                int reserved=player.hasActiveItem()&&player.getActiveItemHand()==EquipmentSlot.HAND?inventory.getHeldItemSlot():-1;
+                for(int slot=0;slot<36&&stack.getAmount()>0;slot++) {
+                    if(slot==reserved)continue;
+                    var existing=inventory.getItem(slot);
+                    if(existing!=null&&existing.isSimilar(stack)) {
+                        int moved=Math.min(stack.getAmount(),Math.max(0,Math.min(existing.getMaxStackSize(),inventory.getMaxStackSize())-existing.getAmount()));
+                        if(moved>0){existing.setAmount(existing.getAmount()+moved);inventory.setItem(slot,existing);stack.setAmount(stack.getAmount()-moved);}
+                    }
+                }
+                for(int slot=0;slot<36&&stack.getAmount()>0;slot++)if(slot!=reserved) {
+                    var existing=inventory.getItem(slot);
+                    if(existing==null||existing.isEmpty()){inventory.setItem(slot,stack);stack=stack.clone();stack.setAmount(0);}
+                }
+            }
+            if(stack.getAmount()>0)actor.getWorld().dropItemNaturally(actor.getLocation(),stack);
+        }
     }
     public void placed(LivingEntity actor,ItemStack food){
         var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;

@@ -1705,7 +1705,7 @@ teapot_result:
 
 从旧兼容版升级时，应一起更新厨房与三个附属 JAR，再完整重启。迁移保留旧中式效果存档的剩余 tick 与隐藏层，将厨房效果转入厨房命名空间，熔岩游泳仍由中式保存。旧 `satiated-shield` 自定义设置在厨房未显式配置时迁入厨房配置；旧音效文件移动到厨房内容包，已有目标文件发生冲突时保留目标并将旧文件备份到厨房数据目录的 `legacy-effects-content`。损坏存档不进行破坏性迁移。旧中式 JAR 与新厨房混装、热替换运行中的旧提供者不属于支持的升级方式。
 
-26.3 兼容构建还支持 `kaleidoscopecookery:source_dish_effects` 和 `source_dish_bite` CE 家具函数。基础内容包36种盘菜具有原版每口 BLOCK 效果（45条），37种菜品具有原版逐口营养、品质饱和度及份数，包括无药水效果的冷切烤肉；品质读取 CE 家具已保存的原物品。取消 FoodLevelChangeEvent 不消耗份数或给予效果，空盘下一次点击移除可由 FurnitureBreakEvent 取消。更新厨房 JAR 时须合并 dishes.yml 的 source-whole-food、source-placed-bite/merges 和 extra_effects 段，以及 source_effects.yml；events 使用映射替换继承列表，保留本地修改及安装器生成的 `.new`。已验证冷启动与CE重载后的实际家具函数、品质、营养、完整份数和保鲜边界；原版容器/副产物数量、真实网络交互与客户端画面仍待补齐。
+26.3 兼容构建还支持 `kaleidoscopecookery:source_dish_effects` 和 `source_dish_bite` CE 家具函数。基础内容包36种盘菜具有原版每口 BLOCK 效果（45条），37种菜品具有原版逐口营养、品质饱和度及份数，包括无药水效果的冷切烤肉；品质读取 CE 家具已保存的原物品。取消 FoodLevelChangeEvent 不消耗份数或给予效果，空盘下一次点击移除可由 FurnitureBreakEvent 取消。37种整盘食用、空盘完成和中途打掉的容器/副产物来自固定原Mod注册表及37份原掉落表，手持路径仅补发原生 use_remainder 之外的副产物，保留重复雪团数量；插入背包时避开尚待原生写回的主手槽，满背包余物落地，不新增延迟任务。更新厨房 JAR 时须合并 dishes.yml 的 source-whole-food、source-placed-bite/merges、extra_effects 及 leftover/eaten_pools/broken_pools 段，以及 source_effects.yml；events 使用映射替换继承列表，保留本地修改及安装器生成的 `.new`。已验证冷启动与CE重载后的实际家具函数、品质、营养、完整份数、保鲜及源掉落数量；爆炸/自然生物AI、真实网络交互与客户端画面仍待验收。
 
 ## 📜 致谢与许可
 

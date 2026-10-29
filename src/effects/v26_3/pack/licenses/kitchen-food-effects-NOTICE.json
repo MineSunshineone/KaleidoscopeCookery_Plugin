@@ -11,8 +11,47 @@
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/Quality.java": "c7c36f8e541c45c264180c7c1eacb7cf89331244c85742fa20f16648e0044e01",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils.java": "d696f1d1887e220beb789f94c79834b3e7e3fdfc8d9fcbd4da00aed513370efb",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/block/food/FoodBiteBlock.java": "c16234ec0830c041f9f580119670fcb9b87e774f3a2e254ef685fe3d5733a7cd",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/registry/CommonRegistry.java": "cd0a6cc3b05037b4067dbdf72f74404b2744939585e94089c0069d76e6188ef3",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/datagen/lootable/BlockLootTables.java": "9297d19982e8c4723da97e311ee342cc5fdbabcda53005c0be762c2828561c1a",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
-    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b"
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/dark_cuisine.json": "1c97f27500c256aec45a1cc142888d0819447b083e13b7788899af7d53e96030",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/suspicious_stir_fry.json": "0a63886de014231c32b1702e10efc29b1ff66af1c28891eea79e2b7d799c2696",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/slime_ball_meal.json": "f515fd185965ab996c7944e893c6d6de9b4f92e11f5a9357d1e0773163acbb94",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/fondant_pie.json": "4353f63a21e7f5267d5b97ed3f06077c2366cb6dcdc06007c804daf8678e6df9",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/dongpo_pork.json": "87a29912188ff468419954e388390719b4512de6b325a0a795641130c014d7ee",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/fondant_spider_eye.json": "ddf7487a9f9382e6f35f70ac1ba2be0c03b7c998851f6f6e78cb6965cbf96d77",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/chorus_fried_egg.json": "5a9f1b4cc51562f3b2a30c738c331aa4dc8258e44cbea4b33a9640a2cfac3c24",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/spicy_chicken.json": "3bb181ed070835d7423002376cd82d78b892250c0b10ca23ee46772bf8fe2591",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/pan_seared_knight_steak.json": "963f1a067654b68d7b29369dd5cd3f74483446ca5132361ca93967002f91e814",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/stargazy_pie.json": "e062a8cf8ff2c3ff403cad9ae34bc0626febc48d8322d9c268da69614ce8c652",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/sweet_and_sour_ender_pearls.json": "706e0e5272809b90a1ddbf464ac97b35df5992df0cd9dac0184f2073bbd8e2d0",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/crystal_lamb_chop.json": "e95a0b213d758890daf3d2278683b7ee2a26996ddca822908351765ff689e226",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/blaze_lamb_chop.json": "1c1b2e0aeaf415ef09889d7631ca57a65f8cb56c89a203eea09ff47b30e955ea",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/frost_lamb_chop.json": "8292b51b41e46c8e260b79d2800519aa2c8a9e4ebe84746f2a00ca97f7d09448",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/nether_style_sashimi.json": "53be6a6023f23617c0c352831bd4376614497020a6b0182590ec2d9ea3a5b221",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/end_style_sashimi.json": "6e5448672ed6d7796754b86de5389bc853032ae7af7cbd7b86f84e6e0b3f7865",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/desert_style_sashimi.json": "7a09f712b6640bfb07ede05a2684b9b03cd2c331515fcd3743003e8fe0204c6d",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/tundra_style_sashimi.json": "b3b0c8245f5afff7b57d866d1ecfdf029d5aa4f52b04246dcaa2d5c1fe16387b",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/cold_style_sashimi.json": "8ebb09a0961ae83285aa0593aff3c4b91ef0344625e868fb387ae69a2a229d65",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/candied_potato.json": "faa1f5f0d75c3b220cb20144c2fd3903886e744944b4a1c3241fcbc11c232eb5",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/stuffed_tiger_skin_pepper.json": "e0dfe6344d72f71b717d3339df67dd57a8121dfe1d90b227d452286be1159439",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/spicy_rabbit_head.json": "27c0cb04eb099e8cb2cc2c8257ddec73473cfcee6cc5432dfad15d938faf1c2e",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/fried_caterpillar.json": "81ce796156e1ce4c1323d13e7cdb557df7efb11b522c3620de18bb32e84c829a",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/fried_spring_roll.json": "4e2c2ef2bad906dde4e468f51b95069449f7f20f57e2c83609321a7885d1ef8a",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/braised_pork_ribs.json": "e68640605ec7f2e35aaa45a8638d1383fcf8b8ea3adb91e85a0729d8397a2d8d",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/cold_roasted_meat.json": "6453709f63646f4311306030f2d43c9d44b3f9950bdc26b91de4919cc85c0b63",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/oil_splashed_fish.json": "81a135cc747c297d959522be96c147e9fa98c27972424f0fb781414efa8f1a77",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/dough_drop_soup.json": "af52fff7bcc3555c70a187b311a1460c2a68f562bb8bc9901a1e7fdf3e5983bd",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/four_joy_meatball_soup.json": "732ed704e69dd7c6c61dbfd833a20c86c471d8f95342d8a9b8c428262935460b",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/numbing_spicy_chicken.json": "d95b1905bf5f6ac85dfcb1646f2bd467210016b2a642806fcf3cb83e403efaba",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/spicy_blood_stew.json": "19611c425b6dcf6fed8c51b26e9d03c807a4c150a6c7358b042c416120b4e49d",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/brown_mushroom_pot_soup.json": "0a100ef8e2bebd403e5fc8e15a3eaf1dce5a02c5d4efecd152f6616c69fe7ecc",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/red_mushroom_pot_soup.json": "ab756fc987172f6850db62457370eac5100d0ebd0bbc58af955998f2218c6bdc",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/warped_fungus_pot_soup.json": "08ef41d2162aed27794cbcfb2551afa611981f63012d4c1931ca77bfd5980b87",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/crimson_fungus_pot_soup.json": "83c363bb6a898c16276340e14e26294b6e7bf41f0d7dbb4a5c2808167a462938",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/buddha_jumps_over_the_wall.json": "5ead2c1c2e27a1ce583cc6cb9b2df576b81a5e2cbc0d3d361965a11205cd82d5",
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/golden_salad.json": "a95c2c32b6148954d79eb32ff05f0e3245c5b446cf9f8d1d09ce5538f857feb5"
   },
   "source_assets_sha256": {
     "src/main/resources/assets/kaleidoscope_cookery/textures/item/tea_egg.png": "e3852c17398d79a3b5812eb4ed7aa96ed68c5f994ad5a8f33483cf436d54e949",
@@ -23,7 +62,7 @@
     "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "c23e67824c69ecc188f7a4438ad8eff2bd42f754a696074bdd51a33e44225941",
+  "configuration_sha256": "fa35ec11b7908cc605ffc521dc71e2c86f20c871a460b8b1a905185c2326c3dd",
   "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item, placed-bite and teacup registrations; special constructor food remains separately scoped.",
   "profiles": 79,
   "effect_entries": 87,
@@ -424,6 +463,10 @@
         "saturation-modifier": 0.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:blindness",
@@ -485,6 +528,10 @@
         "saturation-modifier": 0.4,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:speed",
@@ -540,6 +587,10 @@
         "saturation-modifier": 0.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -565,6 +616,10 @@
         "saturation-modifier": 0.55,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -590,6 +645,13 @@
         "saturation-modifier": 0.521,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:bamboo"
+      ],
+      "extra_loot": [
+        "minecraft:bamboo"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -615,6 +677,10 @@
         "saturation-modifier": 0.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -640,6 +706,10 @@
         "saturation-modifier": 0.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -665,6 +735,10 @@
         "saturation-modifier": 0.55,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -690,6 +764,15 @@
         "saturation-modifier": 0.625,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:bone",
+        "minecraft:bone_meal"
+      ],
+      "extra_loot": [
+        "minecraft:bone",
+        "minecraft:bone_meal"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -727,6 +810,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -758,6 +845,10 @@
         "saturation-modifier": 0.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -783,6 +874,13 @@
         "saturation-modifier": 0.625,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:amethyst_shard"
+      ],
+      "extra_loot": [
+        "minecraft:amethyst_shard"
+      ],
       "placed_effects": [
         {
           "id": "minecraft:haste",
@@ -808,6 +906,13 @@
         "saturation-modifier": 0.625,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:blaze_rod"
+      ],
+      "extra_loot": [
+        "minecraft:blaze_rod"
+      ],
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -833,6 +938,13 @@
         "saturation-modifier": 0.625,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:blue_ice"
+      ],
+      "extra_loot": [
+        "minecraft:blue_ice"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:tundra_strider",
@@ -858,6 +970,15 @@
         "saturation-modifier": 0.1875,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:crimson_fungus",
+        "minecraft:warped_fungus"
+      ],
+      "extra_loot": [
+        "minecraft:crimson_fungus",
+        "minecraft:warped_fungus"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -883,6 +1004,13 @@
         "saturation-modifier": 0.1875,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:chorus_fruit"
+      ],
+      "extra_loot": [
+        "minecraft:chorus_fruit"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -908,6 +1036,13 @@
         "saturation-modifier": 0.1875,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:cactus"
+      ],
+      "extra_loot": [
+        "minecraft:cactus"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -933,6 +1068,10 @@
         "saturation-modifier": 0.1875,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -958,6 +1097,15 @@
         "saturation-modifier": 0.1875,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:snowball",
+        "minecraft:snowball"
+      ],
+      "extra_loot": [
+        "minecraft:snowball",
+        "minecraft:snowball"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -983,6 +1131,10 @@
         "saturation-modifier": 0.55,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1008,6 +1160,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1033,6 +1189,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1058,6 +1218,10 @@
         "saturation-modifier": 0.8,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -1083,6 +1247,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1108,6 +1276,13 @@
         "saturation-modifier": 0.8,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:bone"
+      ],
+      "extra_loot": [
+        "minecraft:bone"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1125,7 +1300,11 @@
         "nutrition": 4,
         "saturation-modifier": 0.8,
         "always-edible": true
-      }
+      },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": []
     },
     "kaleidoscopecookery:oil_splashed_fish": {
       "quality": true,
@@ -1143,6 +1322,13 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl",
+        "minecraft:bone_meal"
+      ],
+      "extra_loot": [
+        "minecraft:bone_meal"
+      ],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1168,6 +1354,10 @@
         "saturation-modifier": 1.0,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1193,6 +1383,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1218,6 +1412,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1243,6 +1441,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1268,6 +1470,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:flower_pot"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1293,6 +1499,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:flower_pot"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1318,6 +1528,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:flower_pot"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1343,6 +1557,10 @@
         "saturation-modifier": 0.667,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:flower_pot"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1368,6 +1586,10 @@
         "saturation-modifier": 0.521,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:flower_pot"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -1399,6 +1621,10 @@
         "saturation-modifier": 0.55,
         "always-edible": true
       },
+      "loot_items": [
+        "minecraft:bowl"
+      ],
+      "extra_loot": [],
       "placed_effects": [
         {
           "id": "minecraft:resistance",
@@ -1906,7 +2132,7 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "base_dishes_sha256": "ac743b4f2a2f3e2a7bda8ce8c581752596995f8a342bd92c470aa4854d85f7ce",
+  "base_dishes_sha256": "21241e218a31b637d863e5999cb2888b92501ef0ad1b867c9d55cd013c6bd7c3",
   "placed_dishes": [
     "kaleidoscopecookery:dark_cuisine",
     "kaleidoscopecookery:suspicious_stir_fry",
@@ -1985,5 +2211,5 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "remaining": "Hand-consumed original plate extra loot/byproducts, special-constructor defaults and full client/network acceptance remain separate; butter/mystery tea currently have hand items only."
+  "remaining": "Special-constructor defaults and full client/network acceptance remain separate; butter/mystery tea currently have hand items only."
 }
