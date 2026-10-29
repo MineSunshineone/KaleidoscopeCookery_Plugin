@@ -5,15 +5,22 @@ import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.adventure.text.Component;
+import net.momirealms.craftengine.libraries.adventure.text.TranslatableComponent;
 import net.momirealms.craftengine.libraries.adventure.text.format.NamedTextColor;
 import net.momirealms.craftengine.libraries.adventure.text.format.TextDecoration;
 
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 // 柔性配方匹配与成品构建 只吃传入的配方快照 不持有存储
 public final class FlexMatcher {
+    private static final Set<String> QUALITY_LORE_KEYS = Arrays.stream(DishQuality.values())
+            .map(DishQuality::translationKey).collect(Collectors.toUnmodifiableSet());
     private FlexMatcher() {}
 
     public record Match(FlexFoodRecipe recipe, DishQuality quality, int portions) {}
@@ -192,7 +199,12 @@ public final class FlexMatcher {
         Component lore = Component.translatable(quality.translationKey())
                 .color(NamedTextColor.NAMES.value(quality.color()))
                 .decoration(TextDecoration.ITALIC, false);
-        item.loreComponent(List.of(lore));
+        var description = new ArrayList<>(item.loreComponent().orElseGet(List::of));
+        description.removeIf(line -> line instanceof TranslatableComponent translated
+                && QUALITY_LORE_KEYS.contains(translated.key()));
+        // Preserve full custom descriptions within the native 256-line component limit.
+        if (description.size() < 256) description.add(lore);
+        item.loreComponent(description);
 
         ict.minesunshineone.cookery.dish.SourceDishQuality.stamp(item, quality);
         return DishFoodScaler.scale(item, quality.ratio());
