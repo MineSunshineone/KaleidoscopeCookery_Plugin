@@ -248,6 +248,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 100
         amplifier: 0
         probability: 0.33
+    placed_food:
+      bites: 3
+      nutrition: 1
+      saturation-modifier: 0.0
+      always-edible: true
     placed_effects:
       - id: minecraft:blindness
         duration: 300
@@ -284,6 +289,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 400
         amplifier: 0
         probability: 0.15
+    placed_food:
+      bites: 1
+      nutrition: 4
+      saturation-modifier: 0.4
+      always-edible: true
     placed_effects:
       - id: minecraft:speed
         duration: 1200
@@ -316,6 +326,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 700
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.0
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -328,6 +343,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 5
+      saturation-modifier: 0.55
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -340,6 +360,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 7
+      saturation-modifier: 0.521
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -352,6 +377,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 700
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 2
+      saturation-modifier: 0.0
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -364,6 +394,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 700
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.0
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -376,6 +411,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 5
+      saturation-modifier: 0.55
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1600
@@ -388,6 +428,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1800
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.625
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 1800
@@ -408,6 +453,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 3600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 600
@@ -424,6 +474,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 700
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.0
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 700
@@ -436,6 +491,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 1
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 4
+      saturation-modifier: 0.625
+      always-edible: true
     placed_effects:
       - id: minecraft:haste
         duration: 6000
@@ -448,6 +508,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 4
+      saturation-modifier: 0.625
+      always-edible: true
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 1600
@@ -460,6 +525,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 4
+      saturation-modifier: 0.625
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:tundra_strider
         duration: 1600
@@ -472,6 +542,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.1875
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -484,6 +559,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.1875
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -496,6 +576,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.1875
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -508,6 +593,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.1875
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -520,6 +610,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.1875
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:mustard
         duration: 6000
@@ -532,6 +627,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 5
+      saturation-modifier: 0.55
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -544,6 +644,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 5
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -556,6 +661,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -568,6 +678,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 200
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 4
+      saturation-modifier: 0.8
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:flatulence
         duration: 200
@@ -580,6 +695,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -592,11 +712,24 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 4
+      saturation-modifier: 0.8
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:cold_roasted_meat:
+    quality: true
+    effects: []
+    placed_food:
+      bites: 3
+      nutrition: 4
+      saturation-modifier: 0.8
+      always-edible: true
   kaleidoscopecookery:oil_splashed_fish:
     quality: true
     effects:
@@ -604,6 +737,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 5
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -616,6 +754,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 2
+      saturation-modifier: 1.0
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -628,6 +771,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 4
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 1600
@@ -640,6 +788,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 2400
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -652,6 +805,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 1600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 3
+      nutrition: 3
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 1600
@@ -664,6 +822,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 2
+      nutrition: 6
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 6000
@@ -676,6 +839,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 6000
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 2
+      nutrition: 6
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:warmth
         duration: 6000
@@ -688,6 +856,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 2400
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 2
+      nutrition: 6
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -700,6 +873,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 2400
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 2
+      nutrition: 6
+      saturation-modifier: 0.667
+      always-edible: true
     placed_effects:
       - id: minecraft:fire_resistance
         duration: 2400
@@ -712,6 +890,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 3600
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 2
+      nutrition: 7
+      saturation-modifier: 0.521
+      always-edible: true
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
         duration: 3600
@@ -728,6 +911,11 @@ kaleidoscopecookery:source_food_effects:
         duration: 200
         amplifier: 0
         probability: 1.0
+    placed_food:
+      bites: 6
+      nutrition: 5
+      saturation-modifier: 0.55
+      always-edible: true
     placed_effects:
       - id: minecraft:resistance
         duration: 2000

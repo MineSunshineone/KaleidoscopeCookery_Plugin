@@ -10,6 +10,7 @@
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/BowlFoodBlockItem.java": "f2ded6a500a3515f87e234598755d2acb0e5e49f000786eb455a1e979bfce190",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/Quality.java": "c7c36f8e541c45c264180c7c1eacb7cf89331244c85742fa20f16648e0044e01",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityUtils.java": "d696f1d1887e220beb789f94c79834b3e7e3fdfc8d9fcbd4da00aed513370efb",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/block/food/FoodBiteBlock.java": "c16234ec0830c041f9f580119670fcb9b87e774f3a2e254ef685fe3d5733a7cd",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/init/ModEffects.java": "42deee28d3ac6883a1fe97bb1e6a7394153945377821a2db35f3b2bda29df54f",
     "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/effect/BaseEffect.java": "765ff89b57caf1288ecd25926ccadd28a9cd47689516f4fa822a2b46cf8f200b"
   },
@@ -22,9 +23,9 @@
     "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "c5760424c8bc341dc299d0d9546abb19ddb6bfc7cc5cbe7b714018927a034ec5",
+  "configuration_sha256": "c23e67824c69ecc188f7a4438ad8eff2bd42f754a696074bdd51a33e44225941",
   "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item, placed-bite and teacup registrations; special constructor food remains separately scoped.",
-  "profiles": 78,
+  "profiles": 79,
   "effect_entries": 87,
   "items": {
     "kaleidoscopecookery:caterpillar": {
@@ -417,6 +418,12 @@
           "probability": 0.33
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 1,
+        "saturation-modifier": 0.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:blindness",
@@ -472,6 +479,12 @@
           "probability": 0.15
         }
       ],
+      "placed_food": {
+        "bites": 1,
+        "nutrition": 4,
+        "saturation-modifier": 0.4,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:speed",
@@ -521,6 +534,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -540,6 +559,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 5,
+        "saturation-modifier": 0.55,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -559,6 +584,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 7,
+        "saturation-modifier": 0.521,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -578,6 +609,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 2,
+        "saturation-modifier": 0.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -597,6 +634,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -616,6 +659,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 5,
+        "saturation-modifier": 0.55,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -635,6 +684,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.625,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -666,6 +721,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -691,6 +752,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -710,6 +777,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 4,
+        "saturation-modifier": 0.625,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:haste",
@@ -729,6 +802,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 4,
+        "saturation-modifier": 0.625,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -748,6 +827,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 4,
+        "saturation-modifier": 0.625,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:tundra_strider",
@@ -767,6 +852,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.1875,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -786,6 +877,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.1875,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -805,6 +902,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.1875,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -824,6 +927,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.1875,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -843,6 +952,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.1875,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:mustard",
@@ -862,6 +977,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 5,
+        "saturation-modifier": 0.55,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -881,6 +1002,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 5,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -900,6 +1027,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -919,6 +1052,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 4,
+        "saturation-modifier": 0.8,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:flatulence",
@@ -938,6 +1077,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -957,6 +1102,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 4,
+        "saturation-modifier": 0.8,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -965,6 +1116,16 @@
           "probability": 1.0
         }
       ]
+    },
+    "kaleidoscopecookery:cold_roasted_meat": {
+      "quality": true,
+      "effects": [],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 4,
+        "saturation-modifier": 0.8,
+        "always-edible": true
+      }
     },
     "kaleidoscopecookery:oil_splashed_fish": {
       "quality": true,
@@ -976,6 +1137,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 5,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -995,6 +1162,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 2,
+        "saturation-modifier": 1.0,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1014,6 +1187,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 4,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1033,6 +1212,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1052,6 +1237,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 3,
+        "nutrition": 3,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1071,6 +1262,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 2,
+        "nutrition": 6,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1090,6 +1287,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 2,
+        "nutrition": 6,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:warmth",
@@ -1109,6 +1312,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 2,
+        "nutrition": 6,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1128,6 +1337,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 2,
+        "nutrition": 6,
+        "saturation-modifier": 0.667,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:fire_resistance",
@@ -1147,6 +1362,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 2,
+        "nutrition": 7,
+        "saturation-modifier": 0.521,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "kaleidoscopecookery:satiated_shield",
@@ -1172,6 +1393,12 @@
           "probability": 1.0
         }
       ],
+      "placed_food": {
+        "bites": 6,
+        "nutrition": 5,
+        "saturation-modifier": 0.55,
+        "always-edible": true
+      },
       "placed_effects": [
         {
           "id": "minecraft:resistance",
@@ -1578,6 +1805,11 @@
       "saturation": 25.6,
       "can_always_eat": true
     },
+    "kaleidoscopecookery:cold_roasted_meat": {
+      "nutrition": 16,
+      "saturation": 25.6,
+      "can_always_eat": true
+    },
     "kaleidoscopecookery:oil_splashed_fish": {
       "nutrition": 13,
       "saturation": 15.99,
@@ -1661,6 +1893,7 @@
     "kaleidoscopecookery:fried_caterpillar",
     "kaleidoscopecookery:fried_spring_roll",
     "kaleidoscopecookery:braised_pork_ribs",
+    "kaleidoscopecookery:cold_roasted_meat",
     "kaleidoscopecookery:oil_splashed_fish",
     "kaleidoscopecookery:dough_drop_soup",
     "kaleidoscopecookery:four_joy_meatball_soup",
@@ -1673,7 +1906,7 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "base_dishes_sha256": "3400344d8193c1b8580f7a19c9d0835b705cb2bfaeb92e1ba9992aac6dd77357",
+  "base_dishes_sha256": "ac743b4f2a2f3e2a7bda8ce8c581752596995f8a342bd92c470aa4854d85f7ce",
   "placed_dishes": [
     "kaleidoscopecookery:dark_cuisine",
     "kaleidoscopecookery:suspicious_stir_fry",
@@ -1713,5 +1946,44 @@
     "kaleidoscopecookery:golden_salad"
   ],
   "placed_effect_entries": 45,
-  "remaining": "Hand-consumed original plate extra loot/byproducts, placed nutrition/cancellation and special-constructor defaults remain separate; butter/mystery tea currently have hand items only."
+  "placed_servings": [
+    "kaleidoscopecookery:dark_cuisine",
+    "kaleidoscopecookery:suspicious_stir_fry",
+    "kaleidoscopecookery:slime_ball_meal",
+    "kaleidoscopecookery:fondant_pie",
+    "kaleidoscopecookery:dongpo_pork",
+    "kaleidoscopecookery:fondant_spider_eye",
+    "kaleidoscopecookery:chorus_fried_egg",
+    "kaleidoscopecookery:spicy_chicken",
+    "kaleidoscopecookery:pan_seared_knight_steak",
+    "kaleidoscopecookery:stargazy_pie",
+    "kaleidoscopecookery:sweet_and_sour_ender_pearls",
+    "kaleidoscopecookery:crystal_lamb_chop",
+    "kaleidoscopecookery:blaze_lamb_chop",
+    "kaleidoscopecookery:frost_lamb_chop",
+    "kaleidoscopecookery:nether_style_sashimi",
+    "kaleidoscopecookery:end_style_sashimi",
+    "kaleidoscopecookery:desert_style_sashimi",
+    "kaleidoscopecookery:tundra_style_sashimi",
+    "kaleidoscopecookery:cold_style_sashimi",
+    "kaleidoscopecookery:candied_potato",
+    "kaleidoscopecookery:stuffed_tiger_skin_pepper",
+    "kaleidoscopecookery:spicy_rabbit_head",
+    "kaleidoscopecookery:fried_caterpillar",
+    "kaleidoscopecookery:fried_spring_roll",
+    "kaleidoscopecookery:braised_pork_ribs",
+    "kaleidoscopecookery:cold_roasted_meat",
+    "kaleidoscopecookery:oil_splashed_fish",
+    "kaleidoscopecookery:dough_drop_soup",
+    "kaleidoscopecookery:four_joy_meatball_soup",
+    "kaleidoscopecookery:numbing_spicy_chicken",
+    "kaleidoscopecookery:spicy_blood_stew",
+    "kaleidoscopecookery:brown_mushroom_pot_soup",
+    "kaleidoscopecookery:red_mushroom_pot_soup",
+    "kaleidoscopecookery:warped_fungus_pot_soup",
+    "kaleidoscopecookery:crimson_fungus_pot_soup",
+    "kaleidoscopecookery:buddha_jumps_over_the_wall",
+    "kaleidoscopecookery:golden_salad"
+  ],
+  "remaining": "Hand-consumed original plate extra loot/byproducts, special-constructor defaults and full client/network acceptance remain separate; butter/mystery tea currently have hand items only."
 }

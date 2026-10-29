@@ -41,7 +41,7 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
         List<Effect> values=section.get("effects")==null
                 ? List.of(effect(section.getNonNullIdentifier("effect").asString(),section))
                 : section.getList("effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
-        if(values.isEmpty()||values.size()>128)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
+        if(values.size()>128||values.isEmpty()&&section.get("placed_food")==null)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
         var placed=section.getList("placed_effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         if(placed.size()>128)throw new IllegalArgumentException("Invalid Kitchen placed food effect count: "+id);
         pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),section.getBoolean("quality",false)));

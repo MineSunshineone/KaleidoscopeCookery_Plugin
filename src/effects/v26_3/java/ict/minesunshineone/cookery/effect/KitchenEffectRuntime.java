@@ -63,6 +63,9 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             var placedId=Key.of("kaleidoscopecookery:source_dish_effects");
             if(BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(placedId)==null)
                 net.momirealms.craftengine.core.plugin.context.CommonFunctions.register(placedId,section->new KitchenPlacedFoodFunction());
+            var biteId=Key.of("kaleidoscopecookery:source_dish_bite");
+            if(BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(biteId)==null)
+                net.momirealms.craftengine.core.plugin.context.CommonFunctions.register(biteId,KitchenPlacedBiteFunction::new);
         } catch (RuntimeException | Error error) {
             try { close(); } catch (RuntimeException cleanup) { error.addSuppressed(cleanup); }
             throw error;
