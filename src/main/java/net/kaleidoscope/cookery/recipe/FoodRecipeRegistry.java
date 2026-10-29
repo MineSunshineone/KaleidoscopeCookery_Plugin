@@ -461,7 +461,17 @@ public final class FoodRecipeRegistry {
     }
 
     public CookingPlan planTeapot(Key fluid, Key input) {
-        return planTeapot(findTeapot(fluid, input));
+        return planTeapot(findTeapotForCooking(fluid, input));
+    }
+
+    public TeapotRecipe findTeapotForCooking(Key fluid, Key input) {
+        TeapotRecipe recipe = findTeapot(fluid, input);
+        Key mystery = Key.of("kaleidoscopecookery:mystery_tea");
+        if (recipe == null && fluid != null && input != null && !input.equals(Key.of("minecraft:air")) && getTeaCup(mystery) != null) {
+            // The source fallback is four cups after the serializer's 2400-tick default, not a normal 12-cup recipe.
+            return new TeapotRecipe(Key.of("kaleidoscopecookery:source_mystery_tea"), fluid, input, 1, mystery, 1, 2400, 4);
+        }
+        return recipe;
     }
 
     public CookingPlan planTeapot(TeapotRecipe recipe) {

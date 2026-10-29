@@ -1707,6 +1707,8 @@ teapot_result:
 
 26.3 兼容构建还支持 `kaleidoscopecookery:source_dish_effects` 和 `source_dish_bite` CE 家具函数。基础内容包36种盘菜具有原版每口 BLOCK 效果（45条），37种菜品具有原版逐口营养、品质饱和度及份数，包括无药水效果的冷切烤肉；品质读取 CE 家具已保存的原物品。取消 FoodLevelChangeEvent 不消耗份数或给予效果，空盘下一次点击移除可由 FurnitureBreakEvent 取消。37种整盘食用、空盘完成和中途打掉的容器/副产物来自固定原Mod注册表及37份原掉落表，手持路径仅补发原生 use_remainder 之外的副产物，保留重复雪团数量；插入背包时避开尚待原生写回的主手槽，满背包余物落地，不新增延迟任务。更新厨房 JAR 时须合并 dishes.yml 的 source-whole-food、source-placed-bite/merges、extra_effects 及 leftover/eaten_pools/broken_pools 段，以及 source_effects.yml；events 使用映射替换继承列表，保留本地修改及安装器生成的 `.new`。已验证冷启动与CE重载后的实际家具函数、品质、营养、完整份数、保鲜及源掉落数量；爆炸/自然生物AI、真实网络交互与客户端画面仍待验收。
 
+酥油茶与谜之茶的独立四杯茶盘、单杯杯托模型及原始贴图随26.3兼容包安装。酥油茶包按八片干茶叶加油合成，牛奶加一包煮12杯；无匹配配方时按原版200 tick备料、2400 tick烹煮得到四杯谜之茶，保留存档和携带容量。回退仅在谜之茶已注册为茶杯时启用，正常配方优先，不向配方浏览器加入伪造配方。牛奶配置已归厨房所有，新版中式包不再定义；管理员应合并旧 `.new` 并迁移重复的 `teapot_liquid.minecraft:milk`，保留自定义值。原闲置粒子、牛奶进度条专用颜色及真人客户端验收仍待处理。
+
 ## 📜 致谢与许可
 
 - 玩法 / 美术原型：[森罗物语 · Kaleidoscope Cookery](https://github.com/KaleidoscopeMods/KaleidoscopeCookery) 模组团队。

@@ -1,0 +1,6 @@
+items:
+  kaleidoscopecookery:butter_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_tea/butter_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.butter_tea_bag>

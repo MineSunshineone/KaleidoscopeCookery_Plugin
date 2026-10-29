@@ -2211,5 +2211,5 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "remaining": "Special-constructor defaults and full client/network acceptance remain separate; butter/mystery tea currently have hand items only."
+  "remaining": "Special-constructor defaults, source client particles and full client/network acceptance remain separate."
 }

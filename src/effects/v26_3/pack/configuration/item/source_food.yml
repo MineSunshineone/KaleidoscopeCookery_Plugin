@@ -30,6 +30,9 @@ items:
         minecraft:max_stack_size: 16
       use_remainder:
         id: kaleidoscopecookery:empty_cup
+    behavior:
+      type: kaleidoscopecookery:source_teacup_item
+      block: kaleidoscopecookery:butter_tea
   kaleidoscopecookery:mystery_tea:
     material: minecraft:paper
     texture: kaleidoscopecookery:item/source_food/mystery_tea
@@ -47,3 +50,6 @@ items:
         minecraft:max_stack_size: 16
       use_remainder:
         id: kaleidoscopecookery:empty_cup
+    behavior:
+      type: kaleidoscopecookery:source_teacup_item
+      block: kaleidoscopecookery:mystery_tea

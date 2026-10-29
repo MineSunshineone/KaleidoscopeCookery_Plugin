@@ -187,11 +187,11 @@ public final class TeapotController extends BlockEntityController {
     }
 
     public boolean addIngredient(Player player, Item held) {
-        if (status != PUT_INGREDIENT || fluid == null || !input.isEmpty()) {
+        if (status != PUT_INGREDIENT || fluid == null || !input.isEmpty() || held.isEmpty()) {
             return false;
         }
         var registry = FoodRecipeRegistry.instance();
-        var recipe = registry.findTeapot(fluid, held.id());
+        var recipe = registry.findTeapotForCooking(fluid, held.id());
         CookingPlan plan = registry.planTeapot(recipe);
         if (!plan.valid() || !plan.matched()) {
             return false;
@@ -259,7 +259,9 @@ public final class TeapotController extends BlockEntityController {
     private void tick() {
         if ((status == PUT_INGREDIENT || status == PROCESSING) && !input.isEmpty()
                 && cookingPlan == null && (status == PUT_INGREDIENT || result.isEmpty())) {
-            cookingPlan = FoodRecipeRegistry.instance().planTeapot(fluid, input.id());
+            var recipe = FoodRecipeRegistry.instance().findTeapotForCooking(fluid, input.id());
+            cookingPlan = FoodRecipeRegistry.instance().planTeapot(recipe);
+            if (recipe != null && recipe.id().asString().equals("kaleidoscopecookery:source_mystery_tea")) fixedServings = recipe.fixedServings();
             if (status == PROCESSING) cookingPlan = cookingPlan.withWorkRequired(Math.max(1, currentTick));
             markChanged();
         }

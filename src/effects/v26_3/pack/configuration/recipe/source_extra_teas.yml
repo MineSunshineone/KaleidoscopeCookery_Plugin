@@ -1,0 +1,36 @@
+recipes:
+  kaleidoscopecookery:source_tea/butter_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: kaleidoscopecookery:oil
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:butter_tea_bag
+      count: 1
+teapot_liquid:
+  minecraft:milk:
+    display_name: item.minecraft.milk_bucket
+    bar_left: kaleidoscopecookery:tea_left
+    bar_right: kaleidoscopecookery:tea_right
+    bar_empty: kaleidoscopecookery:tea_empty
+    bar_full: kaleidoscopecookery:tea_water_full
+tea_cup:
+  kaleidoscopecookery:butter_tea:
+    item: kaleidoscopecookery:butter_tea
+    display_model:
+      - show:kaleidoscopecookery/source_tea/butter_tea
+  kaleidoscopecookery:mystery_tea:
+    item: kaleidoscopecookery:mystery_tea
+    display_model:
+      - show:kaleidoscopecookery/source_tea/mystery_tea
+teapot_result:
+  kaleidoscopecookery:source_tea/butter_tea:
+    fluid: minecraft:milk
+    require: kaleidoscopecookery:butter_tea_bag 1
+    result: kaleidoscopecookery:butter_tea 1
+    time: 240
+    fixed_servings: 12
