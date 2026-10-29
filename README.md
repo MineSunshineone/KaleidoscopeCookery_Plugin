@@ -1715,6 +1715,8 @@ teapot_result:
 
 砂锅奶茶作为无 FOOD 组件的32 tick饮品接入，成功饮用后清除原生及已分类附属的有害效果，保留正面效果并由原生组件返还花盆。原模型/PNG、四向原尺寸形状与整罐取回沿用CE方块框架；清除操作只读取当前实际效果，无新增ticker。五种缺少的茶包使用原生3x3合成，六种茶包与牛奶构成原版1至9份精确汤锅配方，300 tick烹煮并用花盆盛出。已有本地 `source_effects.yml` 需合并新增 `clear_harmful` 项。原奶汤完整外观、闲置粒子、未知第三方效果类别及真人客户端/负载仍待验收。
 
+茶壶默认配方已改回原版五种茶包和五种高花（丁香、玫瑰丛、牡丹、瓶子草、向日葵），每件原料在200+240 tick后得到12杯；旧直接使用铁粒等材料的五条快捷默认和14种小花工厂配置已移除，其他液体/杯模型/模板保留。十条源配置随兼容JAR安装到 `configuration/recipe/source_teapot_defaults.yml`，升级须同步合并基础包 `configuration/recipe/teapot.yml`，保留管理员的额外配方。原先已保存的烹饪快照仍按原模式完成，包括旧八杯模式；未宣称所有历史存档和已编辑配置均验收通过。
+
 ## 📜 致谢与许可
 
 - 玩法 / 美术原型：[森罗物语 · Kaleidoscope Cookery](https://github.com/KaleidoscopeMods/KaleidoscopeCookery) 模组团队。

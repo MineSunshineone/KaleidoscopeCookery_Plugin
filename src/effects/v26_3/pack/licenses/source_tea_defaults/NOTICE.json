@@ -1,0 +1,99 @@
+{
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "source_files_sha256": {
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/barley_tea.json": "fc4d1ddd9630eb1178bd6f3be3afdd00738668f8b863db3dbcfe8046271d3cc5",
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/tieguanyin.json": "3b894e2377bdacff59f1ae7cb62899b8201229666af6b81674b44d53ae05f3cb",
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/biluochun.json": "5274cff9e783adc6e4922661c49cfca2e644bc0e4c5e72707cbbbc3a76cf90c1",
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/oolong.json": "0777ec156c929288b6bcc3d551324178caddfa82058bb15270e7be861247d915",
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/sakura_fubuki.json": "ed2509f5dad93f6aa514b4bd79811641819bbf21abc928008724bf20028bd615",
+    "src/generated/resources/data/kaleidoscope_cookery/tags/item/flower_tea_ingredients.json": "93e3966337aefc1b8e8645f0bc4bd994f3a1694884fa8815f032664c2ecde0c9",
+    "src/generated/resources/data/kaleidoscope_cookery/recipe/teapot/flower_tea.json": "10493c2e3d76c1482f566dd0f50b580dece77c38d44e2c3fcd56b8f5cedeeb6e"
+  },
+  "recipes": {
+    "kaleidoscopecookery:source_tea/teapot/barley_tea": {
+      "fluid": "minecraft:water",
+      "require": "kaleidoscopecookery:barley_tea_bag 1",
+      "result": "kaleidoscopecookery:barley_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/tieguanyin": {
+      "fluid": "minecraft:water",
+      "require": "kaleidoscopecookery:tieguanyin_tea_bag 1",
+      "result": "kaleidoscopecookery:tieguanyin 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/biluochun": {
+      "fluid": "minecraft:water",
+      "require": "kaleidoscopecookery:biluochun_tea_bag 1",
+      "result": "kaleidoscopecookery:biluochun 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/oolong": {
+      "fluid": "minecraft:water",
+      "require": "kaleidoscopecookery:oolong_tea_bag 1",
+      "result": "kaleidoscopecookery:oolong 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/sakura_fubuki": {
+      "fluid": "minecraft:water",
+      "require": "kaleidoscopecookery:sakura_fubuki_tea_bag 1",
+      "result": "kaleidoscopecookery:sakura_fubuki 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/flower_tea/lilac": {
+      "fluid": "minecraft:water",
+      "require": "minecraft:lilac 1",
+      "result": "kaleidoscopecookery:flower_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/flower_tea/rose_bush": {
+      "fluid": "minecraft:water",
+      "require": "minecraft:rose_bush 1",
+      "result": "kaleidoscopecookery:flower_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/flower_tea/peony": {
+      "fluid": "minecraft:water",
+      "require": "minecraft:peony 1",
+      "result": "kaleidoscopecookery:flower_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/flower_tea/pitcher_plant": {
+      "fluid": "minecraft:water",
+      "require": "minecraft:pitcher_plant 1",
+      "result": "kaleidoscopecookery:flower_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    },
+    "kaleidoscopecookery:source_tea/teapot/flower_tea/sunflower": {
+      "fluid": "minecraft:water",
+      "require": "minecraft:sunflower 1",
+      "result": "kaleidoscopecookery:flower_tea 1",
+      "time": 240,
+      "fixed_servings": 12
+    }
+  },
+  "recipe_count": 10,
+  "source_flowers": [
+    "minecraft:lilac",
+    "minecraft:rose_bush",
+    "minecraft:peony",
+    "minecraft:pitcher_plant",
+    "minecraft:sunflower"
+  ],
+  "configuration_sha256": "48cb7b294712fc0e9520ed4afd3c77a291e5c10f169b94c2b6709d66713096be",
+  "base_teapot_sha256": "b3eaed09242268c29c978cd3969fd78fc846750f0d417962857489008c298663",
+  "changes": "Removed five raw-material shortcuts and fourteen non-source flower defaults; source single-ingredient twelve-cup recipes live in the tested Kitchen compatibility content pack. Unrelated liquids, cups and template remain.",
+  "pending": [
+    "connected-client recipe menus and protection combinations",
+    "all old-version saved batches and multiplayer load"
+  ]
+}

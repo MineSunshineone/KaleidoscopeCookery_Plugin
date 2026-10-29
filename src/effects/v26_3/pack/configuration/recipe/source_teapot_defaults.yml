@@ -1,0 +1,61 @@
+teapot_result:
+  kaleidoscopecookery:source_tea/teapot/barley_tea:
+    fluid: minecraft:water
+    require: kaleidoscopecookery:barley_tea_bag 1
+    result: kaleidoscopecookery:barley_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/tieguanyin:
+    fluid: minecraft:water
+    require: kaleidoscopecookery:tieguanyin_tea_bag 1
+    result: kaleidoscopecookery:tieguanyin 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/biluochun:
+    fluid: minecraft:water
+    require: kaleidoscopecookery:biluochun_tea_bag 1
+    result: kaleidoscopecookery:biluochun 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/oolong:
+    fluid: minecraft:water
+    require: kaleidoscopecookery:oolong_tea_bag 1
+    result: kaleidoscopecookery:oolong 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/sakura_fubuki:
+    fluid: minecraft:water
+    require: kaleidoscopecookery:sakura_fubuki_tea_bag 1
+    result: kaleidoscopecookery:sakura_fubuki 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/flower_tea/lilac:
+    fluid: minecraft:water
+    require: minecraft:lilac 1
+    result: kaleidoscopecookery:flower_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/flower_tea/rose_bush:
+    fluid: minecraft:water
+    require: minecraft:rose_bush 1
+    result: kaleidoscopecookery:flower_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/flower_tea/peony:
+    fluid: minecraft:water
+    require: minecraft:peony 1
+    result: kaleidoscopecookery:flower_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/flower_tea/pitcher_plant:
+    fluid: minecraft:water
+    require: minecraft:pitcher_plant 1
+    result: kaleidoscopecookery:flower_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscopecookery:source_tea/teapot/flower_tea/sunflower:
+    fluid: minecraft:water
+    require: minecraft:sunflower 1
+    result: kaleidoscopecookery:flower_tea 1
+    time: 240
+    fixed_servings: 12
