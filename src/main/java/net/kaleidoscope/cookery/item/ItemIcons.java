@@ -1,6 +1,7 @@
 package net.kaleidoscope.cookery.item;
 
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
+import ict.minesunshineone.cookery.util.CookeryPackRoot;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -69,17 +71,18 @@ public final class ItemIcons {
             KaleidoscopeCookeryPlugin.instance().getLogger().info(
                     "[icon] 已在资源包 " + packRoot.getFileName() + " 生成 " + entries.size() + " 条物品图标字体");
         } catch (IOException e) {
+            ICONS.clear();
             KaleidoscopeCookeryPlugin.instance().getLogger().warning(
                     "[icon] 生成物品图标失败 lore 将回退为文字: " + e.getMessage());
         }
     }
 
-    // 包目录名允许玩家自定义 只认 pack.yml 里的固定命名空间
+    // 单个厨房包仍可改名；同命名空间的附属包共存时只认明确的标准主包目录。
     static Path resolvePackRoot(Path resourcesRoot) throws IOException {
         if (!Files.isDirectory(resourcesRoot)) {
             throw new IOException("CraftEngine 资源包目录不存在: " + resourcesRoot);
         }
-        Path matched = null;
+        var matched = new ArrayList<Path>();
         try (Stream<Path> children = Files.list(resourcesRoot)) {
             for (Path candidate : children.filter(Files::isDirectory).toList()) {
                 Path metaFile = candidate.resolve("pack.yml");
@@ -91,18 +94,11 @@ public final class ItemIcons {
                         || !ItemKeys.NAMESPACE.equals(meta.getString("namespace"))) {
                     continue;
                 }
-                if (matched != null) {
-                    throw new IOException("存在多个 namespace 为 " + ItemKeys.NAMESPACE
-                            + " 的资源包: " + matched.getFileName() + ", " + candidate.getFileName());
-                }
-                matched = candidate;
+                matched.add(candidate);
             }
         }
-        if (matched == null) {
-            throw new IOException("找不到已启用且 pack.yml 中 namespace 为 "
-                    + ItemKeys.NAMESPACE + " 的资源包");
-        }
-        return matched;
+        try { return CookeryPackRoot.select(matched); }
+        catch (IllegalStateException ambiguous) { throw new IOException(ambiguous.getMessage(), ambiguous); }
     }
 
     // 物品贴图可能位于标准 textures/item 下 也可能由迁移资源放在其它目录的 item 子目录

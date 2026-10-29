@@ -2,6 +2,7 @@ package net.kaleidoscope.cookery.recipe.edit;
 
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.kaleidoscope.cookery.item.ItemKeys;
+import ict.minesunshineone.cookery.util.CookeryPackRoot;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.cookery.recipe.FoodGroups;
 import net.momirealms.craftengine.core.pack.Pack;
@@ -335,28 +336,15 @@ public final class RecipeFileStore {
         return pack().configurationFolder().resolve(RECIPE_FOLDER);
     }
 
-    // 本插件资源包只按 pack.yml 的命名空间认 禁止误写其它包
+    // 与启动图标生成共用主包定位，避免误写同命名空间的附属包。
     private static Pack pack() {
         return findPack(CraftEngine.instance().packManager().loadedPacks());
     }
 
     static Pack findPack(Collection<Pack> packs) {
-        Pack matched = null;
-        for (Pack pack : packs) {
-            if (!pack.enabled() || !ItemKeys.NAMESPACE.equals(pack.namespace())) {
-                continue;
-            }
-            if (matched != null) {
-                throw new IllegalStateException("存在多个 namespace 为 " + ItemKeys.NAMESPACE
-                        + " 的 CraftEngine 资源包: " + matched.name() + ", " + pack.name());
-            }
-            matched = pack;
-        }
-        if (matched == null) {
-            throw new IllegalStateException("找不到已启用且 pack.yml 中 namespace 为 "
-                    + ItemKeys.NAMESPACE + " 的 CraftEngine 资源包 无法写入配方");
-        }
-        return matched;
+        var candidates = packs.stream().filter(pack -> pack.enabled() && ItemKeys.NAMESPACE.equals(pack.namespace())).toList();
+        Path selected = CookeryPackRoot.select(candidates.stream().map(Pack::folder).toList());
+        return candidates.stream().filter(pack -> pack.folder().equals(selected)).findFirst().orElseThrow();
     }
 
     // 写入或覆盖一个配方节点 返回实际写入的文件

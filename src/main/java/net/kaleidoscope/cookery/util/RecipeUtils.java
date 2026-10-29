@@ -233,7 +233,11 @@ public final class RecipeUtils {
         if (icon == null) {
             return displayName(key);
         }
-        return MiniMessage.miniMessage().deserialize("<image:" + icon + ">");
+        var image = net.momirealms.craftengine.core.plugin.CraftEngine.instance().fontManager().bitmapImageById(Key.of(icon));
+        if (image.isEmpty()) return displayName(key);
+        var bitmap = image.get();
+        return Component.text(new String(Character.toChars(bitmap.codepointAt(0, 0))))
+                .font(net.kyori.adventure.key.Key.key(bitmap.font().asString())).color(NamedTextColor.WHITE);
     }
 
     private static Component displayName(Item item) {
