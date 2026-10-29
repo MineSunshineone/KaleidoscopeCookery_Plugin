@@ -42,6 +42,7 @@ public final class FoodRecipeManager {
     public static final LoadingStage STOCK_FLEX_FOODS = new LoadingStage("stock flex foods");
     public static final LoadingStage POT_EXACT_FOODS = new LoadingStage("pot exact foods");
     public static final LoadingStage STOCK_EXACT_FOODS = new LoadingStage("stock exact foods");
+    public static final LoadingStage STOCK_VISUALS = new LoadingStage("stock visuals");
     public static final LoadingStage ACCURATE_FOODS = new LoadingStage("accurate foods");
     public static final LoadingStage CHOPPING_BOARD_RAWS = new LoadingStage("chopping board raws");
     public static final LoadingStage TEAPOT_LIQUID = new LoadingStage("teapot liquid");
@@ -68,6 +69,7 @@ public final class FoodRecipeManager {
         CraftEngine.instance().packManager().registerConfigSectionParser(new StockFlexFoodsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new ExactFoodsParser(ApplianceType.POT));
         CraftEngine.instance().packManager().registerConfigSectionParser(new ExactFoodsParser(ApplianceType.STOCKPOT));
+        CraftEngine.instance().packManager().registerConfigSectionParser(new StockVisualsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new AccurateFoodsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new ChoppingBoardRawsParser());
         CraftEngine.instance().packManager().registerConfigSectionParser(new TeapotLiquidParser());
@@ -98,7 +100,7 @@ public final class FoodRecipeManager {
         @Override public Key type() { return Key.of("kaleidoscopecookery:recipe_snapshot_publish"); }
         @Override public LoadingStage loadingStage() { return RECIPE_LOAD_END; }
         @Override public List<LoadingStage> dependencies() {
-            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, POT_EXACT_FOODS, STOCK_EXACT_FOODS, ACCURATE_FOODS,
+            return List.of(POT_FOOD_RAW, STOCK_FOOD_RAW, POT_FLEX_FOODS, STOCK_FLEX_FOODS, POT_EXACT_FOODS, STOCK_EXACT_FOODS, STOCK_VISUALS, ACCURATE_FOODS,
                     CHOPPING_BOARD_RAWS, TEAPOT_LIQUID, TEA_CUP, TEAPOT_RESULT,
                     net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS,
                     FoodGroups.EQUIVALENT_FOODS, FoodGroups.SEASONINGS, DishCarriers.DISH_CARRIERS);
@@ -453,7 +455,26 @@ public final class FoodRecipeManager {
         return true;
     }
 
-    // 清空某器具的模糊配方前先摘掉它们的来源登记 避免重载后残留指向旧文件
+    private static final class StockVisualsParser extends IdSectionConfigParser {
+        private int count;
+        @Override public Key type() { return Key.of("kaleidoscopecookery:stock_visuals"); }
+        @Override public String[] sectionId() { return new String[]{"stock_visuals"}; }
+        @Override public LoadingStage loadingStage() { return STOCK_VISUALS; }
+        @Override public List<LoadingStage> dependencies() { return List.of(RECIPE_LOAD_BEGIN, LoadingStages.ITEM); }
+        @Override public int count() { return count; }
+        @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(trackRecipeLoadErrors(handler)); }
+        @Override public void preProcess() { count = 0; clearIdToPath(); FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().clearStockVisuals()); }
+        @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection section) {
+            var visuals = new ict.minesunshineone.cookery.recipe.StockpotVisuals(section.getNonNullIdentifier("cooking"), section.getNonNullIdentifier("finished"));
+            if (net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(visuals.cooking()))
+                    || net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(visuals.finished()))) {
+                throw new IllegalArgumentException(section.path() + " references an unavailable stockpot display item");
+            }
+            FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().registerStockVisuals(id, visuals));
+            count++;
+        }
+    }
+
     private static final class ExactFoodsParser extends IdSectionConfigParser {
         private final ApplianceType cook;
         private int count;

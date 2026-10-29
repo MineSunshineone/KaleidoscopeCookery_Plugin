@@ -53,8 +53,11 @@ public final class StockpotElement implements BlockEntityElement {
     private Object fishMetaPacket;
 
     private Key currentLiquidModel() {
-        if (controller.stage() == StockpotStage.FINISHED) return ItemKeys.STOVE_FINISHED;
         if (controller.stage() == StockpotStage.PUT_SOUP_BASE) return null;
+        var visuals = controller.stockpotVisuals();
+        if (visuals != null && controller.stage() == StockpotStage.FINISHED) return visuals.finished();
+        if (visuals != null && controller.stage() == StockpotStage.COOKING) return visuals.cooking();
+        if (controller.stage() == StockpotStage.FINISHED) return ItemKeys.STOVE_FINISHED;
         return SoupBaseRegistry.instance().showModel(controller.soupBaseId());
     }
 

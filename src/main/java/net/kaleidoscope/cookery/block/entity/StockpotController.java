@@ -629,6 +629,10 @@ public class StockpotController extends BlockEntityController {
         return stage;
     }
 
+    public ict.minesunshineone.cookery.recipe.StockpotVisuals stockpotVisuals() {
+        return cookingPlan == null ? null : cookingPlan.stockpotVisuals();
+    }
+
     public int currentTick() {
         return currentTick;
     }

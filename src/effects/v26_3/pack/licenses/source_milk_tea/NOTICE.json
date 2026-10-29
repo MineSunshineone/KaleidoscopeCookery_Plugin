@@ -229,8 +229,7 @@
     "bar_image": "kaleidoscopecookery:tea_milk_full"
   },
   "remaining": [
-    "source idle particles",
-    "source cooking/finished recipe-specific soup visuals",
+    "source idle particles and cooking-ingredient item model replacements",
     "real client rendering and independent-region/multiplayer acceptance"
   ]
 }

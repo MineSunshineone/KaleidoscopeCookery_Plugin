@@ -1,0 +1,17 @@
+items:
+  show:kaleidoscopecookery/source_stockpot/default_cooking:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_stockpot/default_cooking
+  show:kaleidoscopecookery/source_stockpot/default_finished:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_stockpot/default_finished
+  show:kaleidoscopecookery/source_stockpot/rice_finished:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_stockpot/rice_finished
+stock_visuals:
+  kaleidoscopecookery:stockpot/default:
+    cooking: show:kaleidoscopecookery/source_stockpot/default_cooking
+    finished: show:kaleidoscopecookery/source_stockpot/default_finished
+  kaleidoscopecookery:stock_rice_count_1to9:
+    cooking: show:kaleidoscopecookery/source_stockpot/default_cooking
+    finished: show:kaleidoscopecookery/source_stockpot/rice_finished

@@ -3,6 +3,7 @@ package net.kaleidoscope.cookery.recipe;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.AdventureHelper;
 import net.kaleidoscope.cookery.util.InventoryUtils;
+import ict.minesunshineone.cookery.recipe.StockpotVisuals;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 
@@ -72,6 +73,7 @@ public final class FoodRecipeRegistry {
         Map<Key, TeaCup> teaCupsByItem = new LinkedHashMap<>();
         Map<ApplianceType, Set<Key>> allowed = new EnumMap<>(ApplianceType.class);
         Map<Key, Key> soupBases = new LinkedHashMap<>();
+        Map<Key, StockpotVisuals> stockVisuals = new LinkedHashMap<>();
         Map<Key, Key> configuredCarriers = new LinkedHashMap<>();
         List<FlexFoodRecipe> carrierRecipes;
         Map<Key, Key> carriers = Map.of();
@@ -93,6 +95,7 @@ public final class FoodRecipeRegistry {
             copy.teaCups.putAll(teaCups); copy.teaCupsByItem.putAll(teaCupsByItem);
             allowed.forEach((type, values) -> copy.allowed.put(type, new LinkedHashSet<>(values)));
             copy.soupBases.putAll(soupBases); copy.configuredCarriers.putAll(configuredCarriers);
+            copy.stockVisuals.putAll(stockVisuals);
             copy.carrierRecipes = carrierRecipes;
             copy.minFlexScore = minFlexScore;
             return copy;
@@ -123,6 +126,7 @@ public final class FoodRecipeRegistry {
             allowed.forEach((type, values) -> allow.put(type, Set.copyOf(values)));
             allowed = Collections.unmodifiableMap(allow);
             soupBases = Map.copyOf(soupBases); configuredCarriers = Map.copyOf(configuredCarriers);
+            stockVisuals = Map.copyOf(stockVisuals);
             Map<Key, Key> carrierMap = new LinkedHashMap<>();
             for (FlexFoodRecipe recipe : carrierRecipes == null ? flexRecipes : carrierRecipes) {
                 if (recipe.carrier() != null) carrierMap.putIfAbsent(recipe.result(), recipe.carrier());
@@ -377,6 +381,14 @@ public final class FoodRecipeRegistry {
     void clearSoupBases() { atomicUpdate(() -> state().soupBases.clear()); }
     void removeSoupBase(Key bucket) { atomicUpdate(() -> state().soupBases.remove(bucket)); }
     Map<Key, Key> soupBases() { return state().soupBases; }
+    public void registerStockVisuals(Key id, StockpotVisuals visuals) { atomicUpdate(() -> state().stockVisuals.put(id, visuals)); }
+    void clearStockVisuals() { atomicUpdate(() -> state().stockVisuals.clear()); }
+
+    private static CookingPlan stockVisuals(State view, ApplianceType type, CookingPlan plan) {
+        if (type != ApplianceType.STOCKPOT) return plan;
+        StockpotVisuals visuals = plan.recipeId() == null ? null : view.stockVisuals.get(plan.recipeId());
+        return plan.withStockpotVisuals(visuals == null ? view.stockVisuals.get(StockpotVisuals.DEFAULT_ID) : visuals);
+    }
     void registerConfiguredCarrier(Key item, Key carrier) { atomicUpdate(() -> state().configuredCarriers.put(item, carrier)); }
     void clearConfiguredCarriers() { atomicUpdate(() -> state().configuredCarriers.clear()); }
     void rebuildCarriers(Iterable<FlexFoodRecipe> recipes) {
@@ -420,13 +432,13 @@ public final class FoodRecipeRegistry {
         try {
             State view = state();
             ExactFoodRecipe exact = findExact(view, type, inputs, liquid);
-            if (exact != null) return exact.plan(defaultWork);
+            if (exact != null) return stockVisuals(view, type, exact.plan(defaultWork));
             FlexMatcher.Match match = match(view, type, inputs, liquid);
-            if (match == null) return CookingPlan.unmatched(defaultWork);
+            if (match == null) return stockVisuals(view, type, CookingPlan.unmatched(defaultWork));
             FlexFoodRecipe recipe = match.recipe();
             int configured = type == ApplianceType.POT ? recipe.stirFryCount() : recipe.cookingTime();
-            return new CookingPlan(true, true, recipe.id(), configured > 0 ? configured : Math.max(1, defaultWork),
-                    1, recipe.carrier(), List.of(new CookingPlan.Output(recipe.result(), match.portions(), List.of(), match.quality())), List.of());
+            return stockVisuals(view, type, new CookingPlan(true, true, recipe.id(), configured > 0 ? configured : Math.max(1, defaultWork),
+                    1, recipe.carrier(), List.of(new CookingPlan.Output(recipe.result(), match.portions(), List.of(), match.quality())), List.of()));
 
         } catch (RuntimeException malformedRecipe) {
             return CookingPlan.invalid();
