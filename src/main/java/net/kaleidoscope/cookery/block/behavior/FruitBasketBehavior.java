@@ -28,6 +28,9 @@ import net.momirealms.craftengine.core.world.Vec3d;
 import net.momirealms.craftengine.core.world.World;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import org.bukkit.GameMode;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import net.kaleidoscope.cookery.item.LunchBagContents;
 
 public final class FruitBasketBehavior extends BukkitBlockBehavior implements EntityBlock {
     public static final BlockBehaviorFactory<FruitBasketBehavior> FACTORY = new Factory();
@@ -82,8 +85,12 @@ public final class FruitBasketBehavior extends BukkitBlockBehavior implements En
         if (player == null) {
             return InteractionResult.PASS;
         }
+        org.bukkit.entity.Player owner=(org.bukkit.entity.Player)player.platformPlayer();
+        BlockPos clicked=context.getClickedPos();Location at=new Location((org.bukkit.World)context.getLevel().platformWorld(),clicked.x(),clicked.y(),clicked.z());
+        if(!Bukkit.isOwnedByCurrentRegion(owner)||!Bukkit.isOwnedByCurrentRegion(at)||owner.getWorld()!=at.getWorld()||!owner.isValid()||owner.isDead()||owner.getGameMode()==GameMode.SPECTATOR)return InteractionResult.FAIL;
+        boolean lunchBag=LunchBagContents.isLunchBag(player.getItemInHand(context.getHand()));
         // 只认主手 避免双手各触发一次
-        if (context.getHand() == InteractionHand.OFF_HAND) {
+        if (context.getHand() == InteractionHand.OFF_HAND && !lunchBag) {
             return InteractionResult.PASS;
         }
 
@@ -98,11 +105,20 @@ public final class FruitBasketBehavior extends BukkitBlockBehavior implements En
         if (!InteractGuard.canInteract(player, world, pos)) {
             return InteractionResult.PASS;
         }
+        if(!Bukkit.isOwnedByCurrentRegion(owner)||!Bukkit.isOwnedByCurrentRegion(at)||!owner.isValid()||!blockEntity.isValid()
+                ||net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.getCustomBlockState(at.getBlock())!=state)return InteractionResult.FAIL;
 
         InteractionHand hand = context.getHand();
         Item itemInHand = player.getItemInHand(hand);
 
         return blockEntity.controller.let(FruitBasketController.class, this.controllerId, controller -> {
+            if(LunchBagContents.isLunchBag(itemInHand)) {
+                if(controller.transferLunchBag(itemInHand)) {
+                    player.setItemInHand(hand,itemInHand);player.swingHand(hand);
+                    world.playBlockSound(Vec3d.atCenterOf(pos),PUT_SOUND,1.0f,1.0f);
+                }
+                return InteractionResult.SUCCESS_AND_CANCEL;
+            }
             // 潜行 取出
             if (player.isSecondaryUseActive()) {
                 Item taken = controller.takeOut();

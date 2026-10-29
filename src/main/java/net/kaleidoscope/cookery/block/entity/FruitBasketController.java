@@ -145,6 +145,12 @@ public final class FruitBasketController extends BlockEntityController {
 
     // 放入 先合并到相同物品 再填空槽
     public int putOn(Item held) {
+        int placed=insert(items,held);
+        if(placed>0)refresh();
+        return placed;
+    }
+
+    private static int insert(Item[] items,Item held) {
         if (held.isEmpty()) {
             return 0;
         }
@@ -169,10 +175,29 @@ public final class FruitBasketController extends BlockEntityController {
                 placed += move;
             }
         }
-        if (placed > 0) {
-            refresh();
-        }
         return placed;
+    }
+
+    public boolean transferLunchBag(Item bag) {
+        if(!blockEntity.isValid()||!org.bukkit.Bukkit.isOwnedByCurrentRegion(new org.bukkit.Location((World)blockEntity.world.world().platformWorld(),blockEntity.pos.x(),blockEntity.pos.y(),blockEntity.pos.z())))return false;
+        if(bag.count()!=1||!net.kaleidoscope.cookery.item.LunchBagContents.isLunchBag(bag))return false;
+        Item nextBag=bag.copy();var contents=net.kaleidoscope.cookery.item.LunchBagContents.read(nextBag);
+        if(contents.size()>net.kaleidoscope.cookery.item.LunchBagContents.MAX_SLOTS||contents.stream().anyMatch(item->item.count()>item.maxStackSize()))return false;
+        Item[] next=Arrays.stream(items).map(Item::copy).toArray(Item[]::new);int moved=0;
+        boolean empty=Arrays.stream(items).allMatch(Item::isEmpty);
+        if(empty) {
+            for(Item item:contents)if(net.kaleidoscope.cookery.item.LunchBagContents.canAdd(item)) {
+                int count=insert(next,item);item.shrink(count);moved+=count;
+            }
+            net.kaleidoscope.cookery.item.LunchBagContents.write(nextBag,contents);
+        }else {
+            for(Item item:next) {
+                int count=net.kaleidoscope.cookery.item.LunchBagContents.add(nextBag,item);item.shrink(count);moved+=count;
+            }
+        }
+        if(moved==0)return false;
+        bag.setExactComponent(DataComponentTypes.BUNDLE_CONTENTS,nextBag.getExactComponent(DataComponentTypes.BUNDLE_CONTENTS));
+        System.arraycopy(next,0,items,0,SLOTS);refresh();return true;
     }
 
     // 取出最后放入的 后放先出

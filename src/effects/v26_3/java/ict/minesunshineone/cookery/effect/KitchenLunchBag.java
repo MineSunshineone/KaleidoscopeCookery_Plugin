@@ -45,12 +45,14 @@ final class KitchenLunchBag {
                     if(!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid()||player.isDead())return ItemStackUtils.getBukkitStack(LunchBagContents.toBagForm(bag));
                     Item one=stored.copyWithCount(1);ItemStack before=player.getInventory().getItem(hand).clone();
                     var event=new PlayerItemConsumeEvent(player,ItemStackUtils.getBukkitStack(one),hand);Bukkit.getPluginManager().callEvent(event);
+                    if(!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid()||player.isDead())return ItemStackUtils.getBukkitStack(LunchBagContents.toBagForm(bag));
                     if(!before.equals(player.getInventory().getItem(hand)))return player.getInventory().getItem(hand);
                     if(event.isCancelled())break;
                     stored.shrink(1);LunchBagContents.write(bag,contents);
                     player.getInventory().setItem(hand,ItemStackUtils.getBukkitStack(bag));
                     Object raw=ItemStackUtils.unwrap(event.getItem().asOne()),nativePlayer=handle.invoke(player);
                     Object result=finish.invoke(raw,level.invoke(nativePlayer),nativePlayer);
+                    if(!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid())return ItemStackUtils.getBukkitStack(LunchBagContents.toBagForm(bag));
                     ItemStack remainder=event.getReplacement()!=null?event.getReplacement():ItemStackUtils.getBukkitStack(result);
                     if((remainder==null||remainder.isEmpty())&&event.getReplacement()==null) {
                         var carrier=net.kaleidoscope.cookery.recipe.DishCarriers.of(ItemStackUtils.wrap(event.getItem()).id());

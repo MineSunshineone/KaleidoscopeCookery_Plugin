@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 
-// 嬗变饭袋 右键换成进食态由原版播放进食动画 潜行右键把背包里的熟牛肉装进去
+// 右键进入进食态；潜行装入背包中完整的食品和药水堆叠。
 public class TransmutationLunchBagBehavior extends ItemBehavior {
     public static final ItemBehaviorFactory<TransmutationLunchBagBehavior> FACTORY = new Factory();
 
@@ -33,6 +33,7 @@ public class TransmutationLunchBagBehavior extends ItemBehavior {
         if (player == null) {
             return InteractionResult.PASS;
         }
+        if(!org.bukkit.Bukkit.isOwnedByCurrentRegion((org.bukkit.entity.Player)player.platformPlayer()))return InteractionResult.FAIL;
         Item bag = player.getItemInHand(hand);
         if (!LunchBagContents.isLunchBag(bag)) {
             return InteractionResult.PASS;
