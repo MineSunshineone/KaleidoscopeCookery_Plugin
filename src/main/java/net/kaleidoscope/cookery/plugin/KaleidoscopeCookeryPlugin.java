@@ -52,7 +52,10 @@ import net.kaleidoscope.cookery.advancement.AdvancementPlacementListener;
 import net.kaleidoscope.cookery.advancement.AdvancementGameplayListener;
 
 public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.util.function.Function<String, Object> {
-    @Override public Object apply(String name) { return "ictTundra".equals(name) ? ictTundra() : null; }
+    @Override public Object apply(String name) {
+        if ("ictVillagerWanted".equals(name)) return effectCallback("villagerWanted");
+        return "ictTundra".equals(name) ? ictTundra() : null;
+    }
     // bStats 插件 ID：https://bstats.org/plugin/bukkit/KaleidoscopeCookeryPlugin/32444
     private static final int BSTATS_PLUGIN_ID = 32444;
     private static final String PLACEHOLDER_EXPANSION_CLASS =

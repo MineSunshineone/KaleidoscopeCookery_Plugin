@@ -43,6 +43,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
         effects = new KitchenEffects(plugin); resources.add(effects::close); foods = new KitchenFoodEffects(plugin,effects);
         var lunchBag=new KitchenLunchBag();
         callbacks = Map.ofEntries(
+                Map.entry("villagerWanted", (Predicate<Object>) ict.minesunshineone.cookery.entity.VillagerWantedHooks::wanted),
                 Map.entry("lunchbag",(BiFunction<LivingEntity,ItemStack,ItemStack>)lunchBag::consume),
                 Map.entry("lunchbagActive",(Predicate<org.bukkit.entity.Player>)lunchBag::active),
                 Map.entry("effects", effects),
@@ -62,6 +63,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             KitchenEffectAssets.install(plugin);
             registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
+            resources.add(new ict.minesunshineone.cookery.entity.VillagerWantedHooks());
             consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
             effects.start();
             var placedId=Key.of("kaleidoscopecookery:source_dish_effects");
