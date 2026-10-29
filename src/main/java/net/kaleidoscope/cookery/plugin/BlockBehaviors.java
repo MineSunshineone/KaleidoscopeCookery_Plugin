@@ -22,6 +22,7 @@ import net.kaleidoscope.cookery.block.behavior.TableBehavior;
 
 // 方块行为注册
 public final class BlockBehaviors {
+    private static Object milkTea;
     public static BlockBehaviorType<ict.minesunshineone.cookery.crop.TeaTreeBehavior> TEA_TREE;
     public static BlockBehaviorType<ict.minesunshineone.cookery.dish.SourceDishBehavior> SOURCE_DISH;
     public static BlockBehaviorType<ict.minesunshineone.cookery.teacup.TeaTrayBehavior> SOURCE_TEACUP;
@@ -46,6 +47,7 @@ public final class BlockBehaviors {
     private BlockBehaviors() {}
 
     public static void register() {
+        if(milkTea==null)milkTea=RegistryUtils.registerBlockBehavior(ict.minesunshineone.cookery.dish.SourceMilkTeaBehavior.TYPE,(block,section)->new ict.minesunshineone.cookery.dish.SourceMilkTeaBehavior(block));
         if (TEA_TREE == null) TEA_TREE = RegistryUtils.registerBlockBehavior(
                 ict.minesunshineone.cookery.crop.TeaTreeBehavior.TYPE, ict.minesunshineone.cookery.crop.TeaTreeBehavior.FACTORY);
         if (SOURCE_DISH == null) SOURCE_DISH = RegistryUtils.registerBlockBehavior(

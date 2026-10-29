@@ -1,0 +1,47 @@
+items:
+  kaleidoscopecookery:tieguanyin_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_milk/tieguanyin_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.tieguanyin_tea_bag>
+  kaleidoscopecookery:biluochun_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_milk/biluochun_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.biluochun_tea_bag>
+  kaleidoscopecookery:oolong_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_milk/oolong_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.oolong_tea_bag>
+  kaleidoscopecookery:sakura_fubuki_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_milk/sakura_fubuki_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.sakura_fubuki_tea_bag>
+  kaleidoscopecookery:barley_tea_bag:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/source_milk/barley_tea_bag
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.barley_tea_bag>
+  show:kaleidoscopecookery/source_milk/clay_pot_milk_tea:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_milk/clay_pot_milk_tea
+  kaleidoscopecookery:clay_pot_milk_tea:
+    material: minecraft:paper
+    model: kaleidoscopecookery:source_milk/clay_pot_milk_tea
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.clay_pot_milk_tea>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          sound: minecraft:item.honey_bottle.drink
+      use_remainder:
+        id: minecraft:flower_pot
+    lore:
+      - <!i><gray><lang:tooltip.kaleidoscopecookery.clay_pot_milk_tea.effect>
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscopecookery:clay_pot_milk_tea

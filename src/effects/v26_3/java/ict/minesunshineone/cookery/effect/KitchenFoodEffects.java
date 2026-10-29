@@ -27,7 +27,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Source defaults are CE data; successful native consumption applies one current immutable profile. */
 public final class KitchenFoodEffects extends IdSectionConfigParser {
     private record Effect(String id,PotionEffectType vanilla,int duration,int amplifier,double probability) { }
-    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,List<Key> extraLoot,int magicDamage,boolean quality) { }
+    private record Profile(List<Effect> effects,List<String> declared,List<Effect> placed,List<String> placedDeclared,List<Key> extraLoot,int magicDamage,boolean clearHarmful,boolean quality) { }
     private static final org.bukkit.damage.DamageSource MAGIC=org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MAGIC).build();
     private final JavaPlugin plugin;private final KitchenEffects effects;
     private final LoadingStage stage=new LoadingStage("Kitchen source food effects");
@@ -46,12 +46,13 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
                 ? List.of(effect(section.getNonNullIdentifier("effect").asString(),section))
                 : section.getList("effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         int damage=section.getInt("magic_damage",0);
-        if(damage<0||damage>100||values.size()>128||values.isEmpty()&&section.get("placed_food")==null&&damage==0)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
+        boolean clear=section.getBoolean("clear_harmful",false);
+        if(damage<0||damage>100||values.size()>128||values.isEmpty()&&section.get("placed_food")==null&&damage==0&&!clear)throw new IllegalArgumentException("Invalid Kitchen food effect count: "+id);
         var placed=section.getList("placed_effects",value->{var data=value.getAsSection();return effect(data.getNonNullIdentifier("id").asString(),data);});
         if(placed.size()>128)throw new IllegalArgumentException("Invalid Kitchen placed food effect count: "+id);
         var extra=section.getStringList("extra_loot").stream().map(Key::of).toList();
         if(extra.size()>128||extra.stream().anyMatch(key->net.momirealms.craftengine.core.item.Item.byId(key)==null))throw new IllegalArgumentException("Invalid Kitchen extra loot: "+id);
-        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),extra,damage,section.getBoolean("quality",false)));
+        pending.put(id.asString(),new Profile(List.copyOf(values),values.stream().map(Effect::id).toList(),List.copyOf(placed),placed.stream().map(Effect::id).toList(),extra,damage,clear,section.getBoolean("quality",false)));
     }
     private Effect effect(String id,ConfigSection data){
         int duration=data.getInt("duration",0),amplifier=data.getInt("amplifier",0);double probability=data.getDouble("probability",1);
@@ -62,10 +63,19 @@ public final class KitchenFoodEffects extends IdSectionConfigParser {
     }
     @Override public void postProcess(){if(!failed)profiles=Map.copyOf(pending);else plugin.getLogger().warning("Kitchen food effects reload failed; retaining previous snapshot");}
     public void consume(LivingEntity actor,ItemStack food){
-        if(!food.hasData(DataComponentTypes.FOOD))return;
         var item=ItemStackUtils.wrap(food);var profile=profiles.get(item.id().asString());if(profile==null)return;
+        if(profile.clearHarmful)clearHarmful(actor);
+        if(!food.hasData(DataComponentTypes.FOOD))return;
         giveExtras(actor,profile.extraLoot);
         apply(actor,item,profile.effects,profile.quality);
+    }
+    @SuppressWarnings("unchecked") private static void clearHarmful(LivingEntity actor){
+        if(!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid())return;
+        for(var effect:actor.getActivePotionEffects())if(effect.getType().getEffectCategory()==PotionEffectType.Category.HARMFUL)actor.removePotionEffect(effect.getType());
+        for(var owner:Bukkit.getPluginManager().getPlugins())if(owner.isEnabled()&&owner.getName().startsWith("Kaleidoscope"))try{
+            var callback=owner.getClass().getMethod("ictEffectDurations").invoke(owner);
+            if(callback instanceof java.util.function.Function<?,?> query)for(String id:((java.util.function.Function<LivingEntity,Map<String,Integer>>)query).apply(actor).keySet())ict.minesunshineone.addons.effect.CEEffectFunctions.removeHarmful(actor,id);
+        }catch(NoSuchMethodException unrelated){}catch(ReflectiveOperationException error){throw new IllegalStateException("Cannot cure source harmful effects",error);}
     }
     public void before(LivingEntity actor,ItemStack food){
         if(!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||!food.hasData(DataComponentTypes.FOOD))return;

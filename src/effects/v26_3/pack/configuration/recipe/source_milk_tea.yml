@@ -1,0 +1,190 @@
+recipes:
+  kaleidoscopecookery:source_tea/tieguanyin_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:iron_nugget
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:tieguanyin_tea_bag
+      count: 1
+  kaleidoscopecookery:source_tea/biluochun_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:nautilus_shell
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:biluochun_tea_bag
+      count: 1
+  kaleidoscopecookery:source_tea/oolong_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:dragon_breath
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:oolong_tea_bag
+      count: 1
+  kaleidoscopecookery:source_tea/sakura_fubuki_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:pink_petals
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:sakura_fubuki_tea_bag
+      count: 1
+  kaleidoscopecookery:source_tea/barley_tea_bag:
+    type: shaped
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:wheat_seeds
+      L: kaleidoscopecookery:dried_tea_leaves
+    result:
+      id: kaleidoscopecookery:barley_tea_bag
+      count: 1
+stock_food_raw:
+  items:
+    - kaleidoscopecookery:tieguanyin_tea_bag
+    - kaleidoscopecookery:biluochun_tea_bag
+    - kaleidoscopecookery:oolong_tea_bag
+    - kaleidoscopecookery:sakura_fubuki_tea_bag
+    - kaleidoscopecookery:barley_tea_bag
+    - kaleidoscopecookery:butter_tea_bag
+  liquid:
+    - item: minecraft:milk_bucket
+      show: show:stove_water
+stock_exact_foods:
+  kaleidoscopecookery:source_milk/stockpot/1:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/2:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 2
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/3:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 3
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/4:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 4
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/5:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 5
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/6:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 6
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/7:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 7
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/8:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 8
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300
+  kaleidoscopecookery:source_milk/stockpot/9:
+    result: kaleidoscopecookery:clay_pot_milk_tea
+    count: 9
+    ingredients:
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+      - kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag
+    carrier: minecraft:flower_pot
+    liquid:
+      - minecraft:milk_bucket
+    cooking_time: 300

@@ -1,0 +1,18 @@
+lang:
+  zh_cn:
+    item.kaleidoscopecookery.clay_pot_milk_tea: 瓦罐奶茶
+    item.kaleidoscopecookery.tieguanyin_tea_bag: 铁观音茶包
+    item.kaleidoscopecookery.biluochun_tea_bag: 碧螺春茶包
+    item.kaleidoscopecookery.oolong_tea_bag: 冻顶乌龙茶包
+    item.kaleidoscopecookery.sakura_fubuki_tea_bag: 樱吹雪茶包
+    item.kaleidoscopecookery.barley_tea_bag: 麦香乌龙茶包
+    tooltip.kaleidoscopecookery.clay_pot_milk_tea.effect: 饮用后清除所有负面效果，并保留正面效果
+  en_us:
+    item.kaleidoscopecookery.clay_pot_milk_tea: Clay Pot Milk Tea
+    item.kaleidoscopecookery.tieguanyin_tea_bag: Tieguanyin Tea Bag
+    item.kaleidoscopecookery.biluochun_tea_bag: Biluochun Tea Bag
+    item.kaleidoscopecookery.oolong_tea_bag: Dong Ding Oolong Tea Bag
+    item.kaleidoscopecookery.sakura_fubuki_tea_bag: Sakura Fubuki Tea Bag
+    item.kaleidoscopecookery.barley_tea_bag: Wheat Aroma Oolong Tea Bag
+    tooltip.kaleidoscopecookery.clay_pot_milk_tea.effect: Removes all harmful 
+      effects while preserving beneficial effects

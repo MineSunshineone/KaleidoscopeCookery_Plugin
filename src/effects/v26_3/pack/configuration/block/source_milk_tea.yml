@@ -1,0 +1,60 @@
+blocks:
+  kaleidoscopecookery:clay_pot_milk_tea:
+    settings:
+      item: kaleidoscopecookery:clay_pot_milk_tea
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      push_reaction: popped
+      sounds:
+        break: minecraft:block.decorated_pot.break
+        place: minecraft:block.decorated_pot.place
+    behavior:
+      type: kaleidoscopecookery:source_milk_tea
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+      appearances:
+        east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/source_milk/clay_pot_milk_tea
+            yaw: 270
+        north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/source_milk/clay_pot_milk_tea
+            yaw: 180
+        south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/source_milk/clay_pot_milk_tea
+            yaw: 0
+        west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/source_milk/clay_pot_milk_tea
+            yaw: 90
+      variants:
+        facing=east:
+          appearance: east
+        facing=north:
+          appearance: north
+        facing=south:
+          appearance: south
+        facing=west:
+          appearance: west
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscopecookery:clay_pot_milk_tea

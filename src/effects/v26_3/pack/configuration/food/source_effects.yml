@@ -1132,3 +1132,7 @@ kaleidoscopecookery:source_food_effects:
         duration: 400
         amplifier: 0
         probability: 1.0
+  kaleidoscopecookery:clay_pot_milk_tea:
+    quality: false
+    effects: []
+    clear_harmful: true

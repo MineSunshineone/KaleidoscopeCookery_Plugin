@@ -53,7 +53,8 @@
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/warped_fungus_pot_soup.json": "08ef41d2162aed27794cbcfb2551afa611981f63012d4c1931ca77bfd5980b87",
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/crimson_fungus_pot_soup.json": "83c363bb6a898c16276340e14e26294b6e7bf41f0d7dbb4a5c2808167a462938",
     "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/buddha_jumps_over_the_wall.json": "5ead2c1c2e27a1ce583cc6cb9b2df576b81a5e2cbc0d3d361965a11205cd82d5",
-    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/golden_salad.json": "a95c2c32b6148954d79eb32ff05f0e3245c5b446cf9f8d1d09ce5538f857feb5"
+    "src/generated/resources/data/kaleidoscope_cookery/loot_table/blocks/golden_salad.json": "a95c2c32b6148954d79eb32ff05f0e3245c5b446cf9f8d1d09ce5538f857feb5",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/ClayPotMilkTeaItem.java": "6ac5798ced01cb81889f511b6e419d3a456ab1145ea05c639ae88d8dd82dd4c2"
   },
   "source_assets_sha256": {
     "src/main/resources/assets/kaleidoscope_cookery/textures/item/tea_egg.png": "e3852c17398d79a3b5812eb4ed7aa96ed68c5f994ad5a8f33483cf436d54e949",
@@ -64,9 +65,9 @@
     "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json": "45b78615192bd8dcd790061cb9e5a2b3fdb1dbbd3a2de5962b3b09dd041d811b"
   },
   "configuration": "configuration/food/source_effects.yml",
-  "configuration_sha256": "5f5df4190d74ed44a10e0af7c3e3c5ffc1e4744a8d2519c6d607e9987af44720",
+  "configuration_sha256": "be042c3f5bd490bf9af39ab945e665ebd14b38daa92c0eda949f8f2d6ce8d7f4",
   "scope": "All custom and vanilla effect profiles declared by pinned direct item, FoodBite whole-item, placed-bite and teacup registrations; special constructor food remains separately scoped.",
-  "profiles": 81,
+  "profiles": 82,
   "effect_entries": 87,
   "items": {
     "kaleidoscopecookery:red_chili": {
@@ -1745,6 +1746,11 @@
           "probability": 1.0
         }
       ]
+    },
+    "kaleidoscopecookery:clay_pot_milk_tea": {
+      "quality": false,
+      "effects": [],
+      "clear_harmful": true
     }
   },
   "nutrition": {
