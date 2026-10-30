@@ -322,7 +322,7 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
                     if (verdict.message() != null) {
                         player.sendActionBar(Localization.component(verdict.message()));
                     }
-                } else if (!RecipeUtils.tryAutoFill((org.bukkit.entity.Player) player.platformPlayer(), bukkitStack,
+                } else if (!RecipeUtils.tryAutoFill((org.bukkit.entity.Player) player.platformPlayer(), bukkitStack, ApplianceType.POT,
                         item -> controller.addIngredient(item, hasHeatSource, player))) {
                     player.sendActionBar(Localization.component(MessageKeys.POT_NOT_ENOUGH_INGREDIENTS));
                 } else {

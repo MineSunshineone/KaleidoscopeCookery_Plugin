@@ -256,6 +256,7 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
                 boolean filled = RecipeUtils.tryAutoFill(
                         (org.bukkit.entity.Player) player.platformPlayer(),
                         bukkitStack,
+                        ApplianceType.STOCKPOT,
                         controller::addIngredient
                 );
                 if (filled) {

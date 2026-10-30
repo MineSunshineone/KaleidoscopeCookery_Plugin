@@ -63,10 +63,19 @@ public final class RecipeUtils {
 
     public static boolean tryAutoFill(Player player, ItemStack recipeStack,
                                       Predicate<Item> addIngredient) {
+        return tryAutoFill(player, recipeStack, null, addIngredient);
+    }
+
+    public static boolean tryAutoFill(Player player, ItemStack recipeStack, ApplianceType appliance,
+                                      Predicate<Item> addIngredient) {
         ItemMeta meta = recipeStack.getItemMeta();
         if (meta == null) {
             return false;
         }
+        String kind = meta.getPersistentDataContainer().get(RECIPE_TYPE_KEY, PersistentDataType.STRING);
+        boolean sourceRecord = "source_pot".equals(kind) || "source_stockpot".equals(kind);
+        if (appliance != null && sourceRecord
+                && !kind.equals("source_" + appliance.name().toLowerCase(java.util.Locale.ROOT))) return false;
 
         // 读持久化的实际食材列表 大乱炖食谱也能精准还原当时丢了哪些材料
         String ingStr = meta.getPersistentDataContainer().get(RECIPE_INGREDIENTS_KEY, PersistentDataType.STRING);
@@ -75,7 +84,7 @@ public final class RecipeUtils {
         }
         // PDC 可被玩家伪造 必须限长并容忍非法段 否则一次右键能触发几十万次背包扫描
         List<Key> needed = new ArrayList<>();
-        for (String segment : ingStr.split(",")) {
+        for (String segment : ingStr.split(",", MAX_AUTO_FILL_INGREDIENTS + 1)) {
             if (needed.size() >= MAX_AUTO_FILL_INGREDIENTS) {
                 break;
             }
@@ -90,6 +99,16 @@ public final class RecipeUtils {
         }
 
         boolean creative = player.getGameMode() == GameMode.CREATIVE;
+        if (!creative && sourceRecord) {
+            java.util.Map<Key, Integer> missing = new java.util.HashMap<>();
+            for (Key key : needed) missing.merge(key, 1, Integer::sum);
+            for (ItemStack held : player.getInventory().getContents()) {
+                if (held == null || held.isEmpty()) continue;
+                Key id = BukkitItemManager.instance().wrap(held).id();
+                missing.computeIfPresent(id, (key, count) -> count - held.getAmount());
+            }
+            if (missing.values().stream().anyMatch(count -> count > 0)) return false;
+        }
         boolean any = false;
         for (Key ingredientKey : needed) {
             ItemStack found = findInInventory(player, ingredientKey);
@@ -101,6 +120,7 @@ public final class RecipeUtils {
             if (ItemUtils.isEmpty(ceItem)) {
                 continue;
             }
+            if (sourceRecord && !creative) ceItem = BukkitItemManager.instance().wrap(found).copyWithCount(1);
             // 厨具可能拒收(满了/状态不对/不是该厨具的食材) 收下了才扣材料
             if (!addIngredient.test(ceItem)) {
                 continue;
@@ -132,13 +152,7 @@ public final class RecipeUtils {
             return;
         }
 
-        meta.getPersistentDataContainer().set(HAS_RECIPE_KEY, PersistentDataType.BYTE, (byte) 1);
-        meta.getPersistentDataContainer().set(RECIPE_ID_KEY, PersistentDataType.STRING, recipeId.asString());
-        meta.getPersistentDataContainer().set(RECIPE_TYPE_KEY, PersistentDataType.STRING, recipeType);
-        String ingStr = actualIngredients.stream()
-                .map(Key::asString)
-                .collect(Collectors.joining(","));
-        meta.getPersistentDataContainer().set(RECIPE_INGREDIENTS_KEY, PersistentDataType.STRING, ingStr);
+        writeRecord(meta, recipeId, recipeType, actualIngredients);
 
         Key resultKey;
         List<Key> ingredients;
@@ -183,6 +197,32 @@ public final class RecipeUtils {
             outLine = label(TEXT_OUTPUT).append(Component.space()).append(image(resultKey));
         }
 
+        writeDisplay(meta, resultName, applianceName, ingredients, outLine, liquid);
+        stack.setItemMeta(meta);
+    }
+
+    // Source trade books store their actual record, independent of editable runtime recipe IDs.
+    public static void setSourceRecipeItem(ItemStack stack, ApplianceType appliance, Key result, List<Key> ingredients) {
+        if ((appliance != ApplianceType.POT && appliance != ApplianceType.STOCKPOT) || ingredients.isEmpty() || ingredients.size() > 9)
+            throw new IllegalArgumentException("Invalid source recipe record");
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return;
+        writeRecord(meta, result, "source_" + appliance.name().toLowerCase(java.util.Locale.ROOT), ingredients);
+        writeDisplay(meta, displayName(result), applianceDisplayName(appliance), ingredients,
+                label(TEXT_OUTPUT).append(Component.space()).append(image(result)), null);
+        stack.setItemMeta(meta);
+    }
+
+    private static void writeRecord(ItemMeta meta, Key id, String kind, List<Key> ingredients) {
+        meta.getPersistentDataContainer().set(HAS_RECIPE_KEY, PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer().set(RECIPE_ID_KEY, PersistentDataType.STRING, id.asString());
+        meta.getPersistentDataContainer().set(RECIPE_TYPE_KEY, PersistentDataType.STRING, kind);
+        meta.getPersistentDataContainer().set(RECIPE_INGREDIENTS_KEY, PersistentDataType.STRING,
+                ingredients.stream().map(Key::asString).collect(Collectors.joining(",")));
+    }
+
+    private static void writeDisplay(ItemMeta meta, Component resultName, Component applianceName, List<Key> ingredients,
+                                     Component outLine, Key liquid) {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.empty());
         lore.add(label(TEXT_INGREDIENTS).append(Component.space()).append(images(ingredients)));
@@ -195,7 +235,6 @@ public final class RecipeUtils {
         meta.lore(lore);
         meta.displayName(Component.translatable(TEXT_TITLE, NamedTextColor.WHITE, resultName, applianceName)
                 .decoration(TextDecoration.ITALIC, false));
-        stack.setItemMeta(meta);
     }
 
     private static Component applianceDisplayName(ApplianceType type) {

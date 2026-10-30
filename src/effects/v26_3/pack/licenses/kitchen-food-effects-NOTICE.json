@@ -2160,7 +2160,7 @@
     "kaleidoscopecookery:buddha_jumps_over_the_wall",
     "kaleidoscopecookery:golden_salad"
   ],
-  "base_dishes_sha256": "21241e218a31b637d863e5999cb2888b92501ef0ad1b867c9d55cd013c6bd7c3",
+  "base_dishes_sha256": "f62867df365a0c18a113382a1b1df53eb6224d5a610cb699746013f586b02f52",
   "placed_dishes": [
     "kaleidoscopecookery:dark_cuisine",
     "kaleidoscopecookery:suspicious_stir_fry",
@@ -2244,5 +2244,8 @@
     "kaleidoscopecookery:red_chili": 2,
     "kaleidoscopecookery:green_chili": 1
   },
-  "remaining": "Special-constructor defaults, source client particles and full client/network acceptance remain separate."
+  "remaining": "Special-constructor defaults, source client particles and full client/network acceptance remain separate.",
+  "base_dish_stack_limits": {
+    "kaleidoscopecookery:dark_cuisine": 16
+  }
 }

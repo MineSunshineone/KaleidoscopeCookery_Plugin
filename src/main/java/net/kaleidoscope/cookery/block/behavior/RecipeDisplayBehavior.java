@@ -108,7 +108,13 @@ public class RecipeDisplayBehavior extends FurnitureBehaviorTemplate {
                 return null;
             }
 
-            Key recipeId = Key.of(recipeIdStr);
+            Key recipeId;
+            try { recipeId = Key.of(recipeIdStr); }
+            catch (IllegalArgumentException invalid) { return null; }
+            if ("source_pot".equals(recipeType) || "source_stockpot".equals(recipeType)) {
+                Item result = Item.byId(recipeId);
+                return result == null || result.isEmpty() ? null : recipeId;
+            }
             if ("accurate".equals(recipeType)) {
                 AccurateFoodRecipe r = FoodRecipeRegistry.instance().findAccurateById(recipeId);
                 if (r == null) {
