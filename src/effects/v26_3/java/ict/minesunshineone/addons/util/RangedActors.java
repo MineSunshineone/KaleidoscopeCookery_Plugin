@@ -20,11 +20,12 @@ public final class RangedActors {
         }catch(ReflectiveOperationException error){throw new IllegalStateException("Projectile owner binding changed",error);}
     }
     private RangedActors(){}
-    public static LivingEntity owner(Projectile projectile){
+    public static Object nativeOwner(Projectile projectile){
         if(!Bukkit.isOwnedByCurrentRegion(projectile))return null;
-        try {Object raw=(Object)OWNER.invokeExact(CraftEntityProxy.INSTANCE.getEntity(projectile));return raw!=null&&EntityProxy.INSTANCE.getBukkitEntity(raw) instanceof LivingEntity living?living:null;}
+        try {return (Object)OWNER.invokeExact(CraftEntityProxy.INSTANCE.getEntity(projectile));}
         catch(Throwable error){throw new IllegalStateException("Cannot resolve local projectile owner",error);}
     }
+    public static LivingEntity owner(Projectile projectile){Object raw=nativeOwner(projectile);return raw!=null&&EntityProxy.INSTANCE.getBukkitEntity(raw) instanceof LivingEntity living?living:null;}
     public static LivingEntity attacker(DamageSource source){
         Entity causing=source.getCausingEntity(),direct=source.getDirectEntity();
         if(causing instanceof LivingEntity living)return living;
