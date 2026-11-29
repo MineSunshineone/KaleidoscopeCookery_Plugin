@@ -19,7 +19,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.potion.*;
@@ -42,8 +41,6 @@ public final class KitchenEffects extends LivingEffects {
     private final InstantSmelting smelting;
     private final VitalityRebirth vitality;
     private final EffectHud hud;
-    private final FlatulenceBoost flatulence=new FlatulenceBoost();
-    private volatile KitchenFunSettings fun;
     private NativeEffectParticles particles;
     private final SatiatedShield satiated;
     private final Set<UUID> satiatedUsers = ConcurrentHashMap.newKeySet();
@@ -63,7 +60,6 @@ public final class KitchenEffects extends LivingEffects {
         smelting = new InstantSmelting(plugin, actor -> amplifier(actor, SMELTING),
                 () -> Bukkit.getPluginManager().isPluginEnabled("KaleidoscopeChineseFoodPlugin"));
         satiated = new SatiatedShield(plugin.getConfig());
-        fun=KitchenFunSettings.load(plugin.getConfig());
         dodge = new ProjectileDodge(plugin);
         mustard = new MustardRepulsion(plugin);
         try {
@@ -90,12 +86,11 @@ public final class KitchenEffects extends LivingEffects {
         if (has(actor, TUNDRA)) coldUsers.add(actor.getUniqueId()); else coldUsers.remove(actor.getUniqueId());
         mustard.carrier(actor, has(actor, MUSTARD));
         if (actor instanceof Player && has(actor, SATIATED)) satiatedUsers.add(actor.getUniqueId()); else satiatedUsers.remove(actor.getUniqueId());
-        if(!has(actor,FLATULENCE))flatulence.forget(actor.getUniqueId());
     }
-    @Override protected void departed(LivingEntity actor) { flatulence.forget(actor.getUniqueId());if (particles != null) particles.remove(actor); if (actor instanceof Player player) hud.remove(player); smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
+    @Override protected void departed(LivingEntity actor) { if (particles != null) particles.remove(actor); if (actor instanceof Player player) hud.remove(player); smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
     @Override protected void ended(LivingEntity actor, String id, boolean expired) { if (id.equals(SMELTING)) smelting.forget(actor); }
     @Override public void start() { particles = new NativeEffectParticles(plugin); super.start(); smelting.start(plugin); Bukkit.getPluginManager().registerEvents(vitality, plugin); }
-    public void reloadSettings() { var next=KitchenFunSettings.load(plugin.getConfig());satiated.reload(plugin.getConfig());fun=next; }
+    public void reloadSettings() { satiated.reload(plugin.getConfig()); }
     public boolean satiatedNeeded() { return satiated.enabled() && !satiatedUsers.isEmpty(); }
     public void satiatedDamage(Object actor, EntityDamageEvent event) {
         if (has(event.getEntity().getUniqueId(), SATIATED)) satiated.damage(actor, event);
@@ -106,11 +101,10 @@ public final class KitchenEffects extends LivingEffects {
     public void input(PlayerInputEvent event) {
         Player player = event.getPlayer();
         if (has(player.getUniqueId(), FLATULENCE) && Bukkit.isOwnedByCurrentRegion(player) && player.isValid() && !player.isDead())
-            flatulence.input(player,event.getInput(),fun);
+            FlatulenceBoost.input(player, event.getInput());
     }
     @EventHandler public void worldChanged(PlayerChangedWorldEvent event) {
         var actor = event.getPlayer();
-        flatulence.forget(actor.getUniqueId());
         if (Bukkit.isOwnedByCurrentRegion(actor)) mustard.carrier(actor, has(actor, MUSTARD));
         else actor.getScheduler().run(plugin, task -> mustard.carrier(actor, has(actor, MUSTARD)), null);
     }
@@ -118,19 +112,16 @@ public final class KitchenEffects extends LivingEffects {
         if (tick % 20 == 0 && actor instanceof Player player) hud.update(player, this);
         int sulfurTicks = remainingTicks(actor, SULFUR);
         if (sulfurTicks > 0 && sulfurTicks % 5 == 0) sulfur.pulse(actor);
+        if (has(actor, VIGOR)) clearSprintExhaustion(actor);
         int remaining = remainingTicks(actor, WARMTH);
         if (remaining <= 0 || remaining % 20 != 0 || actor.getHealth() >= actor.getAttribute(Attribute.MAX_HEALTH).getValue()) return;
         var heat = warmth.nearby(actor);
-        if (heat == WarmthHeatSources.Result.HOT) heal(actor, fun.warmthHeal());
+        if (heat == WarmthHeatSources.Result.HOT) heal(actor, 1);
         else if (heat == WarmthHeatSources.Result.COLD && actor.getWorld().getEnvironment() == World.Environment.NETHER
                 && ThreadLocalRandom.current().nextInt(4) == 0) heal(actor, .5);
     }
-    static float sprintExhaustion(float amount,EntityExhaustionEvent.ExhaustionReason reason,double multiplier){
-        return reason==EntityExhaustionEvent.ExhaustionReason.SPRINT||reason==EntityExhaustionEvent.ExhaustionReason.JUMP_SPRINT?(float)(amount*multiplier):amount;
-    }
-    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
-    public void exhaustion(EntityExhaustionEvent event){
-        if(Bukkit.isOwnedByCurrentRegion(event.getEntity())&&has(event.getEntity(),VIGOR))event.setExhaustion(sprintExhaustion(event.getExhaustion(),event.getExhaustionReason(),fun.sprintExhaustionMultiplier()));
+    static void clearSprintExhaustion(LivingEntity actor) {
+        if (actor instanceof Player player && player.isSprinting()) player.setExhaustion(0);
     }
     public boolean tundraNeeded() { return !coldUsers.isEmpty(); }
     public static float tundraSpeed(float friction) { return 1.1f + Math.max(1 - friction, 0) * .5f; }
@@ -155,7 +146,7 @@ public final class KitchenEffects extends LivingEffects {
                 || attacker==null
                 || !has(attacker.getUniqueId(), HINDER) || !Bukkit.isOwnedByCurrentRegion(target)) return;
         // Source Pre runs before absorption; fully absorbed hits must still apply the debuff.
-        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 0));
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 1));
     }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void dodge(ProjectileHitEvent event) {
@@ -165,5 +156,5 @@ public final class KitchenEffects extends LivingEffects {
         if (remainingTicks(actor, DODGE) <= 200) remove(actor, DODGE); else spend(actor, DODGE, 200);
         dodge.start(actor);
     }
-    @Override public void close() { flatulence.clear();vitality.close(); if (particles != null) particles.close(); hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
+    @Override public void close() { vitality.close(); if (particles != null) particles.close(); hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
 }
