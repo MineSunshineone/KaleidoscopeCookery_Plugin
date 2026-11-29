@@ -82,9 +82,16 @@ satiated-shield:
   enabled: true
   absorb-excess: true
   disable-when-hungry: true
-  min-food: 4
+  min-food: 10
   exhaustion-per-damage: 2.0
-  reduction-percent: 1.0
-  max-reduction: 64.0
+  reduction-percent: 0.3
+  max-reduction: 4.0
   min-damage: 0.0
   weakness-multiplier: 2.0
+
+# Short, playful movement and hunger bonuses for vanilla survival.
+kitchen-fun:
+  flatulence-impulse: 0.35
+  flatulence-cooldown-ticks: 30
+  sprint-exhaustion-multiplier: 0.5
+  warmth-heal-per-second: 0.25

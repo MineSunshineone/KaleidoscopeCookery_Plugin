@@ -11,56 +11,56 @@ kaleidoscopecookery:source_food_effects:
     quality: false
     effects:
       - id: minecraft:nausea
-        duration: 200
+        duration: 80
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:tea_egg:
     quality: true
     effects:
       - id: kaleidoscopecookery:sulfur
-        duration: 1200
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:donkey_burger:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 900
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:baozi:
     quality: true
     effects:
       - id: minecraft:absorption
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:shengjian_mantou:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:dumpling:
     quality: false
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:samsa:
     quality: true
     effects:
       - id: minecraft:haste
-        duration: 2000
-        amplifier: 1
+        duration: 1200
+        amplifier: 0
         probability: 1.0
   kaleidoscopecookery:meat_pie:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:zongzi:
@@ -74,182 +74,182 @@ kaleidoscopecookery:source_food_effects:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 1800
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:scramble_egg_with_tomatoes_rice_bowl:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:braised_beef:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 1800
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:braised_beef_rice_bowl:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:stir_fried_pork_with_peppers:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 1800
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:stir_fried_pork_with_peppers_rice_bowl:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:sweet_and_sour_pork:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 1800
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:sweet_and_sour_pork_rice_bowl:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fish_flavored_shredded_pork:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 1800
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fish_flavored_shredded_pork_rice_bowl:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:pork_bone_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:vigor
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:seafood_miso_soup:
     quality: true
     effects:
       - id: minecraft:water_breathing
-        duration: 9600
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fearsome_thick_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:sulfur
-        duration: 9600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:lamb_and_radish_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:tundra_strider
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:braised_beef_with_potatoes:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 9600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:wild_mushroom_rabbit_soup:
     quality: true
     effects:
       - id: minecraft:speed
-        duration: 9600
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:pufferfish_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 12000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:borscht:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:beef_meatball_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 9600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:chicken_and_mushroom_stew:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 9600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:laba_congee:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:beef_noodle:
     quality: true
     effects:
       - id: kaleidoscopecookery:vitality
-        duration: 9600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:hui_noodle:
     quality: true
     effects:
       - id: kaleidoscopecookery:vitality
-        duration: 9600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:udon_noodle:
     quality: true
     effects:
       - id: kaleidoscopecookery:vitality
-        duration: 9600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:hot_dry_noodles:
     quality: true
     effects:
       - id: kaleidoscopecookery:vitality
-        duration: 9600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:dark_cuisine:
     quality: true
     effects:
       - id: minecraft:blindness
-        duration: 300
+        duration: 60
         amplifier: 0
         probability: 0.33
       - id: minecraft:poison
@@ -266,7 +266,7 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:blindness
-        duration: 300
+        duration: 60
         amplifier: 0
         probability: 0.33
       - id: minecraft:poison
@@ -297,7 +297,7 @@ kaleidoscopecookery:source_food_effects:
         amplifier: 0
         probability: 0.15
       - id: minecraft:nausea
-        duration: 400
+        duration: 80
         amplifier: 0
         probability: 0.15
     placed_food:
@@ -330,14 +330,14 @@ kaleidoscopecookery:source_food_effects:
         amplifier: 0
         probability: 0.15
       - id: minecraft:nausea
-        duration: 400
+        duration: 80
         amplifier: 0
         probability: 0.15
   kaleidoscopecookery:slime_ball_meal:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -350,14 +350,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fondant_pie:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -370,14 +370,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:dongpo_pork:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -392,14 +392,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:bamboo
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fondant_spider_eye:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -412,14 +412,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:chorus_fried_egg:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -432,14 +432,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:spicy_chicken:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -452,14 +452,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:pan_seared_knight_steak:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1800
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -476,7 +476,7 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:bone_meal
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 1800
+        duration: 600
         amplifier: 0
         probability: 1.0
       - id: kaleidoscopecookery:warmth
@@ -491,7 +491,7 @@ kaleidoscopecookery:source_food_effects:
         amplifier: 0
         probability: 1.0
       - id: minecraft:unluck
-        duration: 3600
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -508,14 +508,14 @@ kaleidoscopecookery:source_food_effects:
         amplifier: 0
         probability: 1.0
       - id: minecraft:unluck
-        duration: 3600
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:sweet_and_sour_ender_pearls:
     quality: true
     effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -528,15 +528,15 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:flatulence
-        duration: 700
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:crystal_lamb_chop:
     quality: true
     effects:
       - id: minecraft:haste
-        duration: 6000
-        amplifier: 1
+        duration: 1200
+        amplifier: 0
         probability: 1.0
     placed_food:
       bites: 3
@@ -550,14 +550,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:amethyst_shard
     placed_effects:
       - id: minecraft:haste
-        duration: 6000
-        amplifier: 1
+        duration: 1200
+        amplifier: 0
         probability: 1.0
   kaleidoscopecookery:blaze_lamb_chop:
     quality: true
     effects:
       - id: minecraft:fire_resistance
-        duration: 1600
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -572,14 +572,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:blaze_rod
     placed_effects:
       - id: minecraft:fire_resistance
-        duration: 1600
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:frost_lamb_chop:
     quality: true
     effects:
       - id: kaleidoscopecookery:tundra_strider
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -594,14 +594,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:blue_ice
     placed_effects:
       - id: kaleidoscopecookery:tundra_strider
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:nether_style_sashimi:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -618,14 +618,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:warped_fungus
     placed_effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:end_style_sashimi:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -640,14 +640,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:chorus_fruit
     placed_effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:desert_style_sashimi:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -662,14 +662,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:cactus
     placed_effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:tundra_style_sashimi:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -682,14 +682,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:cold_style_sashimi:
     quality: true
     effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -706,14 +706,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:snowball
     placed_effects:
       - id: kaleidoscopecookery:mustard
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:candied_potato:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -726,14 +726,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:stuffed_tiger_skin_pepper:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -746,14 +746,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:spicy_rabbit_head:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -766,7 +766,7 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:fried_caterpillar:
@@ -793,7 +793,7 @@ kaleidoscopecookery:source_food_effects:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -806,14 +806,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:braised_pork_ribs:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -828,7 +828,7 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:bone
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:cold_roasted_meat:
@@ -846,7 +846,7 @@ kaleidoscopecookery:source_food_effects:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -861,14 +861,14 @@ kaleidoscopecookery:source_food_effects:
       - minecraft:bone_meal
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:dough_drop_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -881,14 +881,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:four_joy_meatball_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -901,14 +901,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 1600
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:numbing_spicy_chicken:
     quality: true
     effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -921,14 +921,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:spicy_blood_stew:
     quality: true
     effects:
       - id: minecraft:fire_resistance
-        duration: 1600
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -941,14 +941,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
-        duration: 1600
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:brown_mushroom_pot_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -961,14 +961,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:red_mushroom_pot_soup:
     quality: true
     effects:
       - id: kaleidoscopecookery:warmth
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -981,14 +981,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:warmth
-        duration: 6000
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:warped_fungus_pot_soup:
     quality: true
     effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -1001,14 +1001,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:crimson_fungus_pot_soup:
     quality: true
     effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -1021,14 +1021,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:fire_resistance
-        duration: 2400
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:buddha_jumps_over_the_wall:
     quality: true
     effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
     placed_food:
@@ -1041,14 +1041,14 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: kaleidoscopecookery:satiated_shield
-        duration: 3600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:golden_salad:
     quality: true
     effects:
       - id: minecraft:resistance
-        duration: 2000
+        duration: 400
         amplifier: 0
         probability: 1.0
       - id: minecraft:regeneration
@@ -1065,7 +1065,7 @@ kaleidoscopecookery:source_food_effects:
     extra_loot: []
     placed_effects:
       - id: minecraft:resistance
-        duration: 2000
+        duration: 400
         amplifier: 0
         probability: 1.0
       - id: minecraft:regeneration
@@ -1076,53 +1076,53 @@ kaleidoscopecookery:source_food_effects:
     quality: false
     effects:
       - id: minecraft:blindness
-        duration: 300
+        duration: 60
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:barley_tea:
     quality: false
     effects:
       - id: kaleidoscopecookery:vitality
-        duration: 9600
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:tieguanyin:
     quality: false
     effects:
       - id: kaleidoscopecookery:instant_smelting
-        duration: 7200
+        duration: 900
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:biluochun:
     quality: false
     effects:
       - id: kaleidoscopecookery:projectile_dodge
-        duration: 7200
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:oolong:
     quality: false
     effects:
       - id: minecraft:slow_falling
-        duration: 7200
+        duration: 1200
         amplifier: 0
         probability: 1.0
       - id: minecraft:jump_boost
-        duration: 7200
+        duration: 1200
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:butter_tea:
     quality: false
     effects:
       - id: kaleidoscopecookery:projectile_dodge
-        duration: 900
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:sakura_fubuki:
     quality: false
     effects:
       - id: kaleidoscopecookery:hinder
-        duration: 7200
+        duration: 600
         amplifier: 0
         probability: 1.0
   kaleidoscopecookery:flower_tea:

@@ -15,9 +15,9 @@ public final class SatiatedShieldRules {
     }
     public record Result(float damage, float exhaustion) { }
     public static Settings load(ConfigurationSection config) {
-        double food = number(config, "min-food", 4); if (food != Math.rint(food)) throw new IllegalArgumentException("satiated-shield.min-food must be an integer");
+        double food = number(config, "min-food", 10); if (food != Math.rint(food)) throw new IllegalArgumentException("satiated-shield.min-food must be an integer");
         return new Settings(flag(config, "enabled", true), flag(config, "absorb-excess", true), flag(config, "disable-when-hungry", true), (int) food,
-                number(config, "exhaustion-per-damage", 2), number(config, "reduction-percent", 1), number(config, "max-reduction", 64),
+                number(config, "exhaustion-per-damage", 2), number(config, "reduction-percent", .3), number(config, "max-reduction", 4),
                 number(config, "min-damage", 0), number(config, "weakness-multiplier", 2));
     }
     private static boolean flag(ConfigurationSection config, String key, boolean fallback) {
