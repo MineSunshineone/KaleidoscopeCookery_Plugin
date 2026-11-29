@@ -15,7 +15,6 @@ import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.attribute.Attribute;
-import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -57,7 +56,7 @@ public final class KitchenEffects extends LivingEffects {
         super(plugin, "kaleidoscopecookery");
         if (!KitchenEffectColors.RGB.keySet().equals(SUPPORTED)) throw new IllegalStateException("Kitchen effect colors differ from supported effects");
         hud = new EffectHud(plugin, "kaleidoscopecookery");
-        vitality = new VitalityRebirth(id -> has(id, VITALITY), () -> ThreadLocalRandom.current().nextInt(20) == 0);
+        vitality = new VitalityRebirth(id -> has(id, VITALITY));
         smelting = new InstantSmelting(plugin, actor -> amplifier(actor, SMELTING),
                 () -> Bukkit.getPluginManager().isPluginEnabled("KaleidoscopeChineseFoodPlugin"));
         satiated = new SatiatedShield(plugin.getConfig());
