@@ -48,6 +48,7 @@ public final class KitchenEffects extends LivingEffects {
     private final MustardRepulsion mustard;
     private final ProjectileDodge dodge;
     private final WarmthHeatSources warmth = new WarmthHeatSources();
+    private final WarmthPulse warmthPulse = new WarmthPulse();
     private final Set<UUID> coldUsers = ConcurrentHashMap.newKeySet();
     private final Method movementPos, level;
     private final Map<Object, Float> coldSpeeds;
@@ -114,11 +115,7 @@ public final class KitchenEffects extends LivingEffects {
         if (sulfurTicks > 0 && sulfurTicks % 5 == 0) sulfur.pulse(actor);
         if (has(actor, VIGOR)) clearSprintExhaustion(actor);
         int remaining = remainingTicks(actor, WARMTH);
-        if (remaining <= 0 || remaining % 20 != 0 || actor.getHealth() >= actor.getAttribute(Attribute.MAX_HEALTH).getValue()) return;
-        var heat = warmth.nearby(actor);
-        if (heat == WarmthHeatSources.Result.HOT) heal(actor, 1);
-        else if (heat == WarmthHeatSources.Result.COLD && actor.getWorld().getEnvironment() == World.Environment.NETHER
-                && ThreadLocalRandom.current().nextInt(4) == 0) heal(actor, .5);
+        if (remaining > 0 && remaining % 20 == 0) warmthPulse.tick(actor, warmth);
     }
     static void clearSprintExhaustion(LivingEntity actor) {
         if (actor instanceof Player player && player.isSprinting()) player.setExhaustion(0);
