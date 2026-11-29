@@ -14,7 +14,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.configuration.ConfigurationSection;
 
 public final class SatiatedShield implements AutoCloseable {
-    private static final TagKey<DamageType> WEAKNESS = TagKey.create(RegistryKey.DAMAGE_TYPE, "kaleidoscopecookery:satiated_shield_weakness");
+    private static final TagKey<DamageType> WEAKNESS = TagKey.create(RegistryKey.DAMAGE_TYPE, "kaleidoscope_cookery:satiated_shield_weakness");
     private static final Set<String> WEAK_TYPES = Set.of("minecraft:wither_skull", "minecraft:wither", "minecraft:sonic_boom",
             "minecraft:indirect_magic", "minecraft:in_wall", "minecraft:freeze");
     private final Method exhaust, level, invulnerable;
