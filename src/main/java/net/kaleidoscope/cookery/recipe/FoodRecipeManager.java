@@ -589,6 +589,7 @@ public final class FoodRecipeManager {
 
     private static final class SourceFlexFoodsParser extends IdSectionConfigParser {
         private int count;
+        private final Map<Key, Set<Key>> ingredientTags = new LinkedHashMap<>();
         @Override public Key type() { return Key.of("kaleidoscopecookery:source_fuzzy_foods"); }
         @Override public String[] sectionId() { return new String[]{"source_fuzzy_foods"}; }
         @Override public LoadingStage loadingStage() { return SOURCE_FLEX_FOODS; }
@@ -596,7 +597,8 @@ public final class FoodRecipeManager {
                     net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS); }
         @Override public int count() { return count; }
         @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(trackRecipeLoadErrors(handler)); }
-        @Override public void preProcess() { count=0;clearIdToPath();FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().clearSourceFlex()); }
+        @Override public void preProcess() { count=0;clearIdToPath();ingredientTags.clear();FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().clearSourceFlex()); }
+        @Override public void postProcess() { ingredientTags.clear(); }
         @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection section) {
             Object enabled=section.get("enabled");
             if (!(enabled instanceof Boolean active)) throw new IllegalArgumentException(section.path()+".enabled requires a boolean");
@@ -607,21 +609,40 @@ public final class FoodRecipeManager {
                 for (String key : recipes.keySet()) {
                     ConfigSection recipe=recipes.getSection(key);
                     ApplianceType cook=switch(recipe.getString("cook","")) { case "pot" -> ApplianceType.POT;case "stockpot" -> ApplianceType.STOCKPOT;default -> throw new IllegalArgumentException(recipe.path()+" has an unsupported appliance"); };
-                    FoodRecipeRegistry.instance().registerExact(parseExact(Key.of(key),cook,recipe,true));count++;
+                    FoodRecipeRegistry.instance().registerExact(parseExact(Key.of(key),cook,recipe,true,ingredientTags));count++;
                 }
             });
         }
     }
 
     private static ExactFoodRecipe parseExact(Key id, ApplianceType cook, ConfigSection section, boolean distinctInputs) {
-            List<Set<Key>> ingredients = section.getStringList("ingredients").stream().map(group -> {
+        return parseExact(id, cook, section, distinctInputs, Map.of());
+    }
+
+    private static ExactFoodRecipe parseExact(Key id, ApplianceType cook, ConfigSection section, boolean distinctInputs,
+                                              Map<Key, Set<Key>> liveTagCache) {
+            List<String> slots = section.getStringList("ingredients");
+            boolean withTags = distinctInputs && section.get("ingredient_tags") != null;
+            List<String> tags = withTags ? section.getStringList("ingredient_tags") : List.of();
+            if (withTags && tags.size() != slots.size()) {
+                throw new IllegalArgumentException(section.path() + ".ingredient_tags must parallel the ingredient slots");
+            }
+            List<Set<Key>> ingredients = new ArrayList<>(slots.size());
+            for (int i = 0; i < slots.size(); i++) {
                 Set<Key> options = new LinkedHashSet<>();
-                for (String option : group.split("\\|", -1)) {
+                for (String option : slots.get(i).split("\\|", -1)) {
                     if (option.isBlank()) throw new IllegalArgumentException(section.path() + " has an empty ingredient alternative");
                     options.add(Key.of(option.trim()));
                 }
-                return Set.copyOf(options);
-            }).toList();
+                if (withTags && !tags.get(i).isBlank()) {
+                    for (String tag : tags.get(i).split("\\|", -1)) {
+                        if (tag.isBlank()) throw new IllegalArgumentException(section.path() + " has an empty ingredient tag");
+                        Key key = Key.of(tag.trim());
+                        options.addAll(liveTagCache.computeIfAbsent(key, ConditionalExactFoodsParser::resolveIngredientTag));
+                    }
+                }
+                ingredients.add(Set.copyOf(options));
+            }
             Key carrier = Key.of(section.getString("carrier", "minecraft:air"));
             return new ExactFoodRecipe(id, section.getNonNullIdentifier("result"), cook, ingredients,
                     cook == ApplianceType.STOCKPOT ? section.getStringList("liquid").stream().map(Key::of).toList() : List.of(),

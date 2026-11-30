@@ -62,3 +62,9 @@ stock_exact_foods:
 `source_kitchen_stockpot.yml` 根据同一固定原版提交补全 68 条：38 条固定物品、30 条含标签。已有 `source_milk_tea.yml` 的 9 条奶茶按原 JSON 逐项核对后保留，不重复注册。保留默认水底、300 刻和碗；空容器列表接空手。鱼桶按桶身份匹配，熔岩和水不互相替代。9 条米饭将每批的实际用时与专用完成纹理绑到精确配方，1–9 份分别为 100–900 刻，原有 flex 路径和旧存档状态不动。
 
 配置生成/核对：`python ../KaleidoscopeAddons_Plugin/tools/generate_kitchen_source_stockpot.py --neoforge <pinned-jar> --yaml-lib <ruamel-dir> --check`。米饭原版额外的气泡颜色字段仍单列，不以通用粒子冒充；同服中式豆汁的三种子标签也包含三份稻米，和厨房三份米饭同输入，合装选择另验。
+
+### 原版模糊炒锅和高汤锅
+
+`source_kitchen_fuzzy.yml` 从同一固定原版导入 27 条模糊炒锅、28 条模糊高汤锅。沿用 `source_fuzzy_foods`，不是旧 CE 配比相似度路由：精确配方先匹配，原版模糊配方按食材种类匹配，重复份数仅影响按世界种子及**原版配方 ID**计算的品质，固定产量不随品质变化。炒锅时长/翻炒数为 200 刻/3 次，高汤锅默认 300 刻。旧模糊路由不删除，作为更后面的兼容回退。
+
+每格的 `ingredients` 保留固定源标签的可用成员，`ingredient_tags` 是可选的平行列表（无标签格用空字符串，同格可用 `|` 保留各原/嵌套标签），运行时在原有配方重载中合并活动标签成员。旧不含 `ingredient_tags` 的附属定义不变；旧 JAR 只会读取固定成员。不要更改配方 ID 的 `kaleidoscope_cookery` 命名空间来做排版，因为它参与品质随机种子。生成检查：`python ../KaleidoscopeAddons_Plugin/tools/generate_kitchen_source_fuzzy.py --neoforge <pinned-jar> --check`。
