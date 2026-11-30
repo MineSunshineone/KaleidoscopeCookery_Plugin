@@ -25,6 +25,7 @@ public final class BlockBehaviors {
     private static Object milkTea;
     private static Object longBench;
     private static Object oakTable;
+    private static Object teaBanner;
     public static BlockBehaviorType<ict.minesunshineone.cookery.crop.TeaTreeBehavior> TEA_TREE;
     public static BlockBehaviorType<ict.minesunshineone.cookery.dish.SourceDishBehavior> SOURCE_DISH;
     public static BlockBehaviorType<ict.minesunshineone.cookery.teacup.TeaTrayBehavior> SOURCE_TEACUP;
@@ -49,6 +50,9 @@ public final class BlockBehaviors {
     private BlockBehaviors() {}
 
     public static void register() {
+        if (teaBanner == null) teaBanner = RegistryUtils.registerBlockBehavior(ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.TYPE,
+                (block, section) -> new ict.minesunshineone.cookery.teabanner.TeaBannerBehavior(block));
+        ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.registerLoot();
         if (oakTable == null) oakTable = RegistryUtils.registerBlockBehavior(Key.of(ict.minesunshineone.cookery.oaktable.OakTableStructure.ID),
                 (block, section) -> new ict.minesunshineone.cookery.oaktable.OakTableBehavior(block, KaleidoscopeCookeryPlugin.instance()));
         if (longBench == null) longBench = RegistryUtils.registerBlockBehavior(ict.minesunshineone.cookery.bench.LongBenchBehavior.TYPE,

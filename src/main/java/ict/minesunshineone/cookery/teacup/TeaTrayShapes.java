@@ -25,6 +25,7 @@ public final class TeaTrayShapes implements BlockShape, Listener, AutoCloseable 
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.dish.SourceMilkTeaBehavior.class);
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.bench.LongBenchBehavior.class);
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.oaktable.OakTableBehavior.class);
+            if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.class);
             if (installed == null) continue;
             BlockShape selected = installed;
             for (var state : block.getPossibleStates(new CompoundTag())) {

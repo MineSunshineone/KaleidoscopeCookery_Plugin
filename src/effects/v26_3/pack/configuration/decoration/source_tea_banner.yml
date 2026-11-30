@@ -1,0 +1,222 @@
+# Original source 4d39e36c; transparent carriers have no collision.
+blocks:
+  kaleidoscopecookery:tea_banner:
+    settings:
+      item: kaleidoscopecookery:tea_banner
+      hardness: 1
+      resistance: 1
+      map_color: red
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscopecookery:tea_banner
+    states:
+      properties:
+        wall:
+          type: boolean
+          default: false
+        facing:
+          type: 4-direction
+          default: north
+      appearances:
+        floor:
+          state: "minecraft:twisting_vines[age=1]"
+          transparent: true
+        wall:
+          state: "minecraft:weeping_vines[age=1]"
+          transparent: true
+      variants:
+        wall=false:
+          appearance: floor
+        wall=true:
+          appearance: wall
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscopecookery:tea_banner
+              functions:
+                - type: kaleidoscopecookery:tea_banner_state
+items:
+  kaleidoscopecookery:tea_banner:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:item/tea_banner
+    data:
+      item_name: "<!i><lang:block.kaleidoscopecookery.tea_banner>"
+    behavior:
+      type: kaleidoscopecookery:tea_banner
+  show:kaleidoscopecookery/tea_banner/floor/base/white:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/white
+  show:kaleidoscopecookery/tea_banner/floor/base/orange:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/orange
+  show:kaleidoscopecookery/tea_banner/floor/base/magenta:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/magenta
+  show:kaleidoscopecookery/tea_banner/floor/base/light_blue:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/light_blue
+  show:kaleidoscopecookery/tea_banner/floor/base/yellow:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/yellow
+  show:kaleidoscopecookery/tea_banner/floor/base/lime:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/lime
+  show:kaleidoscopecookery/tea_banner/floor/base/pink:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/pink
+  show:kaleidoscopecookery/tea_banner/floor/base/gray:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/gray
+  show:kaleidoscopecookery/tea_banner/floor/base/light_gray:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/light_gray
+  show:kaleidoscopecookery/tea_banner/floor/base/cyan:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/cyan
+  show:kaleidoscopecookery/tea_banner/floor/base/purple:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/purple
+  show:kaleidoscopecookery/tea_banner/floor/base/blue:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/blue
+  show:kaleidoscopecookery/tea_banner/floor/base/brown:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/brown
+  show:kaleidoscopecookery/tea_banner/floor/base/green:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/green
+  show:kaleidoscopecookery/tea_banner/floor/base/red:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/red
+  show:kaleidoscopecookery/tea_banner/floor/base/black:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/base/black
+  show:kaleidoscopecookery/tea_banner/floor/pattern/tea:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/tea
+  show:kaleidoscopecookery/tea_banner/floor/pattern/creeper:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/creeper
+  show:kaleidoscopecookery/tea_banner/floor/pattern/skull:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/skull
+  show:kaleidoscopecookery/tea_banner/floor/pattern/flower:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/flower
+  show:kaleidoscopecookery/tea_banner/floor/pattern/mojang:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/mojang
+  show:kaleidoscopecookery/tea_banner/floor/pattern/globe:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/globe
+  show:kaleidoscopecookery/tea_banner/floor/pattern/piglin:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/piglin
+  show:kaleidoscopecookery/tea_banner/floor/pattern/flow:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/flow
+  show:kaleidoscopecookery/tea_banner/floor/pattern/guster:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/floor/pattern/guster
+  show:kaleidoscopecookery/tea_banner/wall/base/white:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/white
+  show:kaleidoscopecookery/tea_banner/wall/base/orange:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/orange
+  show:kaleidoscopecookery/tea_banner/wall/base/magenta:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/magenta
+  show:kaleidoscopecookery/tea_banner/wall/base/light_blue:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/light_blue
+  show:kaleidoscopecookery/tea_banner/wall/base/yellow:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/yellow
+  show:kaleidoscopecookery/tea_banner/wall/base/lime:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/lime
+  show:kaleidoscopecookery/tea_banner/wall/base/pink:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/pink
+  show:kaleidoscopecookery/tea_banner/wall/base/gray:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/gray
+  show:kaleidoscopecookery/tea_banner/wall/base/light_gray:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/light_gray
+  show:kaleidoscopecookery/tea_banner/wall/base/cyan:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/cyan
+  show:kaleidoscopecookery/tea_banner/wall/base/purple:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/purple
+  show:kaleidoscopecookery/tea_banner/wall/base/blue:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/blue
+  show:kaleidoscopecookery/tea_banner/wall/base/brown:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/brown
+  show:kaleidoscopecookery/tea_banner/wall/base/green:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/green
+  show:kaleidoscopecookery/tea_banner/wall/base/red:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/red
+  show:kaleidoscopecookery/tea_banner/wall/base/black:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/base/black
+  show:kaleidoscopecookery/tea_banner/wall/pattern/tea:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/tea
+  show:kaleidoscopecookery/tea_banner/wall/pattern/creeper:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/creeper
+  show:kaleidoscopecookery/tea_banner/wall/pattern/skull:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/skull
+  show:kaleidoscopecookery/tea_banner/wall/pattern/flower:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/flower
+  show:kaleidoscopecookery/tea_banner/wall/pattern/mojang:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/mojang
+  show:kaleidoscopecookery/tea_banner/wall/pattern/globe:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/globe
+  show:kaleidoscopecookery/tea_banner/wall/pattern/piglin:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/piglin
+  show:kaleidoscopecookery/tea_banner/wall/pattern/flow:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/flow
+  show:kaleidoscopecookery/tea_banner/wall/pattern/guster:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/tea_banner/wall/pattern/guster
+recipes:
+  kaleidoscopecookery:craft_tea_banner:
+    type: shaped
+    category: misc
+    pattern: ["WWW", "WWW", "S  "]
+    ingredients:
+      S: minecraft:stick
+      W: minecraft:red_wool
+    result:
+      id: kaleidoscopecookery:tea_banner
+      count: 1
+lang#source_tea_banner:
+  en_us:
+    block.kaleidoscopecookery.tea_banner: Tea Banner
+  zh_cn:
+    block.kaleidoscopecookery.tea_banner: 茶旗

@@ -18,10 +18,13 @@ public final class ItemBehaviors {
     public static ItemBehaviorType<TransmutationLunchBagBehavior> TRANSMUTATION_LUNCH_BAG;
 
     private static Object oakTable;
+    private static Object teaBanner;
 
     private ItemBehaviors() {}
 
     public static void register() {
+        if (teaBanner == null) teaBanner = RegistryUtils.registerItemBehavior(ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.TYPE,
+                (pack, path, id, section) -> new ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.PlaceItem());
         if (oakTable == null) oakTable = RegistryUtils.registerItemBehavior(Key.of(ict.minesunshineone.cookery.oaktable.OakTableStructure.ID),
                 (pack, path, id, section) -> new ict.minesunshineone.cookery.oaktable.OakTableItemBehavior());
         if(SOIL_SEED==null)SOIL_SEED=RegistryUtils.registerItemBehavior(Key.of("kaleidoscopecookery:soil_seed"),(pack,path,id,section)->new ict.minesunshineone.cookery.crop.SoilSeedItemBehavior(section.getNonNullIdentifier("block")));
