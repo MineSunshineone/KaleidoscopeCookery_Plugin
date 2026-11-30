@@ -9,6 +9,10 @@ import net.momirealms.craftengine.core.plugin.config.ResourceException;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStages;
 import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.jetbrains.annotations.NotNull;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.kaleidoscope.cookery.recipe.edit.RecipeSourceIndex;
@@ -16,6 +20,7 @@ import net.kaleidoscope.cookery.recipe.edit.RecipeFileStore;
 import net.kaleidoscope.cookery.util.ConsoleMessages;
 
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -519,13 +524,16 @@ public final class FoodRecipeManager {
 
     private static final class ConditionalExactFoodsParser extends IdSectionConfigParser {
         private int count;
+        private final Map<Key, Set<Key>> ingredientTags = new LinkedHashMap<>();
         @Override public Key type(){return Key.of("kaleidoscopecookery:conditional_exact_foods");}
         @Override public String[] sectionId(){return new String[]{"conditional_exact_foods"};}
         @Override public LoadingStage loadingStage(){return CONDITIONAL_EXACT_FOODS;}
-        @Override public List<LoadingStage> dependencies(){return List.of(RECIPE_LOAD_BEGIN,POT_EXACT_FOODS,STOCK_EXACT_FOODS);}
+        @Override public List<LoadingStage> dependencies(){return List.of(RECIPE_LOAD_BEGIN, POT_EXACT_FOODS, STOCK_EXACT_FOODS,
+                    net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS);}
         @Override public int count(){return count;}
         @Override public void setErrorHandler(Consumer<ResourceException> handler){super.setErrorHandler(trackRecipeLoadErrors(handler));}
-        @Override public void preProcess(){count=0;clearIdToPath();}
+        @Override public void preProcess(){count=0;clearIdToPath();ingredientTags.clear();}
+        @Override public void postProcess(){ingredientTags.clear();}
         @Override protected void parseSection(Pack pack,Path path,Key id,ConfigSection section){
             ApplianceType cook=switch(section.getString("cook","")){case "pot"->ApplianceType.POT;case "stockpot"->ApplianceType.STOCKPOT;default->throw new IllegalArgumentException(section.path()+" requires pot or stockpot");};
             var result=section.getNonNullIdentifier("result");if(net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(result)))return;
@@ -534,7 +542,8 @@ public final class FoodRecipeManager {
                 Set<Key> choices=new LinkedHashSet<>();
                 for(String raw:group.split("\\|",-1)){
                     String option=raw.trim();if(option.isEmpty())throw new IllegalArgumentException(section.path()+" has an empty ingredient option");
-                    if(option.startsWith("#")){for(var member:CraftEngine.instance().itemManager().itemIdsByTag(Key.of(option.substring(1))))choices.add(member.key());}
+                    if(option.startsWith("#"))choices.addAll(ingredientTags.computeIfAbsent(Key.of(option.substring(1)),
+                            ConditionalExactFoodsParser::resolveIngredientTag));
                     else{Key key=Key.of(option);if(!net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(key)))choices.add(key);}
                 }
                 if(choices.isEmpty())return;groups.add(Set.copyOf(choices));
@@ -543,6 +552,39 @@ public final class FoodRecipeManager {
             var recipe=new ExactFoodRecipe(id,result,cook,groups,section.getStringList("liquid").stream().map(Key::of).toList(),carrier.equals(AIR)?null:carrier,section.getInt("count",1),RecipeProcessingFields.optionalPositive(section,"cooking_time"),RecipeProcessingFields.optionalPositive(section,"stir_fry_count"));
             FoodRecipeRegistry.instance().configurationUpdate(()->FoodRecipeRegistry.instance().registerExact(recipe));count++;
         }
+
+        private static Set<Key> resolveIngredientTag(Key root) {
+            var itemManager = CraftEngine.instance().itemManager();
+            var configured = net.kaleidoscope.cookery.api.ItemTags.instance();
+            Set<Key> result = new LinkedHashSet<>();
+            Set<Key> seen = new LinkedHashSet<>();
+            var queue = new ArrayDeque<Key>();
+            queue.add(root);
+            while (!queue.isEmpty()) {
+                Key tag = queue.remove();
+                if (!seen.add(tag)) continue;
+                // CE's cached vanilla tag mapping need not reflect a datapack reload.
+                NamespacedKey nativeKey = NamespacedKey.fromString(tag.asString());
+                Tag<Material> nativeTag = nativeKey == null ? null : Bukkit.getTag(Tag.REGISTRY_ITEMS, nativeKey, Material.class);
+                if (nativeTag != null) nativeTag.getValues().forEach(item -> result.add(Key.of(item.getKey().toString())));
+                itemManager.customItemIdsByTag(tag).forEach(item -> result.add(item.key()));
+                for (String member : configured.members(tag)) {
+                    if (member.startsWith("#")) {
+                        String nested = member.substring(1).trim();
+                        if (!nested.isEmpty()) queue.add(Key.of(nested));
+                        continue;
+                    }
+                    String prefix = Key.CRAFTENGINE_NAMESPACE + ":";
+                    String id = member.startsWith(prefix) ? member.substring(prefix.length()).trim() : member;
+                    if (id.isEmpty()) continue;
+                    Key key = Key.of(id);
+                    if (!net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(key))) {
+                        result.add(key);
+                    }
+                }
+            }
+            return Set.copyOf(result);
+        }
     }
 
     private static final class SourceFlexFoodsParser extends IdSectionConfigParser {
@@ -550,7 +592,8 @@ public final class FoodRecipeManager {
         @Override public Key type() { return Key.of("kaleidoscopecookery:source_fuzzy_foods"); }
         @Override public String[] sectionId() { return new String[]{"source_fuzzy_foods"}; }
         @Override public LoadingStage loadingStage() { return SOURCE_FLEX_FOODS; }
-        @Override public List<LoadingStage> dependencies() { return List.of(RECIPE_LOAD_BEGIN,POT_EXACT_FOODS,STOCK_EXACT_FOODS); }
+        @Override public List<LoadingStage> dependencies() { return List.of(RECIPE_LOAD_BEGIN, POT_EXACT_FOODS, STOCK_EXACT_FOODS,
+                    net.kaleidoscope.cookery.api.ItemTags.ITEM_TAGS); }
         @Override public int count() { return count; }
         @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(trackRecipeLoadErrors(handler)); }
         @Override public void preProcess() { count=0;clearIdToPath();FoodRecipeRegistry.instance().configurationUpdate(() -> FoodRecipeRegistry.instance().clearSourceFlex()); }
