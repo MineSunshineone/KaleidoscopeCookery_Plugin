@@ -153,8 +153,8 @@ public final class TeaBannerBehavior extends BukkitBlockBehavior implements Enti
         if (!player.isCreativeMode()) {
             if (shears) {
                 var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;
-                var changed=before.damage(1,actor);
-                if (Bukkit.isOwnedByCurrentRegion(actor) && before.isSimilar(actor.getInventory().getItem(slot))) actor.getInventory().setItem(slot,changed);
+                // Damage the live equipment slot; Paper mutates a CraftItemStack argument in place.
+                actor.damageItemStack(slot,1);
             } else {
                 held.shrink(1);player.setItemInHand(context.getHand(),held);
             }
