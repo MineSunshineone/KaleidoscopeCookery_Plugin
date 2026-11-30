@@ -270,14 +270,24 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
         }
 
         // 记录食谱
-        List<Key> ingredientIds = null;
-        if (!controller.ingredients().isEmpty()
-                && controller.stage() == StockpotStage.PUT_INGREDIENT) {
-            ingredientIds = controller.ingredients().stream().map(Item::id).toList();
-        } else if (controller.stage() == StockpotStage.FINISHED
-                && !controller.lastCookedIngredients().isEmpty()) {
-            ingredientIds = controller.lastCookedIngredients();
+        if (controller.stage() == StockpotStage.PUT_INGREDIENT && !controller.ingredients().isEmpty()) {
+            List<Key> inputs = controller.ingredients().stream().map(Item::id).toList();
+            Key liquid = controller.soupBaseId();
+            long seed = ((org.bukkit.entity.Player) player.platformPlayer()).getWorld().getSeed();
+            var plan = FoodRecipeRegistry.instance().planFlex(ApplianceType.STOCKPOT, inputs, liquid, Math.max(1, cookingTime), seed);
+            var record = RecipeUtils.recordCookingPlan(InventoryUtils.createOrEmpty(recipeItemHasRecipe), ApplianceType.STOCKPOT,
+                    plan, failedResultItem, inputs, liquid);
+            if (record.isEmpty()) player.sendActionBar(Localization.component(MessageKeys.STOCKPOT_NO_RECIPE));
+            else {
+                InventoryUtils.shrinkHeld(player, itemInHand, 1);
+                InventoryUtils.giveOrHold(player, hand, record.get());
+                player.swingHand(hand);
+                player.sendActionBar(Localization.component(MessageKeys.STOCKPOT_RECIPE_SAVED));
+            }
+            return InteractionResult.SUCCESS_AND_CANCEL;
         }
+        List<Key> ingredientIds = controller.stage() == StockpotStage.FINISHED && !controller.lastCookedIngredients().isEmpty()
+                ? controller.lastCookedIngredients() : null;
         // 锅里没料也没有上一次的记录 什么都没发生 交回原版
         if (ingredientIds == null) {
             return InteractionResult.PASS;

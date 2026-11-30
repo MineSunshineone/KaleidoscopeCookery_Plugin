@@ -18,6 +18,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
+import net.kaleidoscope.cookery.recipe.CookingPlan;
 import net.kaleidoscope.cookery.recipe.AccurateFoodRecipe;
 import net.kaleidoscope.cookery.recipe.FlexFoodRecipe;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
@@ -211,6 +212,36 @@ public final class RecipeUtils {
         writeDisplay(meta, displayName(result), applianceDisplayName(appliance), ingredients,
                 label(TEXT_OUTPUT).append(Component.space()).append(image(result)), null);
         stack.setItemMeta(meta);
+    }
+
+    /** Record what the current inputs would cook, including exact/source-fuzzy recipes and the original failed dish. */
+    public static Optional<Item> recordCookingPlan(Item target, ApplianceType appliance, CookingPlan plan,
+                                                  Key failedDish, List<Key> ingredients, Key liquid) {
+        if (ItemUtils.isEmpty(target) || (appliance != ApplianceType.POT && appliance != ApplianceType.STOCKPOT)
+                || ingredients.isEmpty() || ingredients.size() > MAX_AUTO_FILL_INGREDIENTS || !plan.valid()) return Optional.empty();
+        CookingPlan.Output output;
+        if (!plan.matched()) output = new CookingPlan.Output(failedDish, 1, List.of(), null);
+        else if (plan.outputs().size() == 1) output = plan.outputs().getFirst();
+        else return Optional.empty();
+        Item result = Item.byId(output.key());
+        if (ItemUtils.isEmpty(result)) return Optional.empty();
+        ItemStack stack = (ItemStack) target.platformItem();
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return Optional.empty();
+        writeRecord(meta, output.key(), "source_" + appliance.name().toLowerCase(java.util.Locale.ROOT), ingredients);
+        Component title = displayName(result);
+        if (output.quality() != null) title = title.colorIfAbsent(NamedTextColor.NAMES.value(output.quality().color()));
+        writeDisplay(meta, title, applianceDisplayName(appliance), ingredients,
+                label(TEXT_OUTPUT).append(Component.space()).append(images(output.key(), Math.min(9, output.count()))), liquid);
+        if (output.quality() != null) {
+            List<Component> lore = new ArrayList<>(meta.lore());
+            lore.add(label(output.quality().translationKey()).color(NamedTextColor.NAMES.value(output.quality().color())));
+            meta.lore(lore);
+        }
+        if (!stack.setItemMeta(meta)) return Optional.empty();
+        Item recorded = BukkitItemManager.instance().wrap(stack);
+        if (output.quality() != null) ict.minesunshineone.cookery.dish.SourceDishQuality.stamp(recorded, output.quality());
+        return Optional.of(recorded);
     }
 
     private static void writeRecord(ItemMeta meta, Key id, String kind, List<Key> ingredients) {

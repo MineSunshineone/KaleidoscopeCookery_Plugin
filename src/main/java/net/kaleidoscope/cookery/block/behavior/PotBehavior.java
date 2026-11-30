@@ -337,6 +337,21 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
             player.sendActionBar(Localization.component(MessageKeys.POT_BURNT_NO_RECIPE));
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
+        if (controller.stage() == PotStage.IDLE && controller.hasOil() && !controller.ingredients().isEmpty()) {
+            List<Key> inputs = controller.ingredients().stream().map(Item::id).toList();
+            long seed = ((org.bukkit.World) context.getLevel().platformWorld()).getSeed();
+            var plan = FoodRecipeRegistry.instance().planFlex(ApplianceType.POT, inputs, null, Math.max(1, stirFryCount), seed);
+            var record = RecipeUtils.recordCookingPlan(InventoryUtils.createOrEmpty(recipeItemHasRecipe), ApplianceType.POT,
+                    plan, failedResultItem, inputs, null);
+            if (record.isEmpty()) player.sendActionBar(Localization.component(MessageKeys.POT_MIXED_NO_RECIPE));
+            else {
+                InventoryUtils.shrinkHeld(player, itemInHand, 1);
+                InventoryUtils.giveOrHold(player, hand, record.get());
+                player.swingHand(hand);
+                player.sendActionBar(Localization.component(MessageKeys.POT_RECIPE_SAVED));
+            }
+            return InteractionResult.SUCCESS_AND_CANCEL;
+        }
         if (controller.stage() != PotStage.DONE) {
             player.sendActionBar(Localization.component(MessageKeys.POT_NOT_DONE_YET));
             return InteractionResult.SUCCESS_AND_CANCEL;
