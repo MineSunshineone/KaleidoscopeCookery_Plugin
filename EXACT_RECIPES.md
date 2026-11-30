@@ -56,3 +56,9 @@ stock_exact_foods:
 `source_kitchen_pot.yml` 补上 70 条固定物品和 29 条含食材标签的精确配方。与上一节的 90 条、基础 CE 包 `source_tea_leaves.yml` 的 9 条合计 198 条，对应固定原 Mod 的 `recipe/pot`；不包含高汤锅、模糊配方或附属。标签条目保留 `#tag` 和固定原版 / NeoForge 21.1.230 的默认成员，兼容服务端没有 NeoForge 公共标签的情况；未安装的可选物品不会被凭空视为存在。生成/复核工具在 Addons 仓 `tools/generate_kitchen_source_pot.py`。
 
 如果隔离服曾用热重载把同名文件临时放进基础包 `kaleidoscopecookery/configuration/recipe/`，之后更换含此数据的厨房兼容 JAR 时，先核对内容，只保留一个活动副本。JAR 管理的落点在 `kaleidoscopecookery_effects/configuration/recipe/`；不要移除不相同的用户自定义文件。
+
+### 原版精确高汤锅数据
+
+`source_kitchen_stockpot.yml` 根据同一固定原版提交补全 68 条：38 条固定物品、30 条含标签。已有 `source_milk_tea.yml` 的 9 条奶茶按原 JSON 逐项核对后保留，不重复注册。保留默认水底、300 刻和碗；空容器列表接空手。鱼桶按桶身份匹配，熔岩和水不互相替代。9 条米饭将每批的实际用时与专用完成纹理绑到精确配方，1–9 份分别为 100–900 刻，原有 flex 路径和旧存档状态不动。
+
+配置生成/核对：`python ../KaleidoscopeAddons_Plugin/tools/generate_kitchen_source_stockpot.py --neoforge <pinned-jar> --yaml-lib <ruamel-dir> --check`。米饭原版额外的气泡颜色字段仍单列，不以通用粒子冒充；同服中式豆汁的三种子标签也包含三份稻米，和厨房三份米饭同输入，合装选择另验。
