@@ -26,7 +26,7 @@ stock_exact_foods:
     ingredients:
       - minecraft:cod|minecraft:salmon
       - minecraft:potato
-    liquid: [minecraft:water]
+    liquid: [minecraft:water_bucket]
     result: example:fish_soup
     count: 3
     carrier: minecraft:bowl
@@ -35,7 +35,7 @@ stock_exact_foods:
 
 - 每一行代表一个原料槽，最多9槽。重复原料写重复行，替代材料用 `|` 分隔；必须完全匹配数量，不接受多余材料。交叉替代组使用完整匹配，不会因贪心分配漏掉有效组合。
 - 产物数量使用 `count`，不会按比例或品质再次缩放，也不会给精确配方附加 flex 品质。高汤锅当前最多9份，炒锅最多64份。
-- `carrier` 缺省或为 `minecraft:air` 时为空手盛出；高汤锅 `liquid` 使用汤底流体ID，例如 `minecraft:water`，不是桶ID。
+- `carrier` 缺省或为 `minecraft:air` 时为空手盛出；26.3 高汤锅控制器匹配实际投入的汤底载体 ID，例如 `minecraft:water_bucket`／`minecraft:lava_bucket`；鱼桶使用各自独立的物品 ID。
 - 高汤锅使用 `cooking_time`；新开炒的精确炒锅配方独立计算加工时间和翻炒次数。倒油后计60秒有火备料时间，到期时若完整匹配精确配方便自动开炒，也可用锅铲提前开始；开炒的第一铲计入翻炒次数。备料结束时没有精确匹配则保留原灵活配方的手动开炒方式，不自动消耗空锅的油。
 - 正式开炒后锁定原料，倒计时不受翻炒动画影响，动画也不作为精确配方连续翻炒的冷却；停火暂停，达到翻炒次数仍须等 `cooking_time` 结束。次数不足得到一份迷之炒菜，次数足够得到固定产量；两者都有原版40秒有火盛出窗口，随后进入20秒烧焦期。配方中的0次翻炒也有效。出锅容器和交互仍沿用插件原接口，未改为原Mod整锅一次盛出的方式。
 - 精确批次的剩余时间、翻炒要求与产物计划一同存档，配置重载不改变已开炒批次；时间数据损坏时暂停并保留原料。没有新计时字段的旧批次继续走原翻炒完成机制。原灵活配方的加工时长和出锅窗口保持现有配置。
