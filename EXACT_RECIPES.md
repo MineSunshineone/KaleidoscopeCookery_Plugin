@@ -45,3 +45,8 @@ stock_exact_foods:
 来源对照：[原 Mod 1.21.1 NeoForge 分支](https://github.com/KaleidoscopeMods/KaleidoscopeCookery/tree/4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c)，重点是 `PotRecipe`、`StockpotRecipe`、`BaseRecipe` 的9槽精确匹配和固定结果。该扩展没有用比例缩放代替这些规则。
 
 验证源码按本仓库约定放在外部：`../KaleidoscopeAddons_Plugin/tools/kitchen_checks/`。使用 `gradlew -I ../KaleidoscopeAddons_Plugin/tools/kitchen_checks/kitchen-checks.init.gradle exactRecipeCheck exactPotCookingCheck exactProbeJar` 可运行规则检查并生成临时探针；探针不进入厨房正式JAR。`kitchenexactprobe`核对来源配方；`kitchenpotprobe`仅允许在带验证标记、23366端口的空白本地实例由控制台执行，在所属区域测试临时炒锅并清理。它不是玩家操作、真正区块卸载或跨区域压力测试。
+
+
+## 26.3 内置的基础食材配方
+
+`source_vanilla_pot.yml` 随 26.3 兼容 JAR 的 `kitchen-effects-pack.zip` 安装。它来自上述固定原版提交的 90 个 JSON：牛肉、鸡肉、紫颂果、鳕鱼、海带、羊肉、猪排、马铃薯、兔肉和鲑鱼，每组 1–9 个同种原料。源默认值为 200 个有火游戏刻、3 次翻炒、空手收取；输出是源固定数量，不赋予模糊配方品质。旧模糊配方没有删除；不完整精确匹配仍走原有逻辑。检查生成文件可用 `python ../KaleidoscopeAddons_Plugin/tools/generate_kitchen_vanilla_pot.py --check`。此清单不含厨房自有原料、Tag 配方或其他附属的精确配方。
