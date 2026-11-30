@@ -1,0 +1,58 @@
+# Source: KaleidoscopeCookery 4d39e36c, red_lantern. See licenses/source_red_lantern.
+# These two extended upward piston bases have identical native shapes and display model.
+block_state_mappings:
+  "minecraft:sticky_piston[extended=true,facing=up]": "minecraft:piston[extended=true,facing=up]"
+blocks:
+  kaleidoscopecookery:red_lantern:
+    settings:
+      item: kaleidoscopecookery:red_lantern
+      hardness: 0.3
+      resistance: 0.3
+      map_color: red
+      push_reaction: normal
+      can_occlude: false
+      is_view_blocking: false
+      is_suffocating: false
+      block_light: 0
+      luminance: 14
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    state:
+      state: "minecraft:sticky_piston[extended=true,facing=up]"
+      model: kaleidoscope_cookery:block/red_lantern
+    loot:
+      template: default:loot_table/self
+items:
+  kaleidoscopecookery:red_lantern:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/red_lantern
+    data:
+      item_name: "<!i><lang:block.kaleidoscopecookery.red_lantern>"
+    behavior:
+      type: block_item
+      block: kaleidoscopecookery:red_lantern
+recipes:
+  kaleidoscopecookery:craft_red_lantern:
+    type: shaped
+    category: misc
+    pattern:
+      - PCP
+      - DLD
+      - PDP
+    ingredients:
+      C: minecraft:iron_chain
+      D: minecraft:red_dye
+      L: minecraft:candle
+      P: minecraft:paper
+    result:
+      id: kaleidoscopecookery:red_lantern
+      count: 1
+lang#source_red_lantern:
+  en_us:
+    block.kaleidoscopecookery.red_lantern: Red Lantern
+  zh_cn:
+    block.kaleidoscopecookery.red_lantern: 红灯笼
