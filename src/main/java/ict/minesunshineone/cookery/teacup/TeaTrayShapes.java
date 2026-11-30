@@ -23,6 +23,7 @@ public final class TeaTrayShapes implements BlockShape, Listener, AutoCloseable 
             if (installed == null && TeaTrayBehavior.from(block.defaultState()) != null) installed = this;
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.crop.TeaTreeBehavior.class);
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.dish.SourceMilkTeaBehavior.class);
+            if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.bench.LongBenchBehavior.class);
             if (installed == null) continue;
             BlockShape selected = installed;
             for (var state : block.getPossibleStates(new CompoundTag())) {
@@ -33,9 +34,9 @@ public final class TeaTrayShapes implements BlockShape, Listener, AutoCloseable 
             }
         }
     }
-    @Override public Object getShape(Object block, Object[] args) { return shape; }
-    @Override public Object getCollisionShape(Object block, Object[] args) { return shape; }
-    @Override public Object getSupportShape(Object block, Object[] args) { return shape; }
+    public Object getShape(Object block, Object[] args) { return shape; }
+    public Object getCollisionShape(Object block, Object[] args) { return shape; }
+    public Object getSupportShape(Object block, Object[] args) { return shape; }
     // CE 26.10 uses typed shape arguments; retain its descriptors alongside the older published API.
     public Object getShape(Object block, Object state, Object world, Object pos, Object context) { return shape; }
     public Object getCollisionShape(Object block, Object state, Object world, Object pos, Object context) { return shape; }

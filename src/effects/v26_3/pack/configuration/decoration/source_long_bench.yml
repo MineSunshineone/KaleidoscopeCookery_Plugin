@@ -1,0 +1,163 @@
+# Fixed source: KaleidoscopeCookery 4d39e36c. See licenses/source_long_bench.
+blocks:
+  kaleidoscopecookery:long_bench:
+    settings:
+      item: kaleidoscopecookery:long_bench
+      hardness: 2
+      resistance: 3
+      map_color: wood
+      instrument: bass
+      burnable: true
+      push_reaction: normal
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      tags:
+        - minecraft:mineable/axe
+    behaviors:
+      - type: kaleidoscopecookery:long_bench
+      - type: seat_block
+        seats:
+          - position: 0,-0.1,0
+            yaw: 180
+            limit_player_rotation: false
+    loot:
+      template: default:loot_table/self
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        position:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+      appearances:
+        x_0:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/single
+            yaw: 0
+        x_1:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/left
+            yaw: 0
+        x_2:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/middle
+            yaw: 0
+        x_3:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/right
+            yaw: 0
+        z_0:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/single
+            yaw: 90
+        z_1:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/left
+            yaw: 90
+        z_2:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/middle
+            yaw: 90
+        z_3:
+          state: "minecraft:petrified_oak_slab[type=bottom,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bench/right
+            yaw: 90
+      variants:
+        facing=north,position=0:
+          appearance: x_0
+        facing=north,position=1:
+          appearance: x_1
+        facing=north,position=2:
+          appearance: x_2
+        facing=north,position=3:
+          appearance: x_3
+        facing=south,position=0:
+          appearance: x_0
+        facing=south,position=1:
+          appearance: x_1
+        facing=south,position=2:
+          appearance: x_2
+        facing=south,position=3:
+          appearance: x_3
+        facing=east,position=0:
+          appearance: z_0
+        facing=east,position=1:
+          appearance: z_1
+        facing=east,position=2:
+          appearance: z_2
+        facing=east,position=3:
+          appearance: z_3
+        facing=west,position=0:
+          appearance: z_0
+        facing=west,position=1:
+          appearance: z_1
+        facing=west,position=2:
+          appearance: z_2
+        facing=west,position=3:
+          appearance: z_3
+items:
+  show:kaleidoscopecookery/bench/single:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/long_bench/single
+  show:kaleidoscopecookery/bench/left:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/long_bench/left
+  show:kaleidoscopecookery/bench/middle:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/long_bench/middle
+  show:kaleidoscopecookery/bench/right:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/long_bench/right
+  kaleidoscopecookery:long_bench:
+    material: minecraft:paper
+    data:
+      item_name: "<!i><lang:block.kaleidoscopecookery.long_bench>"
+    model: kaleidoscope_cookery:block/long_bench/single
+    behavior:
+      type: block_item
+      block: kaleidoscopecookery:long_bench
+recipes:
+  kaleidoscopecookery:craft_long_bench:
+    type: shaped
+    category: misc
+    pattern:
+      - PPP
+      - FSF
+    ingredients:
+      P: minecraft:oak_planks
+      F: minecraft:oak_fence
+      S: minecraft:stick
+    result:
+      id: kaleidoscopecookery:long_bench
+      count: 1
+lang#source_long_bench:
+  en_us:
+    block.kaleidoscopecookery.long_bench: Long Bench
+  zh_cn:
+    block.kaleidoscopecookery.long_bench: 长板凳
