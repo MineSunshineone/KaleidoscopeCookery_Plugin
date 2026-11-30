@@ -1,0 +1,108 @@
+# Original source 4d39e36c; server-side 2/16 shape via BambooTrayBehavior.
+blocks:
+  kaleidoscopecookery:bamboo_tray:
+    settings:
+      item: kaleidoscopecookery:bamboo_tray
+      hardness: 0.5
+      resistance: 0.5
+      map_color: wood
+      push_reaction: destroy
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.bamboo.break
+        step: minecraft:block.bamboo.step
+        place: minecraft:block.bamboo.place
+        hit: minecraft:block.bamboo.hit
+        fall: minecraft:block.bamboo.fall
+    behavior:
+      type: kaleidoscopecookery:bamboo_tray
+    states:
+      properties:
+        stand:
+          type: boolean
+          default: false
+      appearances:
+        base:
+          state: "minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bamboo_tray/base
+        stand:
+          state: "minecraft:iron_trapdoor[facing=south,half=bottom,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/bamboo_tray/stand
+      variants:
+        stand=false:
+          appearance: base
+        stand=true:
+          appearance: stand
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscopecookery:bamboo_tray
+        - rolls: 1
+          entries:
+            - type: item
+              item: minecraft:paper
+              functions:
+                - type: kaleidoscopecookery:bamboo_tray_content
+                  slot: 0
+        - rolls: 1
+          entries:
+            - type: item
+              item: minecraft:paper
+              functions:
+                - type: kaleidoscopecookery:bamboo_tray_content
+                  slot: 1
+        - rolls: 1
+          entries:
+            - type: item
+              item: minecraft:paper
+              functions:
+                - type: kaleidoscopecookery:bamboo_tray_content
+                  slot: 2
+        - rolls: 1
+          entries:
+            - type: item
+              item: minecraft:paper
+              functions:
+                - type: kaleidoscopecookery:bamboo_tray_content
+                  slot: 3
+items:
+  kaleidoscopecookery:bamboo_tray:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:item/bamboo_tray
+    data:
+      item_name: "<!i><lang:block.kaleidoscopecookery.bamboo_tray>"
+    behavior:
+      type: kaleidoscopecookery:bamboo_tray
+  show:kaleidoscopecookery/bamboo_tray/base:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/bamboo_tray/base
+  show:kaleidoscopecookery/bamboo_tray/stand:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/bamboo_tray/stand
+recipes:
+  kaleidoscopecookery:craft_bamboo_tray:
+    type: shaped
+    category: misc
+    pattern: [" S ", "STS", " S "]
+    ingredients:
+      S: minecraft:string
+      T: minecraft:bamboo_trapdoor
+    result:
+      id: kaleidoscopecookery:bamboo_tray
+      count: 1
+lang#source_bamboo_tray:
+  en_us:
+    block.kaleidoscopecookery.bamboo_tray: Bamboo Tray
+  zh_cn:
+    block.kaleidoscopecookery.bamboo_tray: 竹匾

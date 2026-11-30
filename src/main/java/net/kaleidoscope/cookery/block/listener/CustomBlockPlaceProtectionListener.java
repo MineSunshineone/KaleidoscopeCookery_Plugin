@@ -1,6 +1,9 @@
 package net.kaleidoscope.cookery.block.listener;
 
 import ict.minesunshineone.cookery.oaktable.OakTableStructure;
+import ict.minesunshineone.cookery.bambootray.BambooTrayDispenser;
+import io.papermc.paper.event.block.BlockPreDispenseEvent;
+import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.kaleidoscope.cookery.item.ItemKeys;
 import net.kaleidoscope.cookery.util.InteractGuard;
 import net.kaleidoscope.cookery.util.PlacementGuard;
@@ -17,6 +20,11 @@ public final class CustomBlockPlaceProtectionListener implements Listener {
     public void onTableBreak(CustomBlockBreakEvent event) {
         if (OakTableStructure.table(event.blockState())
                 && !OakTableStructure.canBreak(event.getPlayer(), event.location(), event.blockState())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTrayDispense(BlockPreDispenseEvent event) {
+        BambooTrayDispenser.onDispense(KaleidoscopeCookeryPlugin.instance(),event);
     }
 
     @EventHandler(ignoreCancelled = true)

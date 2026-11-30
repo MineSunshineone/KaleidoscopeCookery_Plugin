@@ -19,10 +19,13 @@ public final class ItemBehaviors {
 
     private static Object oakTable;
     private static Object teaBanner;
+    private static Object bambooTray;
 
     private ItemBehaviors() {}
 
     public static void register() {
+        if (bambooTray == null) bambooTray = RegistryUtils.registerItemBehavior(ict.minesunshineone.cookery.bambootray.BambooTrayBehavior.TYPE,
+                (pack, path, id, section) -> new ict.minesunshineone.cookery.bambootray.BambooTrayBehavior.PlaceItem());
         if (teaBanner == null) teaBanner = RegistryUtils.registerItemBehavior(ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.TYPE,
                 (pack, path, id, section) -> new ict.minesunshineone.cookery.teabanner.TeaBannerBehavior.PlaceItem());
         if (oakTable == null) oakTable = RegistryUtils.registerItemBehavior(Key.of(ict.minesunshineone.cookery.oaktable.OakTableStructure.ID),
