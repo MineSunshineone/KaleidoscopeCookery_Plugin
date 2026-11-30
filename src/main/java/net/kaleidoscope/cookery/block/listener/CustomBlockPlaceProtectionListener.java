@@ -1,14 +1,23 @@
 package net.kaleidoscope.cookery.block.listener;
 
+import ict.minesunshineone.cookery.oaktable.OakTableStructure;
 import net.kaleidoscope.cookery.item.ItemKeys;
 import net.kaleidoscope.cookery.util.InteractGuard;
 import net.kaleidoscope.cookery.util.PlacementGuard;
 import net.momirealms.craftengine.bukkit.api.event.CustomBlockAttemptPlaceEvent;
+import net.momirealms.craftengine.bukkit.api.event.CustomBlockBreakEvent;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 // 被领地插件取消时客户端持续右键会反复预测再回滚 所以提前到写入前校验
 public final class CustomBlockPlaceProtectionListener implements Listener {
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTableBreak(CustomBlockBreakEvent event) {
+        if (OakTableStructure.table(event.blockState())
+                && !OakTableStructure.canBreak(event.getPlayer(), event.location(), event.blockState())) event.setCancelled(true);
+    }
 
     @EventHandler(ignoreCancelled = true)
     public void onAttemptPlace(CustomBlockAttemptPlaceEvent event) {

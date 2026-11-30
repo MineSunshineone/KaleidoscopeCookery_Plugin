@@ -1,0 +1,208 @@
+# Fixed source: KaleidoscopeCookery 4d39e36c. See licenses/source_oak_table.
+blocks:
+  kaleidoscopecookery:eight_immortals_table:
+    settings:
+      item: kaleidoscopecookery:eight_immortals_table
+      hardness: 2
+      resistance: 3
+      map_color: wood
+      instrument: bass
+      burnable: true
+      push_reaction: immoveable
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      tags:
+        - minecraft:mineable/axe
+      sounds:
+        break: minecraft:block.bamboo_wood.break
+        step: minecraft:block.bamboo_wood.step
+        place: minecraft:block.bamboo_wood.place
+        hit: minecraft:block.bamboo_wood.hit
+        fall: minecraft:block.bamboo_wood.fall
+    behavior:
+      type: kaleidoscopecookery:eight_immortals_table
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        part:
+          type: string
+          values: [right_bottom, left_bottom, right_top, left_top]
+          default: right_bottom
+      appearances:
+        east_left_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_bottom
+            yaw: 270
+        east_left_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_top
+            yaw: 270
+        east_right_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_bottom
+            yaw: 270
+        east_right_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_top
+            yaw: 270
+        north_left_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_bottom
+            yaw: 180
+        north_left_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_top
+            yaw: 180
+        north_right_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_bottom
+            yaw: 180
+        north_right_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_top
+            yaw: 180
+        south_left_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_bottom
+            yaw: 0
+        south_left_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_top
+            yaw: 0
+        south_right_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_bottom
+            yaw: 0
+        south_right_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_top
+            yaw: 0
+        west_left_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_bottom
+            yaw: 90
+        west_left_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/left_top
+            yaw: 90
+        west_right_bottom:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_bottom
+            yaw: 90
+        west_right_top:
+          state: "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]"
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscopecookery/oak_table/right_top
+            yaw: 90
+      variants:
+        facing=east,part=left_bottom:
+          appearance: east_left_bottom
+        facing=east,part=left_top:
+          appearance: east_left_top
+        facing=east,part=right_bottom:
+          appearance: east_right_bottom
+        facing=east,part=right_top:
+          appearance: east_right_top
+        facing=north,part=left_bottom:
+          appearance: north_left_bottom
+        facing=north,part=left_top:
+          appearance: north_left_top
+        facing=north,part=right_bottom:
+          appearance: north_right_bottom
+        facing=north,part=right_top:
+          appearance: north_right_top
+        facing=south,part=left_bottom:
+          appearance: south_left_bottom
+        facing=south,part=left_top:
+          appearance: south_left_top
+        facing=south,part=right_bottom:
+          appearance: south_right_bottom
+        facing=south,part=right_top:
+          appearance: south_right_top
+        facing=west,part=left_bottom:
+          appearance: west_left_bottom
+        facing=west,part=left_top:
+          appearance: west_left_top
+        facing=west,part=right_bottom:
+          appearance: west_right_bottom
+        facing=west,part=right_top:
+          appearance: west_right_top
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscopecookery:eight_immortals_table
+items:
+  show:kaleidoscopecookery/oak_table/right_bottom:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/eight_immortals_table/right_bottom
+  show:kaleidoscopecookery/oak_table/left_bottom:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/eight_immortals_table/left_bottom
+  show:kaleidoscopecookery/oak_table/right_top:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/eight_immortals_table/right_top
+  show:kaleidoscopecookery/oak_table/left_top:
+    material: minecraft:paper
+    model: kaleidoscope_cookery:block/eight_immortals_table/left_top
+  kaleidoscopecookery:eight_immortals_table:
+    material: minecraft:paper
+    data:
+      item_name: "<!i><lang:block.kaleidoscopecookery.eight_immortals_table>"
+    model: kaleidoscope_cookery:item/eight_immortals_table
+    behavior:
+      type: kaleidoscopecookery:eight_immortals_table
+recipes:
+  kaleidoscopecookery:craft_eight_immortals_table:
+    type: shaped
+    category: misc
+    pattern: [FPF, PPP, FPF]
+    ingredients:
+      F: minecraft:oak_fence
+      P: minecraft:oak_planks
+    result:
+      id: kaleidoscopecookery:eight_immortals_table
+      count: 1
+lang#source_oak_table:
+  en_us:
+    block.kaleidoscopecookery.eight_immortals_table: Eight Immortals Table
+  zh_cn:
+    block.kaleidoscopecookery.eight_immortals_table: 八仙桌

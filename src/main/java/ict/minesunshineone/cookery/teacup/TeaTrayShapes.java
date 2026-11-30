@@ -24,11 +24,12 @@ public final class TeaTrayShapes implements BlockShape, Listener, AutoCloseable 
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.crop.TeaTreeBehavior.class);
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.dish.SourceMilkTeaBehavior.class);
             if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.bench.LongBenchBehavior.class);
+            if (installed == null) installed = block.defaultState().behavior().getFirst(ict.minesunshineone.cookery.oaktable.OakTableBehavior.class);
             if (installed == null) continue;
             BlockShape selected = installed;
             for (var state : block.getPossibleStates(new CompoundTag())) {
                 Object raw = state.customBlockState().minecraftState(); Object owner = BlockStateUtils.getBlockOwner(raw);
-                if (!(owner instanceof DelegatingBlock delegate)) throw new IllegalStateException("Tea tray block cannot delegate its shape");
+                if (!(owner instanceof DelegatingBlock delegate)) throw new IllegalStateException("Source block cannot delegate its shape");
                 bindings.computeIfAbsent(delegate, ignored -> new Binding(delegate.shapeDelegate().value(), selected, new ArrayList<>())).states.add(raw);
                 delegate.shapeDelegate().bindValue(selected); BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.initCache(raw);
             }

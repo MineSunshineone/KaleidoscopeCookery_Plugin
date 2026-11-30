@@ -17,9 +17,13 @@ public final class ItemBehaviors {
     public static ItemBehaviorType<OilPotItemBehavior> OIL_POT;
     public static ItemBehaviorType<TransmutationLunchBagBehavior> TRANSMUTATION_LUNCH_BAG;
 
+    private static Object oakTable;
+
     private ItemBehaviors() {}
 
     public static void register() {
+        if (oakTable == null) oakTable = RegistryUtils.registerItemBehavior(Key.of(ict.minesunshineone.cookery.oaktable.OakTableStructure.ID),
+                (pack, path, id, section) -> new ict.minesunshineone.cookery.oaktable.OakTableItemBehavior());
         if(SOIL_SEED==null)SOIL_SEED=RegistryUtils.registerItemBehavior(Key.of("kaleidoscopecookery:soil_seed"),(pack,path,id,section)->new ict.minesunshineone.cookery.crop.SoilSeedItemBehavior(section.getNonNullIdentifier("block")));
         if (SOURCE_DISH == null) SOURCE_DISH = RegistryUtils.registerItemBehavior(Key.of("kaleidoscopecookery:source_dish_item"),
                 (pack, path, id, section) -> new ict.minesunshineone.cookery.dish.SourceDishItemBehavior(section.getNonNullIdentifier("block"), id));
