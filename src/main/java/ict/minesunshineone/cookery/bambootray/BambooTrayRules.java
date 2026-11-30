@@ -17,6 +17,7 @@ final class BambooTrayRules {
         int progress=(complete==Stage.NONE?current:0)+PERIOD;
         return progress>=duration ? new Progress(condition,duration,true) : new Progress(Stage.NONE,progress,false);
     }
+    static boolean restoresNativeLastItem(long removed,long now,int oldCount,int candidateCount){ return removed==now && oldCount==candidateCount; }
     static int batchCount(int current,int resultEach,int max) { return (int)Math.min(max,(long)current*resultEach); }
     static int visibleCopies(int count) { return count<=1 ? count : Math.min(5,(count-1)/16+2); }
 }

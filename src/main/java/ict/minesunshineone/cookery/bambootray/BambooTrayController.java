@@ -122,23 +122,42 @@ final class BambooTrayController extends BlockEntityController implements Invent
     @Override public void onUnload(){unavailable=true;}
     @Override public void onRemove(){unavailable=true;}
 
+    private record NativeReturn(Item original, Stage stage, int progress, long tick) { }
+
     private final class TrayInventory implements BukkitContainer, WorldlyContainer {
+        private final NativeReturn[] nativeReturns=new NativeReturn[4];
         private boolean valid(int n){return n>=0&&n<items.length&&owned();}
         @Override public int containerSize(){return items.length;}
         @Override public boolean isEmpty(){return !owned()||empty();}
         @Override public Item getItem(int slot){return valid(slot)?items[slot]:Item.empty();}
-        @Override public Item removeItem(int slot,int n){return valid(slot)?take(slot,n):Item.empty();}
+        @Override public Item removeItem(int slot,int n){
+            if(!valid(slot))return Item.empty();
+            Item before=items[slot];
+            nativeReturns[slot]=!before.isEmpty() && stages[slot]!=Stage.NONE && n>=before.count()
+                    ?new NativeReturn(before.copy(),stages[slot],ticks[slot],world().getGameTime()):null;
+            return take(slot,n);
+        }
         @Override public Item removeItemNoUpdate(int slot){return valid(slot)?take(slot,items[slot].count()):Item.empty();}
         @Override public void setItem(int slot,Item item){
             if(!valid(slot))return;
-            if(item.isEmpty()||stages[slot]!=Stage.NONE||!same(items[slot],item))reset(slot);
+            var rollback=nativeReturns[slot];nativeReturns[slot]=null;
+            boolean sameComponents=same(items[slot],item);
+            if(rollback!=null && items[slot].isEmpty() && same(rollback.original(),item)
+                    && BambooTrayRules.restoresNativeLastItem(rollback.tick(),world().getGameTime(),rollback.original().count(),item.count())){
+                // A full/cancelled destination returned the last completed item in the same native transfer.
+                stages[slot]=rollback.stage();ticks[slot]=rollback.progress();
+            }else if(item.isEmpty()||!sameComponents){
+                reset(slot);
+            }
+            // Paper replaces the source stack after a successful partial pull. Completed stacks cannot
+            // receive inserts, so a nonempty same-component replacement is the native remainder.
             items[slot]=item;changed(true);
         }
         @Override public int maxStackSize(){return 64;}
         @Override public void setMaxStackSize(int ignored){}
-        @Override public void setChanged(){if(owned())changed(true);}
+        @Override public void setChanged(){if(owned()){Arrays.fill(nativeReturns,null);changed(true);}}
         @Override public boolean stillValid(Player player){return owned()&&blockEntity.isValid();}
-        @Override public void clearContent(){if(owned()){for(int i=0;i<items.length;i++){items[i]=Item.empty();reset(i);}changed(true);}}
+        @Override public void clearContent(){if(owned()){Arrays.fill(nativeReturns,null);for(int i=0;i<items.length;i++){items[i]=Item.empty();reset(i);}changed(true);}}
         @Override public List<Item> contents(){return List.of(getItem(0),getItem(1),getItem(2),getItem(3));}
         @Override public WorldPosition position(){var p=blockEntity.pos;return blockEntity.world==null?null:new WorldPosition(blockEntity.world.world(),p.x(),p.y(),p.z());}
         @Override public int[] getSlotsForFace(Direction facing){return owned()?new int[]{0,1,2,3}:new int[0];}
