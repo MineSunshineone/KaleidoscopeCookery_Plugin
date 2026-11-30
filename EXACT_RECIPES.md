@@ -50,3 +50,9 @@ stock_exact_foods:
 ## 26.3 内置的基础食材配方
 
 `source_vanilla_pot.yml` 随 26.3 兼容 JAR 的 `kitchen-effects-pack.zip` 安装。它来自上述固定原版提交的 90 个 JSON：牛肉、鸡肉、紫颂果、鳕鱼、海带、羊肉、猪排、马铃薯、兔肉和鲑鱼，每组 1–9 个同种原料。源默认值为 200 个有火游戏刻、3 次翻炒、空手收取；输出是源固定数量，不赋予模糊配方品质。旧模糊配方没有删除；不完整精确匹配仍走原有逻辑。检查生成文件可用 `python ../KaleidoscopeAddons_Plugin/tools/generate_kitchen_vanilla_pot.py --check`。此清单不含厨房自有原料、Tag 配方或其他附属的精确配方。
+
+### 其余原版精确炒锅配方
+
+`source_kitchen_pot.yml` 补上 70 条固定物品和 29 条含食材标签的精确配方。与上一节的 90 条、基础 CE 包 `source_tea_leaves.yml` 的 9 条合计 198 条，对应固定原 Mod 的 `recipe/pot`；不包含高汤锅、模糊配方或附属。标签条目保留 `#tag` 和固定原版 / NeoForge 21.1.230 的默认成员，兼容服务端没有 NeoForge 公共标签的情况；未安装的可选物品不会被凭空视为存在。生成/复核工具在 Addons 仓 `tools/generate_kitchen_source_pot.py`。
+
+如果隔离服曾用热重载把同名文件临时放进基础包 `kaleidoscopecookery/configuration/recipe/`，之后更换含此数据的厨房兼容 JAR 时，先核对内容，只保留一个活动副本。JAR 管理的落点在 `kaleidoscopecookery_effects/configuration/recipe/`；不要移除不相同的用户自定义文件。
