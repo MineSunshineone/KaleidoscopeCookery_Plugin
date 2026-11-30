@@ -111,6 +111,11 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         return handlePlaceRaw(context, controller, mainItem);
     }
 
+    public ChoppingBoardController dispenserController(CEWorld world, BlockPos pos) {
+        BlockEntity block = world.getBlockEntityAtIfLoaded(pos);
+        return block != null && block.isValid() ? block.controller.get(ChoppingBoardController.class, controllerId) : null;
+    }
+
     private boolean isKnife(Item item) {
         if (item.isEmpty()) {
             return false;

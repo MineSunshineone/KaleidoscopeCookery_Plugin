@@ -126,12 +126,25 @@ public class ChoppingBoardController extends BlockEntityController {
     }
 
     public boolean place(Item food) {
+        return place(food, null);
+    }
+
+    /** The source dispenser refuses ingredients which have no actual chopping recipe. */
+    public boolean placeFromDispenser(Item food, Runnable debitOne) {
+        return place(food, java.util.Objects.requireNonNull(debitOne));
+    }
+
+    private boolean place(Item food, Runnable debitOne) {
         if (!isEmpty() || !canChop(food)) {
             return false;
         }
-        this.placedItem = food.copyWithCount(1);
+        CookingPlan plan = FoodRecipeRegistry.instance().planChopping(food.id());
+        if (debitOne != null && (!plan.valid() || !plan.matched())) return false;
+        Item placed = food.copyWithCount(1);
+        if (debitOne != null) debitOne.run();
+        this.placedItem = placed;
         this.currentStage = 1;
-        this.cookingPlan = FoodRecipeRegistry.instance().planChopping(food.id());
+        this.cookingPlan = plan;
         this.processingBlocked = false;
         refreshElementState();
         super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
@@ -181,7 +194,8 @@ public class ChoppingBoardController extends BlockEntityController {
     }
 
     public Item takeBack() {
-        if (isEmpty()) {
+        // The stored stage starts at 1, corresponding to the original's zero cuts.
+        if (isEmpty() || currentStage != 1) {
             return Item.empty();
         }
         Item ret = placedItem;

@@ -64,6 +64,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             resources.add(new ict.minesunshineone.cookery.entity.VillagerWantedHooks());
+            resources.add(new ict.minesunshineone.cookery.automation.ChoppingBoardDispenser(plugin));
             consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
             effects.start();
             var placedId=Key.of("kaleidoscopecookery:source_dish_effects");
