@@ -213,3 +213,13 @@ def potServingContract = tasks.register('potServingContract', JavaExec) {
     mainClass.set('net.kaleidoscope.cookery.block.behavior.PotServingContract')
 }
 tasks.named('check') { dependsOn(potServingContract) }
+
+sourceSets.create('teaCadenceContract') {
+    compileClasspath = sourceSets.main.output
+    runtimeClasspath = output + compileClasspath
+}
+def teaCadenceContract = tasks.register('teaCadenceContract', JavaExec) {
+    classpath = sourceSets.teaCadenceContract.runtimeClasspath
+    mainClass.set('net.kaleidoscope.cookery.block.entity.TeapotSourceCadenceContract')
+}
+tasks.named('check') { dependsOn(teaCadenceContract) }

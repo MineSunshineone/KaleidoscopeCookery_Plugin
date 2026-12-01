@@ -64,6 +64,7 @@ public final class TeapotController extends BlockEntityController {
     private static final String K_FIXED_SERVINGS = "fixed_servings";
     private static final String K_PLAN = "cooking_plan";
     private static final String K_BLOCKED = "completion_blocked";
+    private static final String K_SOURCE_CADENCE = "source_cadence";
     private static final int INGREDIENT_TIME = 200;
     private static final int CHECK_INTERVAL = 23;
     // 热源判定要读相邻方块状态 缓存周期
@@ -93,6 +94,8 @@ public final class TeapotController extends BlockEntityController {
     private int servings;
     private int fixedServings;
     private int currentTick = -1;
+    private boolean sourceCadence;
+    private long lastSourcePoll = Long.MIN_VALUE;
     private CookingPlan cookingPlan;
     private boolean completionBlocked;
     private boolean progressDirty;
@@ -202,6 +205,8 @@ public final class TeapotController extends BlockEntityController {
         input = held.copyWithCount(added);
         cookingPlan = plan;
         fixedServings = recipe.fixedServings();
+        sourceCadence = TeapotSourceCadence.applies(recipe.id().asString(), fixedServings);
+        lastSourcePoll = Long.MIN_VALUE;
         completionBlocked = false;
         currentTick = INGREDIENT_TIME;
         InventoryUtils.shrinkHeld(player, held, added);
@@ -219,6 +224,7 @@ public final class TeapotController extends BlockEntityController {
         currentTick = -1;
         cookingPlan = null;
         fixedServings = 0;
+        sourceCadence = false;
         completionBlocked = false;
         progressDirty = false;
         markChanged();
@@ -282,9 +288,18 @@ public final class TeapotController extends BlockEntityController {
         }
 
         if (status == PUT_INGREDIENT || status == PROCESSING) {
-            if (fluid == null || !heated) {
+            if (fluid == null || (!sourceCadence && !heated)) {
                 flushProgress();
                 return;
+            }
+            if (sourceCadence) {
+                int vanillaPositionHash = LocationUtils.toBlockPos(blockEntity.pos).hashCode();
+                if (!TeapotSourceCadence.due(gameTime, vanillaPositionHash) || lastSourcePoll == gameTime) return;
+                lastSourcePoll = gameTime;
+                if (!heated()) {
+                    flushProgress();
+                    return;
+                }
             }
             if (Math.floorMod(gameTime + posStagger(), CHECK_INTERVAL) == 0) onProcessingEffects();
             if (status == PUT_INGREDIENT) {
@@ -311,11 +326,7 @@ public final class TeapotController extends BlockEntityController {
             blockCompletion();
             return;
         }
-        if (currentTick > 0) {
-            currentTick--;
-            progressDirty = true;
-            if (currentTick > 0) return;
-        }
+        if (waitingForNextStage()) return;
         if (fixedServings > 0 && input.count() < cookingPlan.ingredientCount()) {
             blockCompletion();
             return;
@@ -335,11 +346,7 @@ public final class TeapotController extends BlockEntityController {
             blockCompletion();
             return;
         }
-        if (currentTick > 0) {
-            currentTick--;
-            progressDirty = true;
-            if (currentTick > 0) return;
-        }
+        if (waitingForNextStage()) return;
         if (result.isEmpty()) {
             Optional<FoodRecipeResult> recipeResult = cookingPlan.matched() ? cookingPlan.buildResult() : Optional.empty();
             if (recipeResult.isEmpty()) {
@@ -355,6 +362,13 @@ public final class TeapotController extends BlockEntityController {
         progressDirty = false;
         markChanged();
         refreshDisplay();
+    }
+
+    private boolean waitingForNextStage() {
+        if (currentTick <= 0) return false;
+        currentTick = TeapotSourceCadence.afterPoll(currentTick, sourceCadence);
+        progressDirty = true;
+        return TeapotSourceCadence.waitForNextPoll(currentTick, sourceCadence);
     }
 
     private void flushProgress() {
@@ -603,6 +617,7 @@ public final class TeapotController extends BlockEntityController {
         CompoundTag data = new CompoundTag();
         data.putInt(K_STATUS, status);
         data.putInt(K_CURRENT_TICK, currentTick);
+        if (sourceCadence) data.putBoolean(K_SOURCE_CADENCE, true);
         if (cookingPlan != null) data.put(K_PLAN, cookingPlan.save());
         data.putBoolean(K_BLOCKED, completionBlocked);
         if (fluid != null) {
@@ -625,6 +640,9 @@ public final class TeapotController extends BlockEntityController {
         }
         status = data.getInt(K_STATUS, PUT_INGREDIENT);
         currentTick = data.getInt(K_CURRENT_TICK, -1);
+        // Existing in-flight batches keep their pre-upgrade continuous clock.
+        sourceCadence = data.getBoolean(K_SOURCE_CADENCE, false);
+        lastSourcePoll = Long.MIN_VALUE;
         cookingPlan = data.containsKey(K_PLAN) ? CookingPlan.load(data.getCompound(K_PLAN)) : null;
         completionBlocked = data.getBoolean(K_BLOCKED, false);
         String fluidStr = data.getString(K_FLUID);
