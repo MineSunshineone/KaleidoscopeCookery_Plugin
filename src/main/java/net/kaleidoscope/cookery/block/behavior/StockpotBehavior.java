@@ -53,7 +53,6 @@ import net.kaleidoscope.cookery.item.ItemMatch;
 import net.kaleidoscope.cookery.item.ItemNames;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.cookery.recipe.FlexFoodRecipe;
-import net.kaleidoscope.cookery.recipe.ApplianceFoodRegistry;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
 import net.kaleidoscope.cookery.recipe.SoupBaseRegistry;
 import net.kaleidoscope.cookery.util.RecipeUtils;
@@ -76,6 +75,7 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
     public int particleInterval = 20;
     public int particleCount = 3;
     public int cookingTime = 400;
+    public int failedCookingTime = 300;
     public Key lidItem = ItemKeys.STOCKPOT_LID;
     public Key bowlItem = ItemKeys.BOWL;
     public Key recipeItemNoRecipe = ItemKeys.RECIPE_ITEM_NO_RECIPE;
@@ -315,8 +315,7 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
                                                Player player,
                                                InteractionHand hand, Item itemInHand) {
         // 加入食材
-        if (!itemInHand.isEmpty()
-                && ApplianceFoodRegistry.instance().isAllowed(ApplianceType.STOCKPOT, itemInHand.id())
+        if (!itemInHand.isEmpty() && !isStockpotTool(itemInHand)
                 && controller.ingredients().size() < StockpotController.MAX_INGREDIENTS) {
             if (controller.addIngredient(itemInHand.copyWithCount(1))) {
                 InventoryUtils.shrinkHeld(player, itemInHand, 1);
@@ -508,6 +507,8 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
             behavior.particleInterval = BehaviorConfig.getInt(section, behavior.particleInterval, "particle_interval", "particle-interval");
             behavior.particleCount = BehaviorConfig.getInt(section, behavior.particleCount, "particle_count", "particle-count");
             behavior.cookingTime = BehaviorConfig.getInt(section, behavior.cookingTime, "cooking_time", "cooking-time");
+            behavior.failedCookingTime = Math.max(1, BehaviorConfig.getInt(section, behavior.failedCookingTime,
+                    "failed_cooking_time", "failed-cooking-time"));
             behavior.lidItem = Key.of(BehaviorConfig.getString(section, behavior.lidItem.asString(), "lid_item", "lid-item"));
             behavior.bowlItem = Key.of(BehaviorConfig.getString(section, behavior.bowlItem.asString(), "bowl_item", "bowl-item"));
             behavior.recipeItemNoRecipe = Key.of(BehaviorConfig.getString(section, behavior.recipeItemNoRecipe.asString(), "recipe_item_no_recipe", "recipe-item-no-recipe"));

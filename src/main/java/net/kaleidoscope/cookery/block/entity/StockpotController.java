@@ -180,9 +180,7 @@ public class StockpotController extends BlockEntityController {
 
     public void tick() {
         if (stage == StockpotStage.COOKING && cookingPlan == null) {
-            cookingPlan = FoodRecipeRegistry.instance()
-                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime, ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed())
-                    .withWorkRequired(Math.max(1, currentTick));
+            cookingPlan = buildCookingPlan().withWorkRequired(Math.max(1, currentTick));
             super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
         }
         if (++dirtyTick >= 20) {
@@ -257,8 +255,7 @@ public class StockpotController extends BlockEntityController {
         }
 
         if (stage == StockpotStage.PUT_INGREDIENT && !ingredients.isEmpty() && Math.floorMod(gameTime + posStagger(), 5) == 0) {
-            cookingPlan = FoodRecipeRegistry.instance()
-                    .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime, ((org.bukkit.World) blockEntity.world.world().platformWorld()).getSeed());
+            cookingPlan = buildCookingPlan();
             stage = StockpotStage.COOKING;
             currentTick = cookingPlan.workRequired();
             completionBlocked = false;
@@ -329,6 +326,13 @@ public class StockpotController extends BlockEntityController {
         var plugin = KaleidoscopeCookeryPlugin.instance();
         if (plugin != null) plugin.getLogger().warning("Stockpot cooking paused at " + blockEntity.pos
                 + ": saved recipe or result is unavailable; ingredients retained.");
+    }
+
+    private CookingPlan buildCookingPlan() {
+        long worldSeed = ((World) blockEntity.world.world().platformWorld()).getSeed();
+        CookingPlan plan = FoodRecipeRegistry.instance()
+                .planFlex(ApplianceType.STOCKPOT, ingredientIds(), this.soupBaseId, behavior.cookingTime, worldSeed);
+        return plan.matched() ? plan : plan.withWorkRequired(behavior.failedCookingTime);
     }
 
     private List<Key> ingredientIds() {
@@ -428,7 +432,7 @@ public class StockpotController extends BlockEntityController {
     public boolean addIngredient(Item item) {
         if (hasLid()) return false;
         if (stage != StockpotStage.PUT_INGREDIENT && stage != StockpotStage.COOKING) return false;
-        if (ingredients.size() >= MAX_INGREDIENTS) return false;
+        if (ingredients.size() >= MAX_INGREDIENTS || ItemUtils.isEmpty(item) || StockpotIngredientRules.blocks(item)) return false;
 
         ingredients.add(item);
         if (stage == StockpotStage.COOKING) {
