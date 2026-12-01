@@ -1,12 +1,10 @@
 package net.kaleidoscope.cookery.block.entity;
 
-import net.kaleidoscope.cookery.util.MessageKeys;
 import net.kaleidoscope.cookery.block.behavior.TrashCanBehavior;
 import net.kaleidoscope.cookery.util.BlockEntityNbt;
 import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.kaleidoscope.cookery.util.InteractGuard;
 import net.kaleidoscope.cookery.util.FoliaUtil;
-import net.kaleidoscope.cookery.util.Localization;
 import net.kaleidoscope.cookery.block.entity.render.Particles;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
 import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
@@ -202,6 +200,9 @@ public class TrashCanController extends FurnitureController {
 
     @Override
     public InteractionResult useOnFurniture(FurnitureHitBox hitBox, InteractEntityContext context) {
+        if (context.getHand() != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
         Player player = context.getPlayer();
         if (!InteractGuard.canInteract(player, furniture().position())) {
             return InteractionResult.PASS;
@@ -211,24 +212,17 @@ public class TrashCanController extends FurnitureController {
         }
 
         Item itemInHand = player.getItemInHand(InteractionHand.MAIN_HAND);
-        // 空手潜行才倒空 手上有东西时潜行右键仍然是丢垃圾 免得误清
-        if (player.isSneaking() && itemInHand.isEmpty()) {
-            if (!clearStorage()) {
-                return InteractionResult.PASS;
-            }
-            player.sendActionBar(Localization.component(MessageKeys.TRASHCAN_CLEARED));
-            player.swingHand(InteractionHand.MAIN_HAND);
-            return InteractionResult.SUCCESS_AND_CANCEL;
+        // The source shares one main-hand route: ordinary empty passes, secondary empty withdraws,
+        // and non-empty deposits. There is no bulk-clear action on either empty gesture.
+        TrashCanUse action = TrashCanUse.select(itemInHand.isEmpty(), player.isSecondaryUseActive());
+        if (action == TrashCanUse.PASS) {
+            return InteractionResult.PASS;
         }
-
-        if (itemInHand.isEmpty()) {
-            if (!withdrawItem(player, InteractionHand.MAIN_HAND)) {
-                return InteractionResult.PASS;
-            }
-            player.swingHand(InteractionHand.MAIN_HAND);
-            return InteractionResult.SUCCESS_AND_CANCEL;
+        if (action == TrashCanUse.WITHDRAW) {
+            withdrawItem(player, InteractionHand.MAIN_HAND);
+        } else {
+            putItem(itemInHand, player);
         }
-        putItem(itemInHand, player);
         player.swingHand(InteractionHand.MAIN_HAND);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
@@ -270,25 +264,6 @@ public class TrashCanController extends FurnitureController {
         playEffects(1.0f);
         playAnimation(OPEN_FRAMES);
         furniture().setUnsaved();
-    }
-
-    // 潜行右键倒空 内容直接销毁不返还 空桶返回 false 让调用方 PASS
-    public boolean clearStorage() {
-        boolean any = false;
-        for (int i = 0; i < SLOTS; i++) {
-            if (!storage[i].isEmpty()) {
-                storage[i] = Item.empty();
-                any = true;
-            }
-        }
-        if (!any) {
-            return false;
-        }
-        element.refreshItemsAndBroadcast();
-        playEffects(0.6f);
-        playAnimation(WITHDRAW_FRAMES);
-        furniture().setUnsaved();
-        return true;
     }
 
     public boolean withdrawItem(Player player, InteractionHand hand) {
