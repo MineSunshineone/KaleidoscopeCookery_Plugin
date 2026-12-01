@@ -7,7 +7,7 @@ import java.util.function.BiFunction;
 /** Server-loader surface; the transient processor and liquid exclusions last for one native placement. */
 public final class VillageKitchenNativePhase {
     public static volatile MethodHandle nativePlace;
-    public static volatile Class<?> liquidContainer;
+    public static volatile MethodHandle nativePlaceLiquid;
     public static volatile BiFunction<Object,Object,Object[]> append;
     private static final ThreadLocal<Object[]> SCOPE = new ThreadLocal<>();
 
@@ -18,7 +18,7 @@ public final class VillageKitchenNativePhase {
         var previous = SCOPE.get();
         var handler = append;
         var binding = handler == null ? null : handler.apply(element,settings);
-        if (binding != null) SCOPE.set(new Object[]{template,level,binding[1]});
+        if (binding != null) SCOPE.set(new Object[]{template,binding[1]});
         else if (previous != null) SCOPE.remove();
         try {
             return (boolean) nativePlace.invokeExact(template,level,pos,ref,settings,random,flags);
@@ -29,9 +29,15 @@ public final class VillageKitchenNativePhase {
         }
     }
 
-    public static boolean canContainLiquid(Object block,Object level,Object template) {
-        if (!liquidContainer.isInstance(block)) return false;
+    /** Skip the engine's actual fluid callback only for this placement's validated dry cells. */
+    public static boolean placeLiquid(Object block,Object level,Object pos,Object state,Object fluid,Object template) throws Throwable {
         var scope = SCOPE.get();
-        return scope == null || scope[0] != template || scope[1] != level || !((Set<?>)scope[2]).contains(block);
+        if (scope != null && scope[0] == template) {
+            // Shiroha's native template unwraps TransformerLevelAccessor before any writes.
+            // The transient finalizer reports that actual delegate, not the incoming wrapper.
+            var dry = (Object[])scope[1];
+            if (dry[0] == level && ((Set<?>)dry[1]).contains(pos)) return false;
+        }
+        return (boolean) nativePlaceLiquid.invokeExact(block,level,pos,state,fluid);
     }
 }

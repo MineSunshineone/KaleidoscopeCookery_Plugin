@@ -72,7 +72,9 @@ public final class VillageKitchenPlacement implements AutoCloseable {
                 var place = MethodHandles.publicLookup().unreflect(nms.templatePlace).asType(MethodType.methodType(boolean.class,
                         Object.class,Object.class,Object.class,Object.class,Object.class,Object.class,int.class));
                 bridge.getField("nativePlace").set(null,place);
-                bridge.getField("liquidContainer").set(null,nms.liquid);
+                var liquid = MethodHandles.publicLookup().unreflect(nms.placeLiquid).asType(MethodType.methodType(boolean.class,
+                        Object.class,Object.class,Object.class,Object.class,Object.class));
+                bridge.getField("nativePlaceLiquid").set(null,liquid);
                 transformer = weave();
                 callback.set(null, (BiFunction<Object,Object,Object[]>) this::append);
             }
@@ -112,6 +114,7 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         var poolSignature = named("place").and(takesArguments(nms.poolPlace.getParameterTypes())).and(returns(boolean.class));
         var templateSignature = named("placeInWorld").and(takesArguments(nms.templatePlace.getParameterTypes())).and(returns(boolean.class));
         String placeDescriptor = Type.getMethodDescriptor(nms.templatePlace);
+        String liquidDescriptor = Type.getMethodDescriptor(nms.placeLiquid);
         var handle = new AgentBuilder.Default().disableClassFormatChanges().with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
                 .with(new AgentBuilder.Listener.Adapter() {
                     @Override public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable failure) {
@@ -124,7 +127,7 @@ public final class VillageKitchenPlacement implements AutoCloseable {
                     var methods = new AsmVisitorWrapper.ForDeclaredMethods().writerFlags(ClassWriter.COMPUTE_MAXS);
                     return builder.visit(type.getName().equals(POOL)
                             ? methods.method(poolSignature,(t,m,base,ctx,types,w,r)->wrap(base,placeDescriptor))
-                            : methods.method(templateSignature,(t,m,base,ctx,types,w,r)->maskLiquid(base)));
+                            : methods.method(templateSignature,(t,m,base,ctx,types,w,r)->maskLiquidCalls(base,liquidDescriptor)));
                 }).installOn(agent);
         if (!applied.containsAll(targets) || error.get() != null) {
             handle.reset(agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
@@ -152,20 +155,20 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         };
     }
 
-    private static MethodVisitor maskLiquid(MethodVisitor downstream) {
+    private static MethodVisitor maskLiquidCalls(MethodVisitor downstream,String liquidDescriptor) {
         return new MethodVisitor(Opcodes.ASM9,downstream) {
             int replacements;
-            @Override public void visitTypeInsn(int opcode,String type) {
-                if (opcode == Opcodes.INSTANCEOF && type.equals(LIQUID.replace('.','/'))) {
-                    // The stack holds the native block. Also pass accessor and template to fence nested placements.
-                    super.visitVarInsn(Opcodes.ALOAD,1);
+            @Override public void visitMethodInsn(int opcode,String owner,String name,String descriptor,boolean isInterface) {
+                if (opcode == Opcodes.INVOKEINTERFACE && owner.equals(LIQUID.replace('.','/'))
+                        && name.equals("placeLiquid") && descriptor.equals(liquidDescriptor)) {
+                    // Keep the receiver/position/state/fluid unchanged for every unmarked cell.
                     super.visitVarInsn(Opcodes.ALOAD,0);
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC,BRIDGE,"canContainLiquid","(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z",false);
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC,BRIDGE,"placeLiquid","("+"Ljava/lang/Object;".repeat(6)+")Z",false);
                     replacements++;
-                } else super.visitTypeInsn(opcode,type);
+                } else super.visitMethodInsn(opcode,owner,name,descriptor,isInterface);
             }
             @Override public void visitEnd() {
-                if (replacements != 2) throw new IllegalStateException("Native template liquid phases changed: "+replacements);
+                if (replacements != 2) throw new IllegalStateException("Native template liquid call layout changed: "+replacements);
                 super.visitEnd();
             }
         };
@@ -177,9 +180,9 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         String id = left.get().toString();
         var layout = layouts.get(id);
         if (layout == null) return null;
-        Set<Object> nonLiquid = Collections.newSetFromMap(new IdentityHashMap<>());
+        var dry = new Object[]{null,new HashSet<>()};
         var handler = (InvocationHandler) (proxy, method, args) -> {
-            if (method.equals(nms.finalizeMethod)) return finalizeKitchen(id,layout,nonLiquid,args);
+            if (method.equals(nms.finalizeMethod)) return finalizeKitchen(id,layout,dry,args);
             if (method.isDefault()) return InvocationHandler.invokeDefault(proxy,method,args);
             return switch (method.getName()) {
                 case "toString" -> "KaleidoscopeKitchenPlacement["+id+"]";
@@ -190,10 +193,11 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         };
         var proxy = Proxy.newProxyInstance(nms.processor.getClassLoader(),new Class<?>[]{nms.processor},handler);
         nms.call(nms.addProcessor,settings,proxy);
-        return new Object[]{(Runnable) () -> nms.call(nms.popProcessor,settings,proxy),nonLiquid};
+        return new Object[]{(Runnable) () -> nms.call(nms.popProcessor,settings,proxy),dry};
     }
 
-    private List<?> finalizeKitchen(String id, Map<Cell,Integer> layout, Set<Object> nonLiquid, Object[] args) {
+    @SuppressWarnings("unchecked")
+    private List<?> finalizeKitchen(String id, Map<Cell,Integer> layout, Object[] dry,Object[] args) {
         Object region = args[0], origin = args[1], settings = args[5];
         var source = (List<?>) args[3];
         var result = (List<?>) args[4];
@@ -214,6 +218,8 @@ public final class VillageKitchenPlacement implements AutoCloseable {
             }
         });
         if (needed.isEmpty()) return result;
+        if (dry[0]!=null && dry[0]!=region) throw new IllegalStateException("Multiple native accessors in one kitchen placement");
+        dry[0]=region;
         for (var info : source) {
             Object local = nms.call(nms.infoPos,info);
             Integer original = sourceExpected.remove(nms.cell(local));
@@ -225,7 +231,6 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         Object center = nms.call(nms.center,region);
         int cx = (int)nms.call(nms.chunkX,center), cz = (int)nms.call(nms.chunkZ,center);
         Object chunk = nms.call(nms.regionChunk,region,cx,cz);
-        Object rotation = nms.call(nms.rotation,settings);
         var blocks = new ArrayList<Object>(result.size());
         Set<Object> replaced = new HashSet<>();
         for (var info : result) {
@@ -247,7 +252,7 @@ public final class VillageKitchenPlacement implements AutoCloseable {
             var state = states.resolve(id,VillageKitchenStates.Turn.NONE,level).customBlockState().minecraftState();
             // Source stove, crops and ristras are all dry. CE's proxy classes implement LiquidBlockContainer
             // even for those states; the native waterlogging pass must not ask such a proxy to place EMPTY.
-            nonLiquid.add(nms.call(nms.getBlock,nms.call(nms.rotate,state,rotation)));
+            ((Set<Object>)dry[1]).add(at);
             blocks.add(nms.info(at,state));
         }
         if (!needed.isEmpty()) throw new IllegalStateException("Native crop chain omitted markers from "+id+": "+needed.keySet());
@@ -269,7 +274,7 @@ public final class VillageKitchenPlacement implements AutoCloseable {
         final Class<?> pool = type(POOL), region = type(MC+"server.level.WorldGenRegion"), processor = type(TM+"StructureProcessor"), liquid = type(LIQUID);
         final Constructor<?> infoConstructor, posConstructor;
         final Field elementTemplate;
-        final Method poolPlace, templatePlace, eitherLeft, getBlock, getValue, finalizeMethod, addProcessor, popProcessor, boundingBox, mirror, rotation, rotate, inside,
+        final Method poolPlace, templatePlace, placeLiquid, eitherLeft, getBlock, getValue, finalizeMethod, addProcessor, popProcessor, boundingBox, mirror, inside,
                 offset, relative, x, y, z, center, chunkX, chunkZ, regionChunk, sectionIndex, getSection, infoPos, infoState, infoNbt;
         final Object light, level, waterlogged;
 
@@ -293,11 +298,11 @@ public final class VillageKitchenPlacement implements AutoCloseable {
                     type(MC+"world.level.StructureManager"),type(MC+"world.level.chunk.ChunkGenerator"),pos,pos,
                     rotationType,box,random,type(TM+"LiquidSettings"),boolean.class);
             templatePlace = template.getMethod("placeInWorld",accessor,pos,pos,settings,random,int.class);
+            placeLiquid = liquid.getMethod("placeLiquid",type(MC+"world.level.LevelAccessor"),pos,state,type(MC+"world.level.material.FluidState"));
             finalizeMethod = processor.getMethod("finalizeProcessing",accessor,pos,pos,List.class,List.class,settings);
             addProcessor = settings.getMethod("addProcessor",processor);
             popProcessor = settings.getMethod("popProcessor",processor);
             boundingBox = settings.getMethod("getBoundingBox"); mirror = settings.getMethod("getMirror");
-            rotation = settings.getMethod("getRotation"); rotate = state.getMethod("rotate",rotationType);
             inside = box.getMethod("isInside",vec);
             relative = template.getMethod("calculateRelativePosition",settings,pos);
             offset = pos.getMethod("offset",vec);
