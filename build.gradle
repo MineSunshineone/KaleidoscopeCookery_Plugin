@@ -203,3 +203,13 @@ def choppingKnifeWearContract = tasks.register('choppingKnifeWearContract', Java
     mainClass.set('net.kaleidoscope.cookery.block.behavior.ChoppingKnifeWearContract')
 }
 tasks.named('check') { dependsOn(choppingKnifeWearContract) }
+
+sourceSets.create('potContract') {
+    compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath = output + compileClasspath
+}
+def potServingContract = tasks.register('potServingContract', JavaExec) {
+    classpath = sourceSets.potContract.runtimeClasspath
+    mainClass.set('net.kaleidoscope.cookery.block.behavior.PotServingContract')
+}
+tasks.named('check') { dependsOn(potServingContract) }

@@ -58,6 +58,7 @@ import net.kaleidoscope.cookery.api.PotCookConditions;
 import net.kaleidoscope.cookery.api.event.PotExtractDishEvent;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class PotBehavior extends BukkitBlockBehavior implements EntityBlock {
@@ -149,9 +150,7 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
         // 盛装容器由配方决定 carrier 为空表示空手就能盛 所以这条要排在空手取食材前面
         boolean cooked = controller.stage() == PotStage.DONE || controller.stage() == PotStage.BURNT;
         if (cooked) {
-            Key carrier = controller.resultCarrier();
-            boolean holdingCarrier = carrier == null ? mainItem.isEmpty() : mainItem.vanillaId().equals(carrier);
-            if (holdingCarrier) {
+            if (PotServing.matches(controller.resultCarrier(), servingItemId(mainItem))) {
                 return handleExtractDish(context, controller, player, InteractionHand.MAIN_HAND);
             }
         }
@@ -173,40 +172,49 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
                 || ItemMatch.is(item, recipeItemHasRecipe);
     }
 
-    // 用碗盛出成品 有多少碗盛多少份
-    private InteractionResult handleExtractDish(UseOnContext context, PotController controller, Player player, InteractionHand hand) {
-        // 先预览再发事件 事件取消时不能已经扣掉份数
-        Item preview = controller.peekResult();
-        // 锅里没成品 这次右键什么都没做 交回原版
-        if (preview.isEmpty()) return InteractionResult.PASS;
+    private static Key servingItemId(Item item) {
+        return item.isEmpty() ? null : item.id();
+    }
 
-        BlockPos pos = context.getClickedPos();
-        Location dishLoc = new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z());
-        ItemStack dishStack = ItemStackUtils.getBukkitStack(preview.minecraftItem());
-        PotExtractDishEvent event = new PotExtractDishEvent((org.bukkit.entity.Player) player.platformPlayer(), dishLoc, dishStack);
-        if (EventUtils.fireAndCheckCancel(event)) {
+    // 原版按手中的指定容器整锅领取；背包中的碗不能补齐不足的主手堆叠。
+    private InteractionResult handleExtractDish(UseOnContext context, PotController controller, Player player, InteractionHand hand) {
+        Item preview = controller.peekResult();
+        if (preview.isEmpty()) return InteractionResult.PASS;
+        Key carrier = controller.resultCarrier();
+        int servings = controller.resultCount();
+        Item held = player.getItemInHand(hand);
+        if (!PotServing.covers(carrier, servingItemId(held), held.count(), servings)) {
+            player.sendActionBar(Localization.componentWithReplacement(
+                    MessageKeys.POT_NEED_BOWL, "%s", ItemNames.displayName(carrier)));
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
+
+        BlockPos pos = context.getClickedPos();
+        World world = (World) context.getLevel().platformWorld();
+        Location dishLoc = new Location(world, pos.x(), pos.y(), pos.z());
+        ItemStack dishStack = ItemStackUtils.getBukkitStack(preview.minecraftItem());
+        var owner = controller.blockEntity();
+        var actor = (org.bukkit.entity.Player) player.platformPlayer();
+        PotExtractDishEvent event = new PotExtractDishEvent(actor, dishLoc, dishStack);
+        if (EventUtils.fireAndCheckCancel(event)) return InteractionResult.SUCCESS_AND_CANCEL;
+
+        // A callback may change the held slot or remove the pot. Refuse a stale transaction.
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(actor) || !org.bukkit.Bukkit.isOwnedByCurrentRegion(dishLoc)
+                || !actor.isValid() || actor.isDead() || !owner.isValid()
+                || context.getLevel().storageWorld().getBlockEntityAtIfLoaded(pos, false) != owner
+                || !Objects.equals(controller.resultCarrier(), carrier) || controller.resultCount() != servings
+                || !ItemMatch.is(controller.peekResult(), preview.id()) || event.dish() == null || event.dish().isEmpty()) {
+            return InteractionResult.SUCCESS_AND_CANCEL;
+        }
+        held = player.getItemInHand(hand);
+        if (!PotServing.covers(carrier, servingItemId(held), held.count(), servings)) return InteractionResult.SUCCESS_AND_CANCEL;
         Item dish = BukkitItemManager.instance().wrap(event.dish());
-
-        Key carrier = controller.resultCarrier();
-        int available = controller.resultCount();
-        int taken = 0;
-        // carrier 为空的菜空手就能拿 不扣任何东西 有容器的每份扣一个
-        while (taken < available && (carrier == null || InventoryUtils.consumeItem(player, carrier, 1))) {
-            InventoryUtils.giveOrHold(player, hand, dish.copyWithCount(1));
-            taken++;
-        }
-
-        if (taken > 0) {
-            controller.consumeResult(taken);
-            player.swingHand(hand);
-        } else {
-            player.sendActionBar(carrier == null
-                    ? Localization.component(MessageKeys.POT_USE_HAND)
-                    : Localization.componentWithReplacement(
-                            MessageKeys.POT_NEED_BOWL, "%s", ItemNames.displayName(carrier)));
-        }
+        if (dish.isEmpty()) return InteractionResult.SUCCESS_AND_CANCEL;
+        if (carrier != null) InventoryUtils.shrinkHeld(player, held, servings);
+        controller.consumeResult(servings);
+        // Keep one-item deliveries for nonstackable custom outputs.
+        for (int i = 0; i < servings; i++) InventoryUtils.giveOrHold(player, hand, dish.copyWithCount(1));
+        player.swingHand(hand);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
