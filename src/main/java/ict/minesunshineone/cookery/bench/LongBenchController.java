@@ -1,5 +1,6 @@
 package ict.minesunshineone.cookery.bench;
 
+import ict.minesunshineone.cookery.util.ChunkLoadSubscriptions;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
@@ -26,7 +27,7 @@ final class LongBenchController extends BlockEntityController {
         for (int[] offset : SIDES) {
             var p = blockEntity.pos;
             var neighbor = new BlockPos(p.x()+offset[0],p.y(),p.z()+offset[1]);
-            if ((neighbor.x() >> 4) != (p.x() >> 4) || (neighbor.z() >> 4) != (p.z() >> 4)) subscribeChunkLoad(neighbor,this::refresh);
+            if ((neighbor.x() >> 4) != (p.x() >> 4) || (neighbor.z() >> 4) != (p.z() >> 4)) ChunkLoadSubscriptions.whenAvailable(this, neighbor,this::refresh);
         }
     }
     private void refresh() {

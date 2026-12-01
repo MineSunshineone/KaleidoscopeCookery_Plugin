@@ -1,5 +1,6 @@
 package ict.minesunshineone.cookery.oaktable;
 
+import ict.minesunshineone.cookery.util.ChunkLoadSubscriptions;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -35,7 +36,7 @@ public final class OakTableController extends BlockEntityController {
         for (String part : OakTableRules.PARTS) {
             var target = OakTableStructure.part(anchor, state, part);
             if (chunks.add(ChunkPos.asLong(target.getBlockX() >> 4, target.getBlockZ() >> 4)))
-                subscribeChunkLoad(new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ()), this::validate);
+                ChunkLoadSubscriptions.whenAvailable(this, new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ()), this::validate);
         }
     }
     @Override public void preBlockStateChange(ImmutableBlockState next) { retry = true; }
