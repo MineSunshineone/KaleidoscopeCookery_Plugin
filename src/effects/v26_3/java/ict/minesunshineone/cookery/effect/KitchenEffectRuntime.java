@@ -2,6 +2,8 @@ package ict.minesunshineone.cookery.effect;
 
 import ict.minesunshineone.addons.effect.*;
 import ict.minesunshineone.addons.item.NativeConsumptionBridge;
+import ict.minesunshineone.cookery.ricebowl.RiceBowlNativeRecipes;
+import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
 import net.kaleidoscope.cookery.effect.EffectIntegration;
 import net.momirealms.craftengine.core.registry.BuiltInRegistries;
 import net.momirealms.craftengine.core.util.Key;
@@ -65,6 +67,11 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             resources.add(new ict.minesunshineone.cookery.entity.VillagerWantedHooks());
             resources.add(new ict.minesunshineone.cookery.automation.ChoppingBoardDispenser(plugin));
+            var rice = new RiceBowlNativeRecipes(plugin);
+            resources.add(rice);
+            if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(RiceBowlRecipe.ID) == null)
+                net.momirealms.craftengine.core.item.recipe.RecipeSerializers.register(RiceBowlRecipe.ID, new RiceBowlRecipe.Serializer());
+            plugin.getServer().getPluginManager().registerEvents(rice, plugin);
             consumption = NativeConsumptionBridge.register(plugin, this::consume); resources.add(consumption);
             effects.start();
             var placedId=Key.of("kaleidoscopecookery:source_dish_effects");
