@@ -71,6 +71,8 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
     private SteamerTransientBlockListener steamerTransients;
     private ict.minesunshineone.cookery.teacup.TeaTrayShapes teaTrayShapes;
     private volatile net.kaleidoscope.cookery.effect.EffectIntegration effectIntegration;
+    @Override public void onLoad() { VillageKitchenLifecycle.load(this); }
+
     private Object effectCallback(String name) { return effectIntegration == null ? null : effectIntegration.callback(name); }
     public Object ictBinaryEffectApply() { return effectCallback("apply"); }
     public Object ictBinaryEffectActive() { return effectCallback("active"); }
@@ -95,6 +97,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
 
     @Override
     public void onEnable() {
+        VillageKitchenLifecycle.enable(this);
         instance = this;
         warmUpShutdownClasses();
         if (getServer().getMinecraftVersion().equals("26.3")) {
@@ -165,6 +168,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin implements java.
 
     @Override
     public void onDisable() {
+        VillageKitchenLifecycle.disable(this);
         ict.minesunshineone.cookery.dish.WideDishBreaks.close();
         if (teaTrayShapes != null) teaTrayShapes.close();
         if (effectIntegration != null) try { effectIntegration.close(); }

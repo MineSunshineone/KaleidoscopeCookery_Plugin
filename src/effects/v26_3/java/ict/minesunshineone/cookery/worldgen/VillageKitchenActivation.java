@@ -36,20 +36,26 @@ public final class VillageKitchenActivation implements AutoCloseable {
     /** Must be called from the server lifecycle when neither native resources nor the CE recipe registry is reloading. */
     public static VillageKitchenActivation enable(Instrumentation agent,byte[] manifest,byte[] originalProfile,ResourceStack resources,
             Map<String,?> installedHouses,Object cropProcessors,Object ordinaryTable,Object hiddenTable) throws IOException {
+        return enable(agent,manifest,originalProfile,resources,installedHouses,cropProcessors,ordinaryTable,hiddenTable,()->{});
+    }
+
+    static VillageKitchenActivation enable(Instrumentation agent,byte[] manifest,byte[] originalProfile,ResourceStack resources,
+            Map<String,?> installedHouses,Object cropProcessors,Object ordinaryTable,Object hiddenTable,Runnable beforePublish) throws IOException {
         var data = inspect(manifest,originalProfile,resources);
         verifyHidden(ordinaryTable,hiddenTable);
         var rejected = blockedRecipes(data.recipes());
         if (!rejected.isEmpty()) throw new IllegalStateException("Village kitchen native recipes not admitted: "+rejected);
-        return new VillageKitchenActivation(agent,data,installedHouses,cropProcessors,ordinaryTable);
+        return new VillageKitchenActivation(agent,data,installedHouses,cropProcessors,ordinaryTable,beforePublish);
     }
 
-    private VillageKitchenActivation(Instrumentation agent,Parsed data,Map<String,?> houses,Object processor,Object ordinary) {
+    private VillageKitchenActivation(Instrumentation agent,Parsed data,Map<String,?> houses,Object processor,Object ordinary,Runnable beforePublish) {
         var cleanups = new ArrayList<AutoCloseable>();
         try {
             placement = new VillageKitchenPlacement(agent,data.layouts());
             cleanups.add(placement);
             loot = new VillageCookbookLoot(agent,ordinary,data.selector());
             cleanups.add(loot);
+            beforePublish.run();
             pools = new VillageKitchenPools(agent,houses,processor); // last operation to publish reachability
         } catch (RuntimeException|Error failure) {
             for (var prior:cleanups.reversed()) try{prior.close();}catch(Exception cleanup){failure.addSuppressed(cleanup);}
