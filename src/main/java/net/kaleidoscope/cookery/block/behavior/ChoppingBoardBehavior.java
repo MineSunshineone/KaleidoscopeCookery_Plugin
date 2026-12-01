@@ -39,6 +39,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements EntityBlock {
     public static final BlockBehaviorFactory<ChoppingBoardBehavior> FACTORY = new Factory();
@@ -137,8 +138,8 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         KaleidoscopeAdvancements.recordEvent(player, "use_chopping_board");
         Objects.requireNonNull(player).swingHand(hand);
 
-        // 扣菜刀耐久
-        if (!player.canInstabuild()) {
+        // The original charges only one quarter of successful cuts, including collection.
+        if (ChoppingKnifeWear.shouldDamage(player.canInstabuild(), ThreadLocalRandom.current()::nextDouble)) {
             damageHeldKnife((org.bukkit.entity.Player) player.platformPlayer(), hand);
         }
         if (result == ChoppingBoardController.CutResult.FINISHED) {

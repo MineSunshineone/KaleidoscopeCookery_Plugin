@@ -192,3 +192,14 @@ def millstoneOutputContract = tasks.register('millstoneOutputContract', JavaExec
     mainClass.set('net.kaleidoscope.cookery.block.entity.MillstoneOutputContract')
 }
 tasks.named('check') { dependsOn(millstoneOutputContract) }
+
+// Pure policy check for source chopping wear; no server or runtime assets.
+sourceSets.create('choppingContract') {
+    compileClasspath = sourceSets.main.output
+    runtimeClasspath = output + compileClasspath
+}
+def choppingKnifeWearContract = tasks.register('choppingKnifeWearContract', JavaExec) {
+    classpath = sourceSets.choppingContract.runtimeClasspath
+    mainClass.set('net.kaleidoscope.cookery.block.behavior.ChoppingKnifeWearContract')
+}
+tasks.named('check') { dependsOn(choppingKnifeWearContract) }
