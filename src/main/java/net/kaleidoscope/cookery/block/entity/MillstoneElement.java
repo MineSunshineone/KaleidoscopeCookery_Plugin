@@ -145,7 +145,7 @@ public final class MillstoneElement implements FurnitureElement {
     private void sendAllGrind(Player p) {
         List<Object> all = new ArrayList<>();
         for (int i = 0; i < GRIND_SLOTS; i++) {
-            if (!controller.grindItem(i).isEmpty() && grindDisplay.spawn(i) != null) {
+            if (grindDisplay.spawn(i) != null) {
                 all.add(grindDisplay.spawn(i));
                 all.add(grindDisplay.meta(i));
                 if (grindRot[i] != null) {
@@ -177,13 +177,14 @@ public final class MillstoneElement implements FurnitureElement {
     public void refreshAllGrind() {
         for (int i = 0; i < GRIND_SLOTS; i++) {
             boolean spawned = grindDisplay.spawn(i) != null;
-            if (controller.grindItem(i).isEmpty()) {
+            Item displayed = controller.displayedGrindItem(i);
+            if (displayed.isEmpty()) {
                 if (spawned) {
                     removeGrindSlot(i);
                 }
                 continue;
             }
-            buildGrindSlotPackets(i, controller.grindItem(i));
+            buildGrindSlotPackets(i, displayed);
             for (Player p : controller.furniture().getTrackedBy()) {
                 if (spawned) {
                     p.sendPacket(grindDisplay.meta(i), false);

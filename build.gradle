@@ -181,3 +181,14 @@ if (effectServer != null) {
     tasks.named('processBinaryEffectsResources') { from(effectPack) }
     tasks.named('shadowJar') { from(sourceSets.binaryEffects.output) }
 }
+
+// Offline contract using the published CE Item API; does not start Minecraft.
+sourceSets.create('millstoneContract') {
+    compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath = output + compileClasspath
+}
+def millstoneOutputContract = tasks.register('millstoneOutputContract', JavaExec) {
+    classpath = sourceSets.millstoneContract.runtimeClasspath
+    mainClass.set('net.kaleidoscope.cookery.block.entity.MillstoneOutputContract')
+}
+tasks.named('check') { dependsOn(millstoneOutputContract) }

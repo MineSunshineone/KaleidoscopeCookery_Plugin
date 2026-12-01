@@ -13,7 +13,7 @@ import java.util.List;
  * Fired when a millstone finishes grinding a batch.
  * The millstone can be turned by a player pushing the bar or by a harnessed
  * animal, so {@link #player()} is null in the animal case.
- * Cancelling withholds the products; the batch is still consumed.
+ * Cancelling withholds the products and leaves the input recoverable by hand.
  */
 public class MillstoneGrindCompleteEvent extends Event implements Cancellable {
     private static final HandlerList HANDLER_LIST = new HandlerList();
@@ -25,7 +25,7 @@ public class MillstoneGrindCompleteEvent extends Event implements Cancellable {
     /**
      * @param player the pushing player, or null when an animal pulls
      * @param location the millstone furniture
-     * @param products the ground output about to be ejected
+     * @param products the ground output about to enter the output buffer
      */
     public MillstoneGrindCompleteEvent(Player player, Location location, List<ItemStack> products) {
         this.player = player;
@@ -48,7 +48,7 @@ public class MillstoneGrindCompleteEvent extends Event implements Cancellable {
     }
 
     /**
-     * @return the ground output about to be ejected, mutable
+     * @return the ground output about to enter the output buffer, mutable
      */
     public List<ItemStack> products() {
         return this.products;

@@ -179,6 +179,7 @@ public class MillstoneController extends FurnitureController {
     private static final String K_ANIMAL_UUID = "animal_uuid";
     private static final String K_ANIMAL_WAS_AI = "animal_was_ai";
     private static final String K_GRIND_ITEMS = "grind_items";
+    private static final String K_OUTPUT_ITEMS = "output_items";
     private static final String K_GRIND_DATA_VERSION = "grind_data_version";
     private static final String K_SLOT = "slot";
     private static final String K_ITEM = "item";
@@ -193,6 +194,8 @@ public class MillstoneController extends FurnitureController {
 
     public static final int GRIND_SLOTS = 8;
     private final Item[] grindItems = new Item[GRIND_SLOTS];
+    private final MillstoneOutputBuffer outputs = new MillstoneOutputBuffer();
+    private boolean completingBatch;
     // 非空槽数 grindIsEmpty 每 tick 都要问 别每次扫一遍八个槽
     private int filledSlots;
     // grindDegrees 该槽已研磨的角度 requiredRotations 该料产出所需圈数
@@ -221,37 +224,31 @@ public class MillstoneController extends FurnitureController {
         return ApplianceFoodRegistry.instance().isAllowed(ApplianceType.MILLSTONE, item.id());
     }
 
-    private int firstEmptyGrindSlot() {
-        if (filledSlots >= GRIND_SLOTS) {
-            return -1;
-        }
-        for (int i = 0; i < GRIND_SLOTS; i++) {
-            if (grindItems[i].isEmpty()) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     public boolean tryAddGrind(Item item) {
-        return FoodRecipeRegistry.instance().readSnapshot(() -> tryAddGrindInSnapshot(item));
+        return tryAddBatch(item, 1);
     }
 
-    private boolean tryAddGrindInSnapshot(Item item) {
-        int i = firstEmptyGrindSlot();
-        if (i < 0) {
+    private boolean tryAddBatch(Item item, int count) {
+        if (count < 1 || count > GRIND_SLOTS || ItemUtils.isEmpty(item)
+                || count > item.count() || !grindIsEmpty() || !outputs.isEmpty() || completingBatch) {
             return false;
         }
-        grindItems[i] = item.copyWithCount(1);
-        grindDegrees[i] = 0f;
-        filledSlots++;
-        cookingPlans[i] = FoodRecipeRegistry.instance().planAccurate(ApplianceType.MILLSTONE,
-                item.id(), Math.max(1, behavior.grindRotations));
-        requiredRotations[i] = Math.max(1, cookingPlans[i].workRequired());
-        processingBlocked[i] = false;
-        element.spawnGrindSlot(i, grindItems[i]);
-        furniture().setUnsaved();
-        return true;
+        return FoodRecipeRegistry.instance().readSnapshot(() -> {
+            if (!canGrind(item)) return false;
+            for (int i = 0; i < count; i++) {
+                grindItems[i] = item.copyWithCount(1);
+                grindDegrees[i] = 0f;
+                // Roll independently for each input, with the same recipe snapshot and starting angle.
+                cookingPlans[i] = FoodRecipeRegistry.instance().planAccurate(ApplianceType.MILLSTONE,
+                        item.id(), Math.max(1, behavior.grindRotations));
+                requiredRotations[i] = Math.max(1, cookingPlans[i].workRequired());
+                processingBlocked[i] = false;
+                filledSlots++;
+                element.spawnGrindSlot(i, grindItems[i]);
+            }
+            furniture().setUnsaved();
+            return true;
+        });
     }
 
     private void clearGrindSlot(int i) {
@@ -267,8 +264,10 @@ public class MillstoneController extends FurnitureController {
     }
 
     public boolean takeGrind(Player player, InteractionHand hand) {
+        if (completingBatch || !outputs.isEmpty()) return false;
         for (int i = 0; i < GRIND_SLOTS; i++) {
-            if (grindItems[i].isEmpty()) {
+            // Running batches stay locked. Retain CE recovery for cancelled/unbuildable plans.
+            if (grindItems[i].isEmpty() || !processingBlocked[i]) {
                 continue;
             }
             InventoryUtils.giveOrHold(player, hand, grindItems[i].copy());
@@ -287,6 +286,7 @@ public class MillstoneController extends FurnitureController {
     // 磨盘每转过一点角度就按同样的角度推进研磨 攒够该料所需圈数就产出
     // 真实耗时由转速(秒/圈)决定 转得慢产得慢
     private void advanceGrind(float degrees) {
+        if (!outputs.isEmpty() || completingBatch) return;
         List<Item> products = null;
         List<Integer> completedSlots = null;
         for (int i = 0; i < GRIND_SLOTS; i++) {
@@ -325,15 +325,20 @@ public class MillstoneController extends FurnitureController {
         if (products == null) {
             return;
         }
-        if (!ejectProducts(products)) {
-            // 取消事件保留满进度原料；不每 tick 重建物品/重复发送事件。
-            for (int slot : completedSlots) processingBlocked[slot] = true;
+        completingBatch = true;
+        try {
+            if (!bufferProducts(products)) {
+                // 取消事件保留满进度原料；不每 tick 重建物品/重复发送事件。
+                for (int slot : completedSlots) processingBlocked[slot] = true;
+                furniture().setUnsaved();
+                return;
+            }
+            for (int slot : completedSlots) clearGrindSlot(slot);
             furniture().setUnsaved();
-            return;
+            if (!outputs.isEmpty()) element.refreshAllGrind();
+        } finally {
+            completingBatch = false;
         }
-        for (int slot : completedSlots) clearGrindSlot(slot);
-        furniture().setUnsaved();
-        tryFeedFromChest();
     }
 
     private void blockProcessing(int slot) {
@@ -347,6 +352,12 @@ public class MillstoneController extends FurnitureController {
     // 按槽取 不返回数组本身 否则调用方能直接改研磨槽且绕过脏标记
     public Item grindItem(int slot) {
         return grindItems[slot];
+    }
+
+    Item displayedGrindItem(int slot) {
+        if (outputs.isEmpty()) return grindItems[slot];
+        Item first = outputs.slot(0);
+        return first != null && slot < first.count() ? first : Item.empty();
     }
 
     private double[] facingDir() {
@@ -376,8 +387,8 @@ public class MillstoneController extends FurnitureController {
         ejectFromOutlet(new ItemStack(Material.LEAD));
     }
 
-    // 磨完一批 触发事件 未被取消则逐个朝石磨朝向喷出
-    private boolean ejectProducts(List<Item> products) {
+    // 磨完一批只进四格仓，真正落料由独立的世界时钟相位决定。
+    private boolean bufferProducts(List<Item> products) {
         List<ItemStack> stacks = new ArrayList<>();
         for (Item product : products) {
             if (product.isEmpty()) {
@@ -397,10 +408,39 @@ public class MillstoneController extends FurnitureController {
             return false;
         }
 
+        MillstoneOutputBuffer prepared = new MillstoneOutputBuffer();
         for (ItemStack stack : stacks) {
-            ejectFromOutlet(stack).setPickupDelay(EJECT_PICKUP_DELAY);
+            if (stack != null && !stack.isEmpty()) prepared.insert(BukkitItemManager.instance().wrap(stack));
         }
+        outputs.restore(prepared.snapshot());
         return true;
+    }
+
+    private void releaseProductsOnPhase() {
+        if (outputs.isEmpty() || completingBatch) return;
+        World world = getBukkitWorld();
+        if (!MillstoneOutputBuffer.isReleasePhase(world.getGameTime())) return;
+        WorldPosition pos = furniture().position();
+        double[] dir = facingDir();
+        int dx = Math.abs(dir[0]) > Math.abs(dir[1]) ? (int) Math.signum(dir[0]) : 0;
+        int dz = dx == 0 ? (int) Math.signum(dir[1]) : 0;
+        Location at = new Location(world, Math.floor(pos.x) + 0.5 + dx, Math.floor(pos.y),
+                Math.floor(pos.z) + 0.5 + dz);
+        int cx = at.getBlockX() >> 4;
+        int cz = at.getBlockZ() >> 4;
+        // Do not load another chunk or touch another Folia region just to release this batch.
+        if (!Bukkit.isOwnedByCurrentRegion(world, cx, cz) || !world.isChunkLoaded(cx, cz)) return;
+        completingBatch = true;
+        try {
+            outputs.drain(stack -> world.dropItem(at, ItemStackUtils.getBukkitStack(stack.minecraftItem()), item -> {
+                item.setVelocity(new Vector());
+                item.setPickupDelay(EJECT_PICKUP_DELAY);
+            }));
+        } finally {
+            completingBatch = false;
+            furniture().setUnsaved();
+            element.refreshAllGrind();
+        }
     }
 
     // 研磨粒子
@@ -454,9 +494,7 @@ public class MillstoneController extends FurnitureController {
         if (!(pullingAnimal instanceof ChestedHorse horse) || !horse.isCarryingChest()) {
             return;
         }
-        if (firstEmptyGrindSlot() < 0) {
-            return;
-        }
+        if (!grindIsEmpty() || !outputs.isEmpty() || completingBatch) return;
         Inventory inv = horse.getInventory();
         for (int s = 0; s < inv.getSize(); s++) {
             ItemStack stack = inv.getItem(s);
@@ -467,16 +505,11 @@ public class MillstoneController extends FurnitureController {
             if (ItemUtils.isEmpty(ce) || !canGrind(ce)) {
                 continue;
             }
-            while (firstEmptyGrindSlot() >= 0 && stack.getAmount() > 0) {
-                if (tryAddGrind(ce)) {
-                    stack.setAmount(stack.getAmount() - 1);
-                } else {
-                    break;
-                }
-            }
-            inv.setItem(s, stack.getAmount() > 0 ? stack : null);
-            if (firstEmptyGrindSlot() < 0) {
-                break;
+            int taken = Math.min(GRIND_SLOTS, stack.getAmount());
+            if (tryAddBatch(ce, taken)) {
+                stack.setAmount(stack.getAmount() - taken);
+                inv.setItem(s, stack.getAmount() > 0 ? stack : null);
+                return;
             }
         }
     }
@@ -597,12 +630,15 @@ public class MillstoneController extends FurnitureController {
 
     public void tick() {
         if (!loaded) return;
+        // Source ejects before progressing, so a batch finished on phase 9 waits for the next phase.
+        releaseProductsOnPhase();
         if (animating && pullingAnimal == null && pendingAnimalUUID != null) {
             if (rawTick++ % IDLE_FEED_INTERVAL == 0) restoreAnimal();
             return;
         }
         // 空槽也要消费已确认移动，否则再次投料会蹭到之前已完成的角位移。
         if (animalMovement != null && !consumeAnimalMovement()) return;
+        if (!outputs.isEmpty()) return;
         // 磨上没料就停转 生物留在原地待命 再投料自动继续
         if (grindIsEmpty() || !hasProcessableGrind()) {
             if (animating && pullingAnimal != null) {
@@ -1217,14 +1253,10 @@ public class MillstoneController extends FurnitureController {
         }
     }
 
-    // 可研磨的物品右键 尽量塞满研磨槽 一次性加入按实际放入数量扣主手 创造不消耗
+    // One activation takes at most eight of one item; another activation cannot join the batch.
     private InteractionResult handleAddGrind(Player player, Item itemInHand) {
-        int held = itemInHand.count();
-        int placed = 0;
-        while (placed < held && tryAddGrind(itemInHand)) {
-            placed++;
-        }
-        if (placed > 0) {
+        int placed = Math.min(GRIND_SLOTS, itemInHand.count());
+        if (tryAddBatch(itemInHand, placed)) {
             InventoryUtils.shrinkHeld(player, itemInHand, placed);
             player.swingHand(InteractionHand.MAIN_HAND);
             return InteractionResult.SUCCESS_AND_CANCEL;
@@ -1244,6 +1276,7 @@ public class MillstoneController extends FurnitureController {
                 clearGrindSlot(i);
             }
         }
+        outputs.drain(stack -> world.dropItemNaturally(dropLoc, ItemStackUtils.getBukkitStack(stack.minecraftItem())));
     }
 
     @Override
@@ -1373,6 +1406,7 @@ public class MillstoneController extends FurnitureController {
             grindTag.add(e);
         }
         data.put(K_GRIND_ITEMS, grindTag);
+        if (!outputs.isEmpty()) data.put(K_OUTPUT_ITEMS, BlockEntityNbt.saveSlots(outputs.snapshot()));
         data.putInt(K_GRIND_DATA_VERSION, VersionHelper.WORLD_VERSION);
         tag.put(DATA_KEY, data);
     }
@@ -1387,6 +1421,7 @@ public class MillstoneController extends FurnitureController {
             processingBlocked[i] = false;
         }
         filledSlots = 0;
+        outputs.clear();
 
         CompoundTag data = tag.getCompound(DATA_KEY);
         if (data == null) return;
@@ -1404,6 +1439,12 @@ public class MillstoneController extends FurnitureController {
         }
 
         int gdv = data.getInt(K_GRIND_DATA_VERSION, Config.itemDataFixerUpperFallbackVersion());
+        ListTag outputTag = data.getList(K_OUTPUT_ITEMS);
+        if (outputTag != null) {
+            Item[] slots = new Item[MillstoneOutputBuffer.SLOTS];
+            BlockEntityNbt.loadSlots(outputTag, gdv, slots);
+            outputs.restore(slots);
+        }
         ListTag grindTag = data.getList(K_GRIND_ITEMS);
         if (grindTag != null) {
             for (Tag t : grindTag) {
