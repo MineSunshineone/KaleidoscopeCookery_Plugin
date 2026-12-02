@@ -5,7 +5,11 @@ import java.util.*;
 
 /** Exact slots or source distinct-item matching; both retain fixed output counts. */
 public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<Key>> ingredients,
-                              List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount, boolean distinctInputs) {
+                              List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount, boolean distinctInputs, Key carrierTag) {
+    public ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<Key>> ingredients,
+                           List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount, boolean distinctInputs) {
+        this(id, result, cook, ingredients, liquids, carrier, resultCount, cookingTime, stirFryCount, distinctInputs, null);
+    }
     public ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<Key>> ingredients,
                            List<Key> liquids, Key carrier, int resultCount, int cookingTime, int stirFryCount) {
         this(id,result,cook,ingredients,liquids,carrier,resultCount,cookingTime,stirFryCount,false);
@@ -15,7 +19,8 @@ public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<K
         ingredients = ingredients.stream().map(Set::copyOf).toList(); liquids = List.copyOf(liquids);
         if (cook != ApplianceType.POT && cook != ApplianceType.STOCKPOT || ingredients.isEmpty() || ingredients.size() > 9
                 || ingredients.stream().anyMatch(Set::isEmpty) || resultCount < 1 || resultCount > 64
-                || cook == ApplianceType.STOCKPOT && resultCount > 9 || cookingTime < 0 || stirFryCount < 0)
+                || cook == ApplianceType.STOCKPOT && resultCount > 9 || cookingTime < 0 || stirFryCount < 0
+                || carrierTag != null && (cook != ApplianceType.POT || carrier == null))
             throw new IllegalArgumentException("Invalid exact cooking recipe");
     }
     public boolean matches(ApplianceType appliance, List<Key> inputs, Key liquid) {
@@ -47,6 +52,6 @@ public record ExactFoodRecipe(Key id, Key result, ApplianceType cook, List<Set<K
         int work = cook == ApplianceType.POT ? stirFryCount : cookingTime;
         return new CookingPlan(true, true, id, work > 0 ? work : Math.max(1, defaultWork), ingredients.size(), carrier,
                 List.of(new CookingPlan.Output(result, resultCount, List.of(), distinctInputs && inputs != null
-                        ? ict.minesunshineone.cookery.recipe.SourceCookingQuality.evaluate(inputs, ingredients, id, worldSeed) : null)), List.of());
+                        ? ict.minesunshineone.cookery.recipe.SourceCookingQuality.evaluate(inputs, ingredients, id, worldSeed) : null)), List.of(), null, carrierTag);
     }
 }

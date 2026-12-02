@@ -65,6 +65,7 @@ public class PotController extends BlockEntityController {
     private static final String K_INGREDIENTS = "ingredients";
     private static final String K_RESULTS = "results";
     private static final String K_CARRIER = "carrier";
+    private static final String K_CARRIER_TAG = "carrier_tag";
     private static final String K_COOKED_ING = "cooked_ing";
     private static final String K_COOKED_DISH = "cooked_dish";
     private static final String K_PROCESSING_PLAN = "processing_plan";
@@ -81,6 +82,7 @@ public class PotController extends BlockEntityController {
     private Item result = Item.empty();
     // 这锅成品的盛装容器 null 表示空手就能取 出锅提示与盛出判定都看它
     private Key resultCarrier = null;
+    private Key resultCarrierTag;
     private final List<Item> ingredients = new ArrayList<>();
     private final List<Item> ingredientsView = Collections.unmodifiableList(ingredients);
     private final PotElement element;
@@ -205,6 +207,7 @@ public class PotController extends BlockEntityController {
         Item dark = InventoryUtils.createOrEmpty(behavior.burntResultItem);
         result = ItemUtils.isEmpty(dark) ? Item.empty() : dark.count(Math.max(1, prevCount));
         resultCarrier = result.isEmpty() ? null : behavior.burntResultCarrier;
+        resultCarrierTag = null;
         cookedIngredientCount = ingredients.size();
         cookedDishCount = Math.max(1, prevCount);
 
@@ -373,6 +376,7 @@ public class PotController extends BlockEntityController {
         if (fr != null) {
             result = fr.item().count(fr.count());
             resultCarrier = fr.carrier();
+            resultCarrierTag = fr.carrierTag();
             stage = PotStage.DONE;
             currentTick = exactCooking == null ? behavior.cookDoneTime : ExactPotCooking.TAKEOUT_TICKS;
             // 出锅时才提示要拿什么盛 开炒前不提示 那会逼着每次都去查一遍配方表
@@ -385,6 +389,7 @@ public class PotController extends BlockEntityController {
         } else {
             result = failed.count(1);
             resultCarrier = result.isEmpty() ? null : behavior.failedResultCarrier;
+            resultCarrierTag = null;
             stage = exactCooking == null ? PotStage.BURNT : PotStage.DONE;
             currentTick = exactCooking == null ? behavior.burntToCharcoalTime : ExactPotCooking.TAKEOUT_TICKS;
             lastSentBrightness = -1;
@@ -467,6 +472,7 @@ public class PotController extends BlockEntityController {
         stirFryCount = 0;
         result = Item.empty();
         resultCarrier = null;
+        resultCarrierTag = null;
         stage = PotStage.IDLE;
         currentTick = 0;
         lastSentBrightness = -1;
@@ -563,6 +569,10 @@ public class PotController extends BlockEntityController {
 
     // 可盛出的份数
     // null 表示空手就能取
+    public Key resultCarrierTag() {
+        return resultCarrierTag;
+    }
+
     public Key resultCarrier() {
         return resultCarrier;
     }
@@ -649,6 +659,7 @@ public class PotController extends BlockEntityController {
         data.put(K_RESULTS, BlockEntityNbt.saveItems(result.isEmpty() ? List.of() : List.of(result)));
         if (resultCarrier != null) {
             data.putString(K_CARRIER, resultCarrier.asString());
+            if (resultCarrierTag != null) data.putString(K_CARRIER_TAG, resultCarrierTag.asString());
         }
         data.putInt(K_COOKED_ING, cookedIngredientCount);
         data.putInt(K_COOKED_DISH, cookedDishCount);
@@ -667,6 +678,8 @@ public class PotController extends BlockEntityController {
         result = loadedResults.isEmpty() ? Item.empty() : loadedResults.get(0);
         String carrier = data.getString(K_CARRIER, null);
         resultCarrier = carrier == null || carrier.isEmpty() ? null : Key.of(carrier);
+        String carrierTag = data.getString(K_CARRIER_TAG, "");
+        resultCarrierTag = resultCarrier == null || carrierTag.isEmpty() ? null : Key.of(carrierTag);
 
         seed = data.getLong(K_SEED, System.currentTimeMillis());
         hasOil = data.getBoolean(K_HAS_OIL, false);

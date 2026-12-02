@@ -150,7 +150,7 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
         // 盛装容器由配方决定 carrier 为空表示空手就能盛 所以这条要排在空手取食材前面
         boolean cooked = controller.stage() == PotStage.DONE || controller.stage() == PotStage.BURNT;
         if (cooked) {
-            if (PotServing.matches(controller.resultCarrier(), servingItemId(mainItem))) {
+            if (PotServing.matches(controller.resultCarrier(), controller.resultCarrierTag(), servingItemId(mainItem))) {
                 return handleExtractDish(context, controller, player, InteractionHand.MAIN_HAND);
             }
         }
@@ -176,14 +176,15 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
         return item.isEmpty() ? null : item.id();
     }
 
-    // 原版按手中的指定容器整锅领取；背包中的碗不能补齐不足的主手堆叠。
+    // 原版按手中的指定容器或标签成员整锅领取；背包中的碗不能补齐不足的主手堆叠。
     private InteractionResult handleExtractDish(UseOnContext context, PotController controller, Player player, InteractionHand hand) {
         Item preview = controller.peekResult();
         if (preview.isEmpty()) return InteractionResult.PASS;
         Key carrier = controller.resultCarrier();
+        Key carrierTag = controller.resultCarrierTag();
         int servings = controller.resultCount();
         Item held = player.getItemInHand(hand);
-        if (!PotServing.covers(carrier, servingItemId(held), held.count(), servings)) {
+        if (!PotServing.covers(carrier, carrierTag, servingItemId(held), held.count(), servings)) {
             player.sendActionBar(Localization.componentWithReplacement(
                     MessageKeys.POT_NEED_BOWL, "%s", ItemNames.displayName(carrier)));
             return InteractionResult.SUCCESS_AND_CANCEL;
@@ -202,12 +203,15 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
         if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(actor) || !org.bukkit.Bukkit.isOwnedByCurrentRegion(dishLoc)
                 || !actor.isValid() || actor.isDead() || !owner.isValid()
                 || context.getLevel().storageWorld().getBlockEntityAtIfLoaded(pos, false) != owner
-                || !Objects.equals(controller.resultCarrier(), carrier) || controller.resultCount() != servings
+                || !Objects.equals(controller.resultCarrier(), carrier)
+                || !Objects.equals(controller.resultCarrierTag(), carrierTag) || controller.resultCount() != servings
                 || !ItemMatch.is(controller.peekResult(), preview.id()) || event.dish() == null || event.dish().isEmpty()) {
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
         held = player.getItemInHand(hand);
-        if (!PotServing.covers(carrier, servingItemId(held), held.count(), servings)) return InteractionResult.SUCCESS_AND_CANCEL;
+        if (!PotServing.covers(carrier, carrierTag, servingItemId(held), held.count(), servings)) {
+            return InteractionResult.SUCCESS_AND_CANCEL;
+        }
         Item dish = BukkitItemManager.instance().wrap(event.dish());
         if (dish.isEmpty()) return InteractionResult.SUCCESS_AND_CANCEL;
         if (carrier != null) InventoryUtils.shrinkHeld(player, held, servings);

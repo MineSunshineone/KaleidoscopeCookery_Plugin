@@ -549,7 +549,7 @@ public final class FoodRecipeManager {
                 if(choices.isEmpty())return;groups.add(Set.copyOf(choices));
             }
             Key carrier=Key.of(section.getString("carrier","minecraft:air"));if(!carrier.equals(AIR)&&net.momirealms.craftengine.core.util.ItemUtils.isEmpty(net.momirealms.craftengine.core.item.Item.byId(carrier)))return;
-            var recipe=new ExactFoodRecipe(id,result,cook,groups,section.getStringList("liquid").stream().map(Key::of).toList(),carrier.equals(AIR)?null:carrier,section.getInt("count",1),RecipeProcessingFields.optionalPositive(section,"cooking_time"),RecipeProcessingFields.optionalPositive(section,"stir_fry_count"));
+            var recipe=new ExactFoodRecipe(id,result,cook,groups,section.getStringList("liquid").stream().map(Key::of).toList(),carrier.equals(AIR)?null:carrier,section.getInt("count",1),RecipeProcessingFields.optionalPositive(section,"cooking_time"),RecipeProcessingFields.optionalPositive(section,"stir_fry_count"),false,parseCarrierTag(section));
             FoodRecipeRegistry.instance().configurationUpdate(()->FoodRecipeRegistry.instance().registerExact(recipe));count++;
         }
 
@@ -615,6 +615,20 @@ public final class FoodRecipeManager {
         }
     }
 
+    private static Key parseCarrierTag(ConfigSection section) {
+        if (section.get("carrier_tag") == null) return null;
+        String tag = section.getString("carrier_tag", "").trim();
+        if (!tag.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+            throw new IllegalArgumentException(section.path() + ".carrier_tag requires a namespaced item tag without #");
+        }
+        return Key.of(tag);
+    }
+
+    /** Check the live tag against the actual item ID, without custom-to-vanilla material fallback. */
+    public static boolean matchesServingTag(Key tag, Key item) {
+        return item != null && ConditionalExactFoodsParser.resolveIngredientTag(tag).contains(item);
+    }
+
     private static ExactFoodRecipe parseExact(Key id, ApplianceType cook, ConfigSection section, boolean distinctInputs) {
         return parseExact(id, cook, section, distinctInputs, Map.of());
     }
@@ -648,7 +662,7 @@ public final class FoodRecipeManager {
                     cook == ApplianceType.STOCKPOT ? section.getStringList("liquid").stream().map(Key::of).toList() : List.of(),
                     carrier.equals(AIR) ? null : carrier, section.getInt("count", 1),
                     RecipeProcessingFields.optionalPositive(section, "cooking_time", "cooking-time"),
-                    RecipeProcessingFields.optionalPositive(section, "stir_fry_count", "stir-fry-count"),distinctInputs);
+                    RecipeProcessingFields.optionalPositive(section, "stir_fry_count", "stir-fry-count"), distinctInputs, parseCarrierTag(section));
     }
 
     static final class PotFlexFoodsParser extends CookeryIdParser {
