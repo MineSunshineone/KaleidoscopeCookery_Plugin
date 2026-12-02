@@ -3,12 +3,14 @@ package ict.minesunshineone.cookery.automation;
 import io.papermc.paper.event.block.BlockPreDispenseEvent;
 import net.kaleidoscope.cookery.block.behavior.ChoppingBoardBehavior;
 import net.kaleidoscope.cookery.block.entity.ChoppingBoardController;
+import net.kaleidoscope.cookery.item.behavior.KitchenToolEnchantments;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.world.BlockPos;
+import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -31,6 +33,7 @@ import java.util.Set;
 
 /** Source dispenser entries only; no periodic task, no cross-region access or slot guessing. */
 public final class ChoppingBoardDispenser implements Listener, AutoCloseable {
+    private static final Key QUICK_KNIFE = Key.of("kaleidoscope_cookery:quick_knife");
     private static final String PREFIX = "kaleidoscopecookery:";
     private static final Set<String> KNIVES = Set.of(PREFIX + "iron_kitchen_knife", PREFIX + "gold_kitchen_knife",
             PREFIX + "diamond_kitchen_knife", PREFIX + "netherite_kitchen_knife");
@@ -87,7 +90,8 @@ public final class ChoppingBoardDispenser implements Listener, AutoCloseable {
             boolean accepted;
             if (knife) {
                 // Source dispenser cutting does not damage the knife or shrink its stack.
-                accepted = board.cut() != ChoppingBoardController.CutResult.NOTHING;
+                int level = ItemStackUtils.wrap(input).getEnchantment(QUICK_KNIFE).map(e -> e.level()).orElse(0);
+                accepted = board.cut(KitchenToolEnchantments.chopStep(level)) != ChoppingBoardController.CutResult.NOTHING;
             } else {
                 // Debit and commit together on the same region. No inventory writes on a rejected recipe.
                 ItemStack previous = snapshot[slot];
