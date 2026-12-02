@@ -1,0 +1,34 @@
+# Both source workbench recipes produce the ordinary steamer with a fixed four-slot payload.
+recipes:
+  kaleidoscopecookery:raw_dough_steamer:
+    type: shapeless
+    category: misc
+    ingredients:
+      - kaleidoscopecookery:steamer
+      - kaleidoscopecookery:raw_dough
+      - kaleidoscopecookery:raw_dough
+      - kaleidoscopecookery:raw_dough
+      - kaleidoscopecookery:raw_dough
+    visual_result: {id: kaleidoscopecookery:steamer, count: 1}
+    result:
+      id: kaleidoscopecookery:steamer
+      count: 1
+      post_processors:
+        - type: kaleidoscopecookery:prefilled_steamer
+          filling: raw_dough_v1
+  kaleidoscopecookery:stuffed_dough_food_steamer:
+    type: shapeless
+    category: misc
+    ingredients:
+      - kaleidoscopecookery:steamer
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+    visual_result: {id: kaleidoscopecookery:steamer, count: 1}
+    result:
+      id: kaleidoscopecookery:steamer
+      count: 1
+      post_processors:
+        - type: kaleidoscopecookery:prefilled_steamer
+          filling: stuffed_dough_food_v1

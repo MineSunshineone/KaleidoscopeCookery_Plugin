@@ -51,6 +51,7 @@ public class SteamerController extends BlockEntityController {
     private static final String K_HAS_LID = "has_lid";
     private static final String K_LIT_LEVEL = "lit_level";
     private static final String K_ITEMS = "items";
+    private static final String K_ITEM_SLOTS = "item_slots";
     private static final String K_COOKING_PROGRESS = "cooking_progress";
     private static final String K_COOKING_TIME = "cooking_time";
     private static final String K_COOKING_PLANS = "cooking_plans";
@@ -128,7 +129,7 @@ public class SteamerController extends BlockEntityController {
 
         particleTick++;
         if (particleTick % behavior.particleInterval == 0) {
-            for (int i = 0; i < itemCount; i++) {
+            for (int i = 0; i < SLOTS; i++) {
                 if (cookingTime[i] == -1) {
                     makeRipeParticles();
                     break;
@@ -152,7 +153,7 @@ public class SteamerController extends BlockEntityController {
         if (!needsPlanHydration) return;
         needsPlanHydration = false;
         boolean changed = false;
-        for (int i = 0; i < itemCount; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (cookingTime[i] > 0 && cookingPlans[i] == null && !items[i].isEmpty()) {
                 cookingPlans[i] = FoodRecipeRegistry.instance()
                         .planAccurate(ApplianceType.STEAMER, items[i].id(), cookingTime[i])
@@ -213,8 +214,8 @@ public class SteamerController extends BlockEntityController {
         }
 
         boolean stateChanged = false;
-        for (int i = 0; i < itemCount; i++) {
-            if (cookingTime[i] <= 0 || completionBlocked[i]) {
+        for (int i = 0; i < SLOTS; i++) {
+            if (items[i].isEmpty() || cookingTime[i] <= 0 || completionBlocked[i]) {
                 continue;
             }
             CookingPlan plan = cookingPlans[i];
@@ -249,7 +250,7 @@ public class SteamerController extends BlockEntityController {
     }
 
     private void cooldownTick() {
-        for (int i = 0; i < itemCount; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (cookingProgress[i] > 0) {
                 cookingProgress[i] = Math.max(0, cookingProgress[i] - 2);
                 progressDirty = true;
@@ -277,7 +278,7 @@ public class SteamerController extends BlockEntityController {
     }
 
     public boolean hasSpace() {
-        return itemCount < capacity();
+        return emptySlot() != -1;
     }
 
     public boolean canSteam(Item food) {
@@ -288,60 +289,73 @@ public class SteamerController extends BlockEntityController {
         return FoodRecipeRegistry.instance().readSnapshot(() -> tryAddOneInSnapshot(food));
     }
 
-    private boolean tryAddOneInSnapshot(Item food) {
-        if (!hasSpace() || !canSteam(food)) {
-            return false;
+    private int emptySlot() {
+        for (int i = 0; i < capacity(); i++) {
+            if (items[i].isEmpty()) return i;
         }
-        items[itemCount] = food.copyWithCount(1);
-        cookingProgress[itemCount] = 0;
-        cookingPlans[itemCount] = FoodRecipeRegistry.instance()
-                .planAccurate(ApplianceType.STEAMER, food.id(), behavior.cookingTime);
-        cookingTime[itemCount] = cookingPlans[itemCount].workRequired();
-        completionBlocked[itemCount] = false;
-        itemCount++;
-        refreshElementState();
-        super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
+        return -1;
+    }
+
+    private boolean tryAddOneInSnapshot(Item food) {
+        int slot = emptySlot();
+        if (slot < 0 || !canSteam(food)) return false;
+        var plan = FoodRecipeRegistry.instance().planAccurate(ApplianceType.STEAMER, food.id(), behavior.cookingTime);
+        setCookingSlot(slot, food.copyWithCount(1), plan);
+        contentsChanged();
         return true;
     }
 
-    public Item takeFood(Player player) {
-        if (itemCount == 0) {
-            return Item.empty();
+    private void setCookingSlot(int slot, Item item, CookingPlan plan) {
+        items[slot] = item;
+        cookingProgress[slot] = 0;
+        cookingPlans[slot] = plan;
+        cookingTime[slot] = plan.workRequired();
+        completionBlocked[slot] = false;
+        itemCount++;
+    }
+
+    public boolean canLoadPrefilledLayer(int first) {
+        if ((first != 0 && first != SourcePrefilledSteamer.LAYER_SIZE) || first + SourcePrefilledSteamer.LAYER_SIZE > SLOTS) return false;
+        for (int i = first; i < first + SourcePrefilledSteamer.LAYER_SIZE; i++) {
+            if (!items[i].isEmpty()) return false;
         }
+        return true;
+    }
+
+    /** No slot is changed unless the exact target layer is available. */
+    public boolean loadPrefilledLayer(SourcePrefilledSteamer.Prepared batch, int first) {
+        if (batch == null || first + SourcePrefilledSteamer.LAYER_SIZE > capacity() || !canLoadPrefilledLayer(first)) return false;
+        Item[] copies = new Item[SourcePrefilledSteamer.LAYER_SIZE];
+        for (int i = 0; i < copies.length; i++) copies[i] = batch.ingredient().copyWithCount(1);
+        for (int i = 0; i < copies.length; i++) setCookingSlot(first + i, copies[i], batch.plan());
+        contentsChanged();
+        return true;
+    }
+
+    private void contentsChanged() {
+        refreshElementState();
+        super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
+    }
+
+    public Item takeFood(Player player) {
         int target = -1;
-        for (int i = 0; i < itemCount; i++) {
-            if (items[i].isEmpty()) {
-                continue;
-            }
+        for (int i = 0; i < SLOTS; i++) {
+            if (items[i].isEmpty()) continue;
+            if (target < 0) target = i;
             if (cookingTime[i] == -1) {
                 target = i;
                 break;
             }
-            if (target == -1) {
-                target = i;
-            }
         }
-        if (target == -1) {
-            return Item.empty();
-        }
-
+        if (target < 0) return Item.empty();
         Item taken = items[target].copyWithCount(1);
-        for (int i = target; i < itemCount - 1; i++) {
-            items[i] = items[i + 1];
-            cookingProgress[i] = cookingProgress[i + 1];
-            cookingTime[i] = cookingTime[i + 1];
-            cookingPlans[i] = cookingPlans[i + 1];
-            completionBlocked[i] = completionBlocked[i + 1];
-        }
-        items[itemCount - 1] = Item.empty();
-        cookingProgress[itemCount - 1] = 0;
-        cookingTime[itemCount - 1] = 0;
-        cookingPlans[itemCount - 1] = null;
-        completionBlocked[itemCount - 1] = false;
+        items[target] = Item.empty();
+        cookingProgress[target] = 0;
+        cookingTime[target] = 0;
+        cookingPlans[target] = null;
+        completionBlocked[target] = false;
         itemCount--;
-
-        refreshElementState();
-        super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
+        contentsChanged();
         return taken;
     }
 
@@ -412,7 +426,7 @@ public class SteamerController extends BlockEntityController {
         if (itemCount < capacity()) {
             return false;
         }
-        for (int i = 0; i < itemCount; i++) {
+        for (int i = 0; i < capacity(); i++) {
             if (items[i].isEmpty() || cookingTime[i] != -1) {
                 return false;
             }
@@ -423,7 +437,7 @@ public class SteamerController extends BlockEntityController {
     // 即将掉落的成品
     public List<ItemStack> finishedProductStacks() {
         List<ItemStack> products = new ArrayList<>();
-        for (int i = 0; i < itemCount; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (!items[i].isEmpty()) {
                 products.add(ItemStackUtils.getBukkitStack(items[i]));
             }
@@ -437,7 +451,7 @@ public class SteamerController extends BlockEntityController {
             // 蒸笼方块物品本身的掉落交给方块 loot 创造爆炸等场景行为统一 这里只负责内容物
             // skipFoodDrop 在 SteamerBreakFullEvent 被取消时跳过成品掉落
             if (!skipFoodDrop) {
-                for (int i = 0; i < itemCount; i++) {
+                for (int i = 0; i < SLOTS; i++) {
                     if (!items[i].isEmpty()) {
                         DropUtils.dropOnRemove(super.blockEntity, items[i]);
                     }
@@ -458,6 +472,10 @@ public class SteamerController extends BlockEntityController {
 
     @Override
     public void loadCustomDataFromItem(Item item) {
+        if (SourcePrefilledSteamer.isMarked(item)) {
+            loadPrefilledLayer(SourcePrefilledSteamer.prepare(item), 0);
+            return;
+        }
         Object nmsItem = item.minecraftItem();
         Tag tag = ItemStackUtils.saveMinecraftItemStackAsTag(nmsItem);
         if (tag instanceof CompoundTag compoundTag && compoundTag.containsKey(K_BLOCK_ENTITY_TAG)) {
@@ -472,13 +490,16 @@ public class SteamerController extends BlockEntityController {
         data.putLong(K_SEED, this.seed);
         data.putBoolean(K_HAS_LID, hasLid);
         data.putInt(K_LIT_LEVEL, litLevel);
-        data.put(K_ITEMS, BlockEntityNbt.saveItems(items, itemCount));
+        boolean dense = true;
+        for (int i = 0; i < itemCount; i++) dense &= !items[i].isEmpty();
+        if (dense) data.put(K_ITEMS, BlockEntityNbt.saveItems(items, itemCount));
+        else data.put(K_ITEM_SLOTS, BlockEntityNbt.saveSlots(items));
         // CE serializes this tag later on its storage worker; detach mutable slot arrays now.
         data.putIntArray(K_COOKING_PROGRESS, cookingProgress.clone());
         data.putIntArray(K_COOKING_TIME, cookingTime.clone());
         CompoundTag plans = new CompoundTag();
         int[] blocked = new int[SLOTS];
-        for (int i = 0; i < itemCount; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (cookingPlans[i] != null) plans.put(Integer.toString(i), cookingPlans[i].save());
             blocked[i] = completionBlocked[i] ? 1 : 0;
         }
@@ -495,13 +516,16 @@ public class SteamerController extends BlockEntityController {
         Arrays.fill(completionBlocked, false);
         needsPlanHydration = false;
         progressDirty = false;
+        itemCount = 0;
+        Arrays.fill(items, Item.empty());
         environmentInitialized = false;
         CompoundTag data = tag.getCompound(DATA_KEY);
         if (data != null) {
             this.seed = data.getLong(K_SEED, System.currentTimeMillis());
             this.hasLid = data.getBoolean(K_HAS_LID, false);
             this.litLevel = data.getInt(K_LIT_LEVEL, 0);
-            this.itemCount = BlockEntityNbt.loadItems(data.getList(K_ITEMS), BlockEntityNbt.dataVersion(data), this.items);
+            readSavedItems(data, this.items);
+            for (Item item : items) if (!item.isEmpty()) itemCount++;
             int[] progress = data.getIntArray(K_COOKING_PROGRESS);
             if (progress != null && progress.length == SLOTS) {
                 System.arraycopy(progress, 0, this.cookingProgress, 0, SLOTS);
@@ -510,11 +534,12 @@ public class SteamerController extends BlockEntityController {
             if (time != null && time.length == SLOTS) {
                 System.arraycopy(time, 0, this.cookingTime, 0, SLOTS);
             } else {
-                for (int i = 0; i < itemCount; i++) this.cookingTime[i] = Math.max(1, behavior.cookingTime);
+                for (int i = 0; i < SLOTS; i++) if (!items[i].isEmpty()) this.cookingTime[i] = Math.max(1, behavior.cookingTime);
             }
             CompoundTag plans = data.getCompound(K_COOKING_PLANS);
             int[] blocked = data.getIntArray(K_BLOCKED);
-            for (int i = 0; i < itemCount; i++) {
+            for (int i = 0; i < SLOTS; i++) {
+                if (items[i].isEmpty()) continue;
                 if (plans != null && plans.containsKey(Integer.toString(i))) {
                     cookingPlans[i] = CookingPlan.load(plans.getCompound(Integer.toString(i)));
                 } else if (plans == null && data.containsKey(K_COOKING_PLANS)) {
@@ -523,6 +548,14 @@ public class SteamerController extends BlockEntityController {
                 completionBlocked[i] = blocked != null && i < blocked.length && blocked[i] != 0;
                 if (cookingTime[i] > 0 && cookingPlans[i] == null) needsPlanHydration = true;
             }
+        }
+    }
+
+    public static void readSavedItems(CompoundTag data, Item[] out) {
+        if (data.containsKey(K_ITEM_SLOTS)) {
+            BlockEntityNbt.loadSlots(data.getList(K_ITEM_SLOTS), BlockEntityNbt.dataVersion(data), out);
+        } else {
+            BlockEntityNbt.loadItems(data.getList(K_ITEMS), BlockEntityNbt.dataVersion(data), out);
         }
     }
 

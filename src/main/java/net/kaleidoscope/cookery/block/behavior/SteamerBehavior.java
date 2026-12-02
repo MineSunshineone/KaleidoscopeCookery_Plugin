@@ -1,6 +1,7 @@
 package net.kaleidoscope.cookery.block.behavior;
 import net.kaleidoscope.cookery.api.event.SteamerBreakFullEvent;
 import net.kaleidoscope.cookery.block.entity.SteamerController;
+import net.kaleidoscope.cookery.block.entity.SourcePrefilledSteamer;
 import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
 import net.kaleidoscope.cookery.util.ConsoleMessages;
 
@@ -10,7 +11,6 @@ import net.momirealms.craftengine.bukkit.nms.FastNMS;
 import net.momirealms.craftengine.bukkit.plugin.injector.FallingBlockEntityGenerator;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
-import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.bukkit.world.BukkitWorldManager;
 import net.momirealms.craftengine.core.block.BlockDefinition;
@@ -27,7 +27,6 @@ import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.item.ItemDefinition;
 import net.momirealms.craftengine.core.item.behavior.BlockItem;
-import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.sound.SoundSource;
 import net.momirealms.craftengine.core.util.Direction;
@@ -42,9 +41,7 @@ import net.momirealms.craftengine.core.world.World;
 import net.momirealms.craftengine.core.world.context.BlockPlaceContext;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
-import net.momirealms.craftengine.libraries.nbt.ListTag;
 import org.bukkit.inventory.ItemStack;
-import net.momirealms.craftengine.libraries.nbt.Tag;
 import net.momirealms.craftengine.proxy.minecraft.core.Vec3iProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
@@ -377,13 +374,61 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
     }
 
     private InteractionResult placeSteamer(BlockPlaceContext context) {
-        ImmutableBlockState newState = updateStateForPlacement(context, super.blockDefinition.defaultState());
+        ImmutableBlockState newState = placementState(context, super.blockDefinition.defaultState(), true);
         if (newState == null) {
             return InteractionResult.PASS;
         }
 
         BlockPos pos = context.getClickedPos();
-        LevelWriterProxy.INSTANCE.setBlock(context.getLevel().minecraftWorld(), LocationUtils.toBlockPos(pos), newState.customBlockState().minecraftState(), UPDATE_ALL);
+        World level = context.getLevel();
+        CEWorld storage = level.storageWorld();
+        var nmsPos = LocationUtils.toBlockPos(pos);
+        var nmsLevel = level.minecraftWorld();
+        var before = BlockGetterProxy.INSTANCE.getBlockState(nmsLevel, nmsPos);
+        var existing = level.getBlock(pos).customBlockState();
+        boolean merging = existing != null && existing.owner().value() == super.blockDefinition;
+        Item held = context.getItem();
+        boolean marked = SourcePrefilledSteamer.isMarked(held);
+        var payload = marked ? SourcePrefilledSteamer.prepare(held) : null;
+        if (marked && payload == null) return InteractionResult.FAIL;
+
+        var prior = controllerAt(storage, pos);
+        CompoundTag saved = null;
+        if (merging) {
+            if (prior == null || (marked && !prior.canLoadPrefilledLayer(SourcePrefilledSteamer.LAYER_SIZE))) return InteractionResult.FAIL;
+            saved = new CompoundTag();
+            prior.saveCustomData(saved);
+            // A change of native carrier may recreate the CE controller. Do not also drop its inputs.
+            prior.markFallingAway();
+        }
+        try {
+            if (!LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos, newState.customBlockState().minecraftState(), UPDATE_ALL)) {
+                return InteractionResult.FAIL;
+            }
+            var placed = controllerAt(storage, pos);
+            if (placed != null && saved != null && placed != prior) placed.loadCustomData(saved);
+            if (placed == null || (marked && !placed.loadPrefilledLayer(payload, merging ? SourcePrefilledSteamer.LAYER_SIZE : 0))) {
+                if (placed != null) placed.markFallingAway();
+                try {
+                    if (!LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos, before, UPDATE_ALL)) {
+                        throw new IllegalStateException("Could not restore steamer before item debit: " + pos);
+                    }
+                    var restored = controllerAt(storage, pos);
+                    if (saved != null) {
+                        if (restored == null) throw new IllegalStateException("Could not restore steamer contents: " + pos);
+                        restored.loadCustomData(saved);
+                        restored.clearFallingAway();
+                        restored.refreshElementState();
+                    }
+                } finally {
+                    if (placed != null) placed.clearFallingAway();
+                }
+                return InteractionResult.FAIL;
+            }
+            placed.refreshElementState();
+        } finally {
+            if (prior != null && merging) prior.clearFallingAway();
+        }
 
         InventoryUtils.shrinkHeld(context.getPlayer(), context.getItem(), 1);
         context.getPlayer().swingHand(context.getHand());
@@ -397,6 +442,11 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private SteamerController controllerAt(CEWorld storage, BlockPos pos) {
+        var entity = storage.getBlockEntityAtIfLoaded(pos);
+        return entity == null ? null : entity.controller.get(SteamerController.class, controllerId);
     }
 
     @Override
@@ -538,15 +588,10 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
 
             CompoundTag sd = data.tag.getCompound(SteamerController.DATA_KEY);
             if (sd != null) {
-                ListTag itemsTag = sd.getList("items");
-                if (itemsTag != null) {
-                    int dataVersion = sd.getInt("data_version", Config.itemDataFixerUpperFallbackVersion());
-                    for (Tag itemTag : itemsTag) {
-                        Object nmsItem = ItemStackUtils.parseMinecraftItem(itemTag, dataVersion);
-                        if (nmsItem != null) {
-                            ceWorld.world().dropItemNaturally(dropPos, ItemStackUtils.wrap(nmsItem));
-                        }
-                    }
+                Item[] savedItems = new Item[2 * SourcePrefilledSteamer.LAYER_SIZE];
+                SteamerController.readSavedItems(sd, savedItems);
+                for (Item item : savedItems) {
+                    if (!item.isEmpty()) ceWorld.world().dropItemNaturally(dropPos, item);
                 }
             }
 
@@ -564,11 +609,19 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
 
     @Override
     public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
+        return placementState(context, state, false);
+    }
+
+    private ImmutableBlockState placementState(BlockPlaceContext context, ImmutableBlockState state, boolean stackTransaction) {
+        Item item = context.getItem();
+        boolean marked = SourcePrefilledSteamer.isMarked(item);
+        if (marked && SourcePrefilledSteamer.prepare(item) == null) return null;
         BlockPos clickedPos = context.getClickedPos();
         ImmutableBlockState existingState = context.getLevel().getBlock(clickedPos).customBlockState();
 
-        // 原位是蒸笼底层时合并为双层
+        // A filled stack may only replace a half through the transactional branch that keeps its existing slots.
         if (existingState != null && existingState.owner().value() == super.blockDefinition) {
+            if (marked && !stackTransaction) return null;
             return existingState.with(this.typeProperty, SlabType.DOUBLE);
         }
 

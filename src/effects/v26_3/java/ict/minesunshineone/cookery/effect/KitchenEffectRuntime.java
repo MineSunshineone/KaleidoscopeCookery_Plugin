@@ -62,6 +62,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 Map.entry("placed", (BiConsumer<LivingEntity, ItemStack>) foods::placed),
                 Map.entry("nested", (BiConsumer<LivingEntity, ItemStack>) (actor, food) -> { consume(actor, food); after(actor, food); }));
         try {
+            net.kaleidoscope.cookery.block.entity.SourcePrefilledSteamer.registerRecipeProcessor();
             KitchenEffectAssets.install(plugin);
             registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
