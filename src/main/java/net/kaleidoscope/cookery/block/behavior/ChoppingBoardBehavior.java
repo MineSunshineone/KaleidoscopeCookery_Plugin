@@ -29,7 +29,6 @@ import net.momirealms.craftengine.core.world.Vec3d;
 import net.momirealms.craftengine.core.world.World;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.kaleidoscope.cookery.block.entity.render.Particles;
-import net.kaleidoscope.cookery.util.Hands;
 import net.kaleidoscope.cookery.util.InteractGuard;
 import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.kaleidoscope.cookery.util.ItemMatcher;
@@ -89,27 +88,28 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
             return InteractionResult.PASS;
         }
 
-        // 只处理主手那次调用 避免主副手各触发一次
-        if (context.getHand() == InteractionHand.OFF_HAND) {
-            return InteractionResult.PASS;
+        InteractionHand hand = context.getHand();
+        Item held = player.getItemInHand(hand);
+        // The original lets the active hand put raw food down before checking for a main-hand action.
+        if (!held.isEmpty()) {
+            InteractionResult put = handlePlaceRaw(context, controller, hand, held);
+            if (put != InteractionResult.PASS) return put;
         }
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 
-        // 切菜的刀副手优先
-        InteractionHand toolHand = Hands.toolHand(player, this::isKnife);
-        Item toolItem = player.getItemInHand(toolHand);
-        if (isKnife(toolItem)) {
-            InteractionResult cut = handleCut(context, controller, toolHand);
-            if (cut != InteractionResult.PASS) {
-                return cut;
-            }
-        }
+        boolean knife = isKnife(held);
+        InteractionResult cut = handleCut(context, controller, knife);
+        if (cut != InteractionResult.PASS) return cut;
 
-        // 取放食材只认主手
-        Item mainItem = player.getItemInHand(InteractionHand.MAIN_HAND);
-        if (mainItem.isEmpty()) {
-            return handleTakeBack(context, controller);
+        if (actor.isSneaking()) {
+            InteractionResult take = handleTakeBack(context, controller);
+            if (take != InteractionResult.PASS) return take;
         }
-        return handlePlaceRaw(context, controller, mainItem);
+        if (knife && player.getItemInHand(InteractionHand.OFF_HAND).isEmpty()) {
+            playChoppingFeedback(level, pos);
+            return InteractionResult.SUCCESS_AND_CANCEL;
+        }
+        return InteractionResult.PASS;
     }
 
     public ChoppingBoardController dispenserController(CEWorld world, BlockPos pos) {
@@ -125,30 +125,34 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
     }
 
     // 处理切菜逻辑
-    private InteractionResult handleCut(UseOnContext context, ChoppingBoardController controller, InteractionHand hand) {
+    private InteractionResult handleCut(UseOnContext context, ChoppingBoardController controller, boolean knife) {
         Player player = context.getPlayer();
         World level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Vec3d center = Vec3d.atCenterOf(pos);
 
-        ChoppingBoardController.CutResult result = controller.cut();
+        ChoppingBoardController.CutResult result = controller.cut(knife);
         if (result == ChoppingBoardController.CutResult.NOTHING) {
             return InteractionResult.PASS;
         }
         KaleidoscopeAdvancements.recordEvent(player, "use_chopping_board");
-        Objects.requireNonNull(player).swingHand(hand);
+        Objects.requireNonNull(player).swingHand(InteractionHand.MAIN_HAND);
 
         // The original charges only one quarter of successful cuts, including collection.
-        if (ChoppingKnifeWear.shouldDamage(player.canInstabuild(), ThreadLocalRandom.current()::nextDouble)) {
-            damageHeldKnife((org.bukkit.entity.Player) player.platformPlayer(), hand);
+        if (knife && ChoppingKnifeWear.shouldDamage(player.canInstabuild(), ThreadLocalRandom.current()::nextDouble)) {
+            damageHeldKnife((org.bukkit.entity.Player) player.platformPlayer());
         }
         if (result == ChoppingBoardController.CutResult.FINISHED) {
             playSound(level, center, PLACE_SOUND, 2.0f + (float) Math.random() * 0.2f);
         } else {
-            spawnCutParticles(level.storageWorld(), pos);
-            playSound(level, center, PLACE_SOUND, 1.5f + (float) Math.random() * 0.4f);
+            playChoppingFeedback(level, pos);
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
+    }
+
+    private void playChoppingFeedback(World level, BlockPos pos) {
+        spawnCutParticles(level.storageWorld(), pos);
+        playSound(level, Vec3d.atCenterOf(pos), PLACE_SOUND, 1.5f + (float) Math.random() * 0.4f);
     }
 
     // 拿回砧板上的原料
@@ -168,7 +172,7 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
     }
 
     // 放置原料
-    private InteractionResult handlePlaceRaw(UseOnContext context, ChoppingBoardController controller, Item itemInHand) {
+    private InteractionResult handlePlaceRaw(UseOnContext context, ChoppingBoardController controller, InteractionHand hand, Item itemInHand) {
         if (!controller.isEmpty()) {
             return InteractionResult.PASS;
         }
@@ -178,7 +182,7 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         if (controller.place(itemInHand)) {
             Player player = context.getPlayer();
             InventoryUtils.shrinkHeld(player, itemInHand, 1);
-            Objects.requireNonNull(player).swingHand(InteractionHand.MAIN_HAND);
+            Objects.requireNonNull(player).swingHand(hand);
             playSound(context.getLevel(), Vec3d.atCenterOf(context.getClickedPos()), PLACE_SOUND, 1.2f);
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
@@ -190,9 +194,9 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
     }
 
     // 菜刀扣 1 点耐久
-    private void damageHeldKnife(org.bukkit.entity.Player bukkitPlayer, InteractionHand hand) {
+    private void damageHeldKnife(org.bukkit.entity.Player bukkitPlayer) {
         if(!org.bukkit.Bukkit.isOwnedByCurrentRegion(bukkitPlayer)||!bukkitPlayer.isValid()||bukkitPlayer.isDead())return;
-        EquipmentSlot slot = hand == InteractionHand.OFF_HAND ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND;
+        EquipmentSlot slot = EquipmentSlot.HAND;
         ItemStack stack = bukkitPlayer.getInventory().getItem(slot);
         if (ItemStackUtils.wrap(stack).maxDamage() <= 0) {
             return;

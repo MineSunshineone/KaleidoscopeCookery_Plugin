@@ -152,6 +152,11 @@ public class ChoppingBoardController extends BlockEntityController {
     }
 
     public CutResult cut() {
+        return cut(true);
+    }
+
+    // A non-knife main hand can collect finished food but must not advance unfinished work.
+    public CutResult cut(boolean advance) {
         if (isEmpty() || processingBlocked) {
             return CutResult.NOTHING;
         }
@@ -165,6 +170,7 @@ public class ChoppingBoardController extends BlockEntityController {
         }
 
         if (currentStage < cookingPlan.workRequired()) {
+            if (!advance) return CutResult.NOTHING;
             currentStage++;
             refreshElementState();
             super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
