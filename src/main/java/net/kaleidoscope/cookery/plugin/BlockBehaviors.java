@@ -99,6 +99,7 @@ public final class BlockBehaviors {
                     KitchenwareRacksBehavior.FACTORY
             );
         }
+        net.kaleidoscope.cookery.block.entity.SteamerLayerItem.registerLoot();
         if (STEAMER == null) {
             STEAMER = RegistryUtils.registerBlockBehavior(
                     Key.of("kaleidoscopecookery:steamer"),

@@ -2,6 +2,7 @@ package net.kaleidoscope.cookery.block.behavior;
 import net.kaleidoscope.cookery.api.event.SteamerBreakFullEvent;
 import net.kaleidoscope.cookery.block.entity.SteamerController;
 import net.kaleidoscope.cookery.block.entity.SourcePrefilledSteamer;
+import net.kaleidoscope.cookery.block.entity.SteamerLayerItem;
 import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
 import net.kaleidoscope.cookery.util.ConsoleMessages;
 
@@ -58,6 +59,7 @@ import net.kaleidoscope.cookery.util.HeatSourceUtils;
 import net.kaleidoscope.cookery.util.BehaviorConfig;
 import net.kaleidoscope.cookery.util.InteractGuard;
 import net.kaleidoscope.cookery.util.InventoryUtils;
+import net.kaleidoscope.cookery.util.SupportStateUtils;
 import net.kaleidoscope.cookery.util.Localization;
 import net.kaleidoscope.cookery.util.MessageKeys;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
@@ -79,6 +81,7 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
     public static final Map<Object, PendingData> pendingData = new ConcurrentHashMap<>();
 
     private static final Key PLACE_SOUND = Key.of("minecraft:block.wood.place");
+    private static final Key BREAK_SOUND = Key.of("minecraft:block.wood.break");
     private static final Key LID_SOUND = Key.of("minecraft:block.barrel.close");
     public static final Key STOVE_BLOCK_KEY = Key.of("kaleidoscopecookery:stove");
 
@@ -154,25 +157,42 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         InteractionHand hand = InteractionHand.MAIN_HAND;
         Item itemInHand = player.getItemInHand(hand);
 
-        // 潜行 + 空手 开关盖子
-        if (itemInHand.isEmpty() && player.isSecondaryUseActive()) {
-            return handleLid(context, level, world, player, hand);
+        ImmutableBlockState above = level.getBlock(clickedPos.above()).customBlockState();
+        boolean steamAbove = above != null && above.owner().value() == super.blockDefinition;
+        if (itemInHand.isEmpty() && player.isSecondaryUseActive() && (state.get(hasLidProperty) || !steamAbove)) {
+            return handleLid(level, clickedPos, state, player, hand);
         }
-        // 手持蒸笼方块 叠笼
         if (!itemInHand.isEmpty() && isThisSteamerItem(itemInHand)) {
             return handleStackSteamer(context, state, level, player, hand, itemInHand);
         }
-        // 手持其他物品 放料
-        if (!itemInHand.isEmpty()) {
-            return handlePlaceFood(context, level, world, player, hand, itemInHand);
+        var nmsLevel = level.minecraftWorld();
+        var abovePos = LocationUtils.toBlockPos(clickedPos.above());
+        // The original steamer has an inset footprint; a CE visual carrier may instead be sturdy.
+        if (!steamAbove && SupportStateUtils.isSturdyDown(nmsLevel, abovePos, BlockGetterProxy.INSTANCE.getBlockState(nmsLevel, abovePos))) {
+            return InteractionResult.PASS;
         }
-        // 空手 取料
-        return handleTakeFood(controller, player, hand);
+        if (!itemInHand.isEmpty() && controller.canSteam(itemInHand)) {
+            int placed = 0;
+            while (placed < itemInHand.count() && controller.tryAddOne(itemInHand)) placed++;
+            if (placed > 0) {
+                InventoryUtils.shrinkHeld(player, itemInHand, placed);
+                player.swingHand(hand);
+                playSound(level, Vec3d.atCenterOf(clickedPos), PLACE_SOUND);
+                return InteractionResult.SUCCESS_AND_CANCEL;
+            }
+        }
+        return handleTakeFood(level, clickedPos, state, controller, player, hand, steamAbove);
     }
 
-    private InteractionResult handleLid(UseOnContext context, World level, CEWorld world, Player player, InteractionHand hand) {
-        toggleTopLid(level, world, context.getClickedPos());
+    private InteractionResult handleLid(World level, BlockPos pos, ImmutableBlockState state, Player player, InteractionHand hand) {
+        boolean covered = !state.get(hasLidProperty);
+        var next = state.with(hasLidProperty, covered);
+        if (!LevelWriterProxy.INSTANCE.setBlock(level.minecraftWorld(), LocationUtils.toBlockPos(pos),
+                next.customBlockState().minecraftState(), UPDATE_ALL)) return InteractionResult.FAIL;
+        var actual = controllerAt(level.storageWorld(), pos);
+        if (actual != null) actual.setHasLid(covered);
         player.swingHand(hand);
+        playSound(level, Vec3d.atCenterOf(pos), LID_SOUND);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
@@ -216,26 +236,33 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         return InteractionResult.PASS;
     }
 
-    private InteractionResult handlePlaceFood(UseOnContext context, World level, CEWorld world, Player player, InteractionHand hand, Item itemInHand) {
-        int placed = placeFoodAcrossStack(level, world, context.getClickedPos(), itemInHand, player);
-        if (placed > 0) {
-            InventoryUtils.shrinkHeld(player, itemInHand, placed);
+    private InteractionResult handleTakeFood(World level, BlockPos pos, ImmutableBlockState state, SteamerController controller,
+                                             Player player, InteractionHand hand, boolean steamAbove) {
+        var extracted = controller.takeFoods();
+        if (!extracted.isEmpty()) {
+            for (Item stack : extracted) deliver(player, stack);
             player.swingHand(hand);
-            playSound(level, Vec3d.atCenterOf(context.getClickedPos()), PLACE_SOUND);
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        // placed == 0 为非食材 放行；-1 为蒸笼已满
-        return placed == 0 ? InteractionResult.PASS : InteractionResult.SUCCESS_AND_CANCEL;
+        if (state.get(hasLidProperty) || steamAbove || controller.getItemCount() != 0) return InteractionResult.PASS;
+        Item returned = InventoryUtils.createOrEmpty(super.blockDefinition.id(), player);
+        if (returned.isEmpty()) return InteractionResult.FAIL;
+        var nmsLevel = level.minecraftWorld();
+        var nmsPos = LocationUtils.toBlockPos(pos);
+        boolean changed = state.get(typeProperty) == SlabType.DOUBLE
+                ? LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos,
+                    state.with(typeProperty, SlabType.BOTTOM).customBlockState().minecraftState(), UPDATE_ALL)
+                : LevelProxy.INSTANCE.removeBlock(nmsLevel, nmsPos, false);
+        if (!changed) return InteractionResult.FAIL;
+        deliver(player, returned);
+        player.swingHand(hand);
+        playSound(level, Vec3d.atCenterOf(pos), BREAK_SOUND);
+        return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
-    private InteractionResult handleTakeFood(SteamerController controller, Player player, InteractionHand hand) {
-        Item extracted = controller.takeFood(player);
-        if (!extracted.isEmpty()) {
-            InventoryUtils.giveOrHold(player, hand, extracted);
-            player.swingHand(hand);
-            return InteractionResult.SUCCESS_AND_CANCEL;
-        }
-        return InteractionResult.PASS;
+    private static void deliver(Player player, Item stack) {
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        else InventoryUtils.give(player, stack);
     }
 
     private boolean isThisSteamerItem(Item item) {
@@ -250,55 +277,6 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             }
         });
         return sameId.booleanValue();
-    }
-
-    private int placeFoodAcrossStack(World level, CEWorld world, BlockPos clicked, Item food, Player player) {
-        List<SteamerController> stack = collectStack(level, world, clicked);
-        if (stack.isEmpty()) {
-            return 0;
-        }
-        if (!stack.get(0).canSteam(food)) {
-            return 0;
-        }
-        // 一次只填一格 从下往上找第一个有空位的 整摞一次填满会让上层没受热就塞满
-        // 一格是一个大蒸笼 由两个小蒸笼组成 所以 capacity 给 8 半格的小蒸笼给 4
-        int remaining = food.count();
-        int placed = 0;
-        for (SteamerController c : stack) {
-            while (remaining > 0 && c.tryAddOne(food)) {
-                remaining--;
-                placed++;
-            }
-            if (placed > 0) {
-                break;
-            }
-        }
-        if (placed == 0) {
-            player.sendActionBar(Localization.component(MessageKeys.STEAMER_FULL));
-            return -1;
-        }
-        return placed;
-    }
-
-    private List<SteamerController> collectStack(World level, CEWorld world, BlockPos anyPos) {
-        BlockPos bottom = stackBottom(level, anyPos);
-        List<SteamerController> stack = new ArrayList<>();
-        BlockPos p = bottom;
-        while (true) {
-            ImmutableBlockState s = level.getBlock(p).customBlockState();
-            if (s == null || s.owner().value() != super.blockDefinition) {
-                break;
-            }
-            BlockEntity be = world.getBlockEntityAtIfLoaded(p);
-            if (be != null) {
-                SteamerController c = be.controller.get(SteamerController.class, this.controllerId);
-                if (c != null) {
-                    stack.add(c);
-                }
-            }
-            p = p.above();
-        }
-        return stack;
     }
 
     private BlockPos stackBottom(World level, BlockPos anyPos) {
@@ -342,37 +320,6 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         return Integer.MAX_VALUE;
     }
 
-    private void toggleTopLid(World level, CEWorld world, BlockPos clicked) {
-        // 找到栈顶
-        BlockPos topPos = clicked;
-        while (true) {
-            BlockPos above = topPos.above();
-            ImmutableBlockState aboveState = level.getBlock(above).customBlockState();
-            if (aboveState == null || aboveState.owner().value() != super.blockDefinition) {
-                break;
-            }
-            topPos = above;
-        }
-
-        ImmutableBlockState topState = level.getBlock(topPos).customBlockState();
-        if (topState == null || topState.owner().value() != super.blockDefinition) {
-            return;
-        }
-
-        BlockEntity topEntity = world.getBlockEntityAtIfLoaded(topPos);
-        SteamerController topController = topEntity != null
-                ? topEntity.controller.get(SteamerController.class, this.controllerId) : null;
-        if (topController == null) {
-            return;
-        }
-
-        boolean newLid = !topState.get(hasLidProperty);
-        ImmutableBlockState newState = topState.with(hasLidProperty, newLid);
-        LevelWriterProxy.INSTANCE.setBlock(level.minecraftWorld(), LocationUtils.toBlockPos(topPos), newState.customBlockState().minecraftState(), 3);
-        topController.setHasLid(newLid);
-        playSound(level, Vec3d.atCenterOf(topPos), LID_SOUND);
-    }
-
     private InteractionResult placeSteamer(BlockPlaceContext context) {
         ImmutableBlockState newState = placementState(context, super.blockDefinition.defaultState(), true);
         if (newState == null) {
@@ -388,9 +335,12 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         var existing = level.getBlock(pos).customBlockState();
         boolean merging = existing != null && existing.owner().value() == super.blockDefinition;
         Item held = context.getItem();
-        boolean marked = SourcePrefilledSteamer.isMarked(held);
-        var payload = marked ? SourcePrefilledSteamer.prepare(held) : null;
-        if (marked && payload == null) return InteractionResult.FAIL;
+        boolean prefilled = SourcePrefilledSteamer.isMarked(held);
+        boolean portable = SteamerLayerItem.isMarked(held);
+        var payload = prefilled ? SourcePrefilledSteamer.prepare(held) : null;
+        var layer = portable ? SteamerLayerItem.read(held) : null;
+        if ((prefilled && payload == null) || (portable && layer == null) || (prefilled && portable)) return InteractionResult.FAIL;
+        boolean marked = prefilled || portable;
 
         var prior = controllerAt(storage, pos);
         CompoundTag saved = null;
@@ -407,7 +357,8 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             }
             var placed = controllerAt(storage, pos);
             if (placed != null && saved != null && placed != prior) placed.loadCustomData(saved);
-            if (placed == null || (marked && !placed.loadPrefilledLayer(payload, merging ? SourcePrefilledSteamer.LAYER_SIZE : 0))) {
+            int offset = merging ? SteamerLayerItem.SLOTS : 0;
+            if (placed == null || (prefilled && !placed.loadPrefilledLayer(payload, offset)) || (portable && !placed.restoreLayer(layer, offset))) {
                 if (placed != null) placed.markFallingAway();
                 try {
                     if (!LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos, before, UPDATE_ALL)) {
@@ -614,8 +565,9 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
 
     private ImmutableBlockState placementState(BlockPlaceContext context, ImmutableBlockState state, boolean stackTransaction) {
         Item item = context.getItem();
-        boolean marked = SourcePrefilledSteamer.isMarked(item);
-        if (marked && SourcePrefilledSteamer.prepare(item) == null) return null;
+        boolean prefilled = SourcePrefilledSteamer.isMarked(item), portable = SteamerLayerItem.isMarked(item);
+        if ((prefilled && portable) || (prefilled && SourcePrefilledSteamer.prepare(item) == null) || (portable && SteamerLayerItem.read(item) == null)) return null;
+        boolean marked = prefilled || portable;
         BlockPos clickedPos = context.getClickedPos();
         ImmutableBlockState existingState = context.getLevel().getBlock(clickedPos).customBlockState();
 

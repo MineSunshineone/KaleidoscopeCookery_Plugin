@@ -29,7 +29,6 @@ import net.kaleidoscope.cookery.recipe.FoodRecipeResult;
 import net.kaleidoscope.cookery.recipe.CookingPlan;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.kaleidoscope.cookery.util.HeatSourceUtils;
-import net.kaleidoscope.cookery.util.DropUtils;
 import net.kaleidoscope.cookery.block.entity.render.Particles;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
 import org.bukkit.Particle;
@@ -337,26 +336,50 @@ public class SteamerController extends BlockEntityController {
         super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
     }
 
-    public Item takeFood(Player player) {
-        int target = -1;
-        for (int i = 0; i < SLOTS; i++) {
-            if (items[i].isEmpty()) continue;
-            if (target < 0) target = i;
-            if (cookingTime[i] == -1) {
-                target = i;
-                break;
-            }
+    public List<Item> takeFoods() {
+        var taken = new ArrayList<Item>(capacity());
+        for (int slot = 0; slot < capacity(); slot++) {
+            if (items[slot].isEmpty()) continue;
+            taken.add(items[slot]);
+            items[slot] = Item.empty();
+            cookingTime[slot] = cookingProgress[slot] = 0;
+            cookingPlans[slot] = null;
+            completionBlocked[slot] = false;
         }
-        if (target < 0) return Item.empty();
-        Item taken = items[target].copyWithCount(1);
-        items[target] = Item.empty();
-        cookingProgress[target] = 0;
-        cookingTime[target] = 0;
-        cookingPlans[target] = null;
-        completionBlocked[target] = false;
-        itemCount--;
-        contentsChanged();
+        if (!taken.isEmpty()) {
+            itemCount -= taken.size();
+            contentsChanged();
+        }
         return taken;
+    }
+
+    public Item packLayer(Item basket, int layer) {
+        int offset = layer * SteamerLayerItem.SLOTS;
+        if (fallingAway || layer < 0 || layer > 1 || offset >= capacity()) return Item.empty();
+        if (skipFoodDrop) return basket;
+        var slots = new ArrayList<SteamerLayerItem.Slot>();
+        for (int index = 0; index < SteamerLayerItem.SLOTS; index++) {
+            int slot = index + offset;
+            if (!items[slot].isEmpty()) slots.add(new SteamerLayerItem.Slot(index, items[slot], cookingTime[slot],
+                    cookingProgress[slot], cookingPlans[slot], completionBlocked[slot]));
+        }
+        return SteamerLayerItem.write(basket, slots);
+    }
+
+    public boolean restoreLayer(List<SteamerLayerItem.Slot> layer, int offset) {
+        if (layer == null || offset + SteamerLayerItem.SLOTS > capacity() || !canLoadPrefilledLayer(offset)) return false;
+        for (var saved : layer) {
+            int index = offset + saved.index();
+            items[index] = saved.item().copy();
+            cookingTime[index] = saved.time();
+            cookingProgress[index] = saved.progress();
+            cookingPlans[index] = saved.plan();
+            completionBlocked[index] = saved.blocked();
+            if (saved.time() > 0 && saved.plan() == null) needsPlanHydration = true;
+            itemCount++;
+        }
+        contentsChanged();
+        return true;
     }
 
     private void makeCookingParticles() {
@@ -447,17 +470,8 @@ public class SteamerController extends BlockEntityController {
 
     @Override
     public void onRemove() {
-        if (!fallingAway) {
-            // 蒸笼方块物品本身的掉落交给方块 loot 创造爆炸等场景行为统一 这里只负责内容物
-            // skipFoodDrop 在 SteamerBreakFullEvent 被取消时跳过成品掉落
-            if (!skipFoodDrop) {
-                for (int i = 0; i < SLOTS; i++) {
-                    if (!items[i].isEmpty()) {
-                        DropUtils.dropOnRemove(super.blockEntity, items[i]);
-                    }
-                }
-            }
-        }
+        // Physical basket loot exclusively owns the contents. Removal (including rollback and
+        // creative) never emits loose foods; falling has its separate compensation path.
         int oldCount = this.itemCount;
         this.itemCount = 0;
         Arrays.fill(this.items, Item.empty());
@@ -474,6 +488,10 @@ public class SteamerController extends BlockEntityController {
     public void loadCustomDataFromItem(Item item) {
         if (SourcePrefilledSteamer.isMarked(item)) {
             loadPrefilledLayer(SourcePrefilledSteamer.prepare(item), 0);
+            return;
+        }
+        if (SteamerLayerItem.isMarked(item)) {
+            restoreLayer(SteamerLayerItem.read(item), 0);
             return;
         }
         Object nmsItem = item.minecraftItem();
