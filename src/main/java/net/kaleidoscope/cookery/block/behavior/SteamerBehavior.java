@@ -239,10 +239,10 @@ public final class SteamerBehavior extends WaterloggedBlockBehavior implements E
 
         ImmutableBlockState targetState = level.getBlock(placePos).customBlockState();
 
-        boolean canStackHere = level.getBlock(placePos).canBeReplaced(placeContext)
-                || (targetState != null && targetState.owner().value() == super.blockDefinition
-                && targetState.get(typeProperty) == SlabType.BOTTOM
-                && !targetState.get(hasLidProperty));
+        boolean sameSteamer = targetState != null && targetState.owner().value() == super.blockDefinition;
+        boolean canStackHere = sameSteamer
+                ? targetState.get(typeProperty) == SlabType.BOTTOM && !targetState.get(hasLidProperty)
+                : level.getBlock(placePos).canBeReplaced(placeContext);
         if (canStackHere) {
             return placeSteamer(placeContext);
         }
