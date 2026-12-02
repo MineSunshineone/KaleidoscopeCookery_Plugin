@@ -637,17 +637,18 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             return args[2];
         }
 
-        // 蒸笼装满成品被破坏时触发事件 取消则跳过成品特殊掉落
-        if (c.isFullOfFinishedProducts()) {
-            org.bukkit.entity.Player bukkitPlayer = bukkitPlayer(nmsPlayer);
-            if (bukkitPlayer != null) {
-                List<ItemStack> products = c.finishedProductStacks();
-                BlockPos pos = LocationUtils.fromBlockPos(args[1]);
-                Location location = new Location((org.bukkit.World) ceWorld.world().platformWorld(), pos.x(), pos.y(), pos.z());
-                boolean cancelled = EventUtils.fireAndCheckCancel(new SteamerBreakFullEvent(bukkitPlayer, location, products));
-                if (cancelled) {
-                    c.markSkipFoodDrop();
-                }
+        var actor = bukkitPlayer(nmsPlayer);
+        var state = BlockStateUtils.getOptionalCustomBlockState(args[2]).orElse(null);
+        if (actor != null && state != null) {
+            BlockPos pos = LocationUtils.fromBlockPos(args[1]);
+            Location location = new Location((org.bukkit.World) ceWorld.world().platformWorld(), pos.x(), pos.y(), pos.z());
+            boolean suppressContents = c.isFullOfFinishedProducts()
+                    && EventUtils.fireAndCheckCancel(new SteamerBreakFullEvent(actor, location, c.finishedProductStacks()));
+            if (suppressContents) c.markSkipFoodDrop();
+            try {
+                SteamerLayerItem.captureBreak(KaleidoscopeCookeryPlugin.instance(), actor, location, state, c);
+            } finally {
+                if (suppressContents) c.clearSkipFoodDrop();
             }
         }
         return args[2];

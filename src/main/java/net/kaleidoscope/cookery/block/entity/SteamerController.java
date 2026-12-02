@@ -444,6 +444,10 @@ public class SteamerController extends BlockEntityController {
         this.skipFoodDrop = true;
     }
 
+    public void clearSkipFoodDrop() {
+        this.skipFoodDrop = false;
+    }
+
     // 蒸笼装满且全部成品熟透
     public boolean isFullOfFinishedProducts() {
         if (itemCount < capacity()) {
