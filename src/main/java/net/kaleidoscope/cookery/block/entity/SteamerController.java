@@ -366,6 +366,30 @@ public class SteamerController extends BlockEntityController {
         return SteamerLayerItem.write(basket, slots);
     }
 
+    /** The same indexed basket payload, using the detached snapshot when no controller survived. */
+    public static Item packSavedLayer(Item basket, CompoundTag data, int layer) {
+        if (data == null) return basket;
+        if (layer < 0 || layer > 1) throw new IllegalArgumentException("invalid steamer layer");
+        var saved = new Item[SLOTS];
+        readSavedItems(data, saved);
+        var times = data.getIntArray(K_COOKING_TIME);
+        var progress = data.getIntArray(K_COOKING_PROGRESS);
+        var blocked = data.getIntArray(K_BLOCKED);
+        var plans = data.getCompound(K_COOKING_PLANS);
+        var slots = new ArrayList<SteamerLayerItem.Slot>();
+        for (int slot = 0; slot < SteamerLayerItem.SLOTS; slot++) {
+            int i = slot + layer * SteamerLayerItem.SLOTS;
+            if (saved[i].isEmpty()) continue;
+            var plan = plans != null && plans.containsKey(Integer.toString(i)) ? CookingPlan.load(plans.getCompound(Integer.toString(i))) : null;
+            slots.add(new SteamerLayerItem.Slot(slot, saved[i], readTimer(times, i), readTimer(progress, i), plan, readTimer(blocked, i) != 0));
+        }
+        return SteamerLayerItem.write(basket, slots);
+    }
+
+    private static int readTimer(int[] values, int slot) {
+        return values == null || slot >= values.length ? 0 : values[slot];
+    }
+
     public boolean restoreLayer(List<SteamerLayerItem.Slot> layer, int offset) {
         if (layer == null || offset + SteamerLayerItem.SLOTS > capacity() || !canLoadPrefilledLayer(offset)) return false;
         for (var saved : layer) {

@@ -6,7 +6,7 @@ import net.kaleidoscope.cookery.block.entity.SteamerLayerItem;
 import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
 import net.kaleidoscope.cookery.util.ConsoleMessages;
 
-import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitFallableBlock;
 import net.momirealms.craftengine.bukkit.nms.FastNMS;
 import net.momirealms.craftengine.bukkit.plugin.injector.FallingBlockEntityGenerator;
@@ -34,6 +34,7 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.util.MutableBoolean;
+import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.core.world.BlockHitResult;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.CEWorld;
@@ -45,14 +46,20 @@ import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.inventory.ItemStack;
 import net.momirealms.craftengine.proxy.minecraft.core.Vec3iProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.entity.item.FallingBlockEntityProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelAccessorProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelReaderProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.ScheduledTickAccessProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.dimension.DimensionTypeProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelWriterProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.BlocksProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.FallingBlockProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.StateHolderProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.material.FluidStateProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.material.FluidsProxy;
 import org.bukkit.Location;
 import net.kaleidoscope.cookery.util.EventUtils;
 import net.kaleidoscope.cookery.util.HeatSourceUtils;
@@ -64,9 +71,6 @@ import net.kaleidoscope.cookery.util.Localization;
 import net.kaleidoscope.cookery.util.MessageKeys;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -74,7 +78,7 @@ import java.util.logging.Level;
 
 import static net.momirealms.craftengine.core.block.UpdateFlags.UPDATE_ALL;
 
-public final class SteamerBehavior extends BukkitBlockBehavior implements EntityBlock, BukkitFallableBlock {
+public final class SteamerBehavior extends WaterloggedBlockBehavior implements EntityBlock, BukkitFallableBlock {
     public static final BlockBehaviorFactory<SteamerBehavior> FACTORY = new Factory();
 
     // 掉落暂存 键为 FallingBlock 实体 值为下落前的蒸笼数据快照
@@ -85,8 +89,8 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
     private static final Key LID_SOUND = Key.of("minecraft:block.barrel.close");
     public static final Key STOVE_BLOCK_KEY = Key.of("kaleidoscopecookery:stove");
 
-    public int campfireStackHeight = 8;
-    public int stoveStackHeight = 16;
+    public int campfireStackHeight = Integer.MAX_VALUE;
+    public int stoveStackHeight = Integer.MAX_VALUE;
     public int cookingTime = 200;
     public int particleInterval = 20;
     public int particleCount = 3;
@@ -97,8 +101,18 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
     private Property<Boolean> hasBaseProperty;
     private Property<Direction> facingProperty;
 
-    private SteamerBehavior(BlockDefinition blockDefinition) {
-        super(blockDefinition);
+    private SteamerBehavior(BlockDefinition blockDefinition, Property<Boolean> wet) {
+        super(blockDefinition, wet);
+    }
+
+    @Override public boolean canPlaceLiquid(Object block, Object[] args) {
+        return waterloggedProperty != null && super.canPlaceLiquid(block, args);
+    }
+    @Override public boolean placeLiquid(Object block, Object[] args) {
+        return waterloggedProperty != null && super.placeLiquid(block, args);
+    }
+    @Override public Object pickupBlock(Object block, Object[] args) {
+        return waterloggedProperty == null ? net.momirealms.craftengine.proxy.minecraft.world.item.ItemStackProxy.EMPTY : super.pickupBlock(block, args);
     }
 
     // 下落数据快照
@@ -206,12 +220,12 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         // 向上找到第一个可放置的层
         BlockPos placePos = context.getClickedPos();
         ImmutableBlockState walkState = state;
-        int guard = 0;
+        int maxY = ((org.bukkit.World) level.platformWorld()).getMaxHeight();
         while (walkState != null
                 && walkState.owner().value() == super.blockDefinition
                 && !walkState.get(hasLidProperty)
                 && walkState.get(typeProperty) == SlabType.DOUBLE
-                && guard++ < 256) {
+                && placePos.y() < maxY - 1) {
             placePos = placePos.above();
             walkState = level.getBlock(placePos).customBlockState();
         }
@@ -225,9 +239,8 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
 
         ImmutableBlockState targetState = level.getBlock(placePos).customBlockState();
 
-        boolean canStackHere = targetState == null
-                || level.getBlock(placePos).canBeReplaced(placeContext)
-                || (targetState.owner().value() == super.blockDefinition
+        boolean canStackHere = level.getBlock(placePos).canBeReplaced(placeContext)
+                || (targetState != null && targetState.owner().value() == super.blockDefinition
                 && targetState.get(typeProperty) == SlabType.BOTTOM
                 && !targetState.get(hasLidProperty));
         if (canStackHere) {
@@ -426,13 +439,6 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         if (!FallingBlockProxy.INSTANCE.isFree(belowState)) {
             return;
         }
-        if (HeatSourceUtils.isHeatSource(level, belowPos)) {
-            return;
-        }
-        ImmutableBlockState belowCustom = BlockStateUtils.getOptionalCustomBlockState(belowState).orElse(null);
-        if (belowCustom != null && belowCustom.owner().value() == super.blockDefinition) {
-            return;
-        }
 
         // 快照 NBT 并切断原方块实体的掉落 转交给下落实体
         BlockPos pos = LocationUtils.fromBlockPos(blockPos);
@@ -447,7 +453,9 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         }
 
         Object fallingBlockEntity = FallingBlockEntityGenerator.fall(level, blockPos, blockState);
-        PendingData pending = new PendingData(tag, customState, this.controllerId);
+        var airborne = customState.with(hasBaseProperty, false);
+        if (waterloggedProperty != null) airborne = airborne.with(waterloggedProperty, false);
+        PendingData pending = new PendingData(tag, airborne, this.controllerId);
         // CE 26.9 returns an unspawned entity when the change-block event is cancelled.
         if (fallingBlockEntity == null || !EntityProxy.INSTANCE.getBukkitEntity(fallingBlockEntity).isValid()) {
             if (BlockGetterProxy.INSTANCE.getBlockState(level, blockPos) == blockState) {
@@ -459,6 +467,10 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             }
             return;
         }
+        var entity = EntityProxy.INSTANCE.getBukkitEntity(fallingBlockEntity);
+        if (entity instanceof org.bukkit.entity.FallingBlock f) f.setDropItem(false);
+        // The generator must read the wet original to leave its water behind; flight is dry.
+        FallingBlockEntityProxy.INSTANCE.setBlockState(fallingBlockEntity, airborne.customBlockState().minecraftState());
         pendingData.put(fallingBlockEntity, pending);
     }
 
@@ -476,32 +488,22 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         CEWorld ceWorld = BukkitWorldManager.instance().getWorld(
                 LevelProxy.INSTANCE.getWorld(level).getUID()).storageWorld();
 
-        // 标记落地方块为下落中 避免 onRemove 误掉落
-        BlockEntity landingEntity = ceWorld.getBlockEntityAtIfLoaded(landPos);
-        if (landingEntity != null) {
-            SteamerController landingController = landingEntity.controller.get(SteamerController.class, this.controllerId);
-            if (landingController != null) {
-                landingController.markFallingAway();
-            }
-        }
-
-        Object belowPos = LocationUtils.below(blockPos);
-        if (!isLandingSupported(level, belowPos)) {
-            LevelWriterProxy.INSTANCE.setBlock(level, blockPos, BlocksProxy.AIR$defaultState, UPDATE_ALL);
+        var placed = data.steamerState.with(hasBaseProperty, shouldHasBase(level, landPos));
+        if (waterloggedProperty != null) placed = placed.with(waterloggedProperty, hasSourceWater(args[3]));
+        if (FallingBlockProxy.INSTANCE.isFree(BlockGetterProxy.INSTANCE.getBlockState(level, LocationUtils.below(blockPos)))) {
+            LevelWriterProxy.INSTANCE.setBlock(level, blockPos, args[3], UPDATE_ALL);
             dropSteamer(level, blockPos, data);
             return;
         }
-
-        LevelWriterProxy.INSTANCE.setBlock(level, blockPos, data.steamerState.customBlockState().minecraftState(), UPDATE_ALL);
-        BlockEntity blockEntity = ceWorld.getBlockEntityAtIfLoaded(landPos);
-        if (blockEntity != null) {
-            SteamerController controller = blockEntity.controller.get(SteamerController.class, data.controllerId);
-            if (controller != null) {
-                controller.loadCustomData(data.tag);
-                controller.clearFallingAway();
-                controller.refreshElementState();
-            }
+        LevelWriterProxy.INSTANCE.setBlock(level, blockPos, placed.customBlockState().minecraftState(), UPDATE_ALL);
+        SteamerController controller = controllerAt(ceWorld, landPos);
+        if (controller == null) {
+            dropSteamer(level, blockPos, data);
+            return;
         }
+        controller.loadCustomData(data.tag);
+        controller.refreshElementState();
+        ceWorld.blockEntityChanged(landPos);
     }
 
     @Override
@@ -515,21 +517,6 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         }
     }
 
-    private boolean isLandingSupported(Object level, Object belowPos) {
-        if (HeatSourceUtils.isHeatSource(level, belowPos)) {
-            return true;
-        }
-        Object belowState = BlockGetterProxy.INSTANCE.getBlockState(level, belowPos);
-        ImmutableBlockState belowCustom = BlockStateUtils.getOptionalCustomBlockState(belowState).orElse(null);
-        if (belowCustom == null) {
-            return false;
-        }
-        if (belowCustom.owner().value() == super.blockDefinition) {
-            return true;
-        }
-        return belowCustom.owner().value().id().equals(STOVE_BLOCK_KEY);
-    }
-
     private void dropSteamer(Object level, Object blockPos, PendingData data) {
         try {
             CEWorld ceWorld = BukkitWorldManager.instance().getWorld(
@@ -537,20 +524,12 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
             BlockPos pos = LocationUtils.fromBlockPos(blockPos);
             Vec3d dropPos = Vec3d.atCenterOf(pos);
 
-            CompoundTag sd = data.tag.getCompound(SteamerController.DATA_KEY);
-            if (sd != null) {
-                Item[] savedItems = new Item[2 * SourcePrefilledSteamer.LAYER_SIZE];
-                SteamerController.readSavedItems(sd, savedItems);
-                for (Item item : savedItems) {
-                    if (!item.isEmpty()) ceWorld.world().dropItemNaturally(dropPos, item);
-                }
-            }
-
-            int amount = (data.steamerState.get(this.typeProperty) == SlabType.DOUBLE) ? 2 : 1;
+            var saved = data.tag.getCompound(SteamerController.DATA_KEY);
+            int layers = data.steamerState.get(typeProperty) == SlabType.DOUBLE ? 2 : 1;
             Key steamerKey = data.steamerState.owner().value().id();
-            Item steamerItem = InventoryUtils.createOrEmpty(steamerKey);
-            if (!ItemUtils.isEmpty(steamerItem)) {
-                ceWorld.world().dropItemNaturally(dropPos, steamerItem.copyWithCount(amount));
+            for (int layer = 0; layer < layers; layer++) {
+                Item basket = InventoryUtils.createOrEmpty(steamerKey);
+                if (!basket.isEmpty()) ceWorld.world().dropItemNaturally(dropPos, SteamerController.packSavedLayer(basket, saved, layer));
             }
         } catch (Exception e) {
             KaleidoscopeCookeryPlugin.instance().getLogger().log(Level.SEVERE,
@@ -578,20 +557,15 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         }
 
         Object level = context.getLevel().minecraftWorld();
+        boolean wet = hasSourceWater(BlockGetterProxy.INSTANCE.getBlockState(level, LocationUtils.toBlockPos(clickedPos)));
+        if (wet && waterloggedProperty == null) return null; // An older external pack must not drain water.
+        var placed = state.with(typeProperty, SlabType.BOTTOM).with(facingProperty, context.getHorizontalDirection().opposite())
+                .with(hasBaseProperty, shouldHasBase(level, clickedPos));
+        return waterloggedProperty == null ? placed : placed.with(waterloggedProperty, wet);
+    }
 
-        ImmutableBlockState belowCustomState = context.getLevel().getBlock(clickedPos.below()).customBlockState();
-        if (belowCustomState != null && belowCustomState.owner().value() == super.blockDefinition) {
-            return state.with(this.typeProperty, SlabType.BOTTOM).with(this.facingProperty, context.getHorizontalDirection()).with(this.hasBaseProperty, shouldHasBase(level, clickedPos));
-        }
-
-        Object belowPos = LocationUtils.below(LocationUtils.toBlockPos(clickedPos));
-        if (!HeatSourceUtils.isHeatSource(level, belowPos)) {
-            if (context.getPlayer() != null) {
-                context.getPlayer().sendActionBar(Localization.component(MessageKeys.STEAMER_NEED_STOVE));
-            }
-            return null;
-        }
-        return state.with(this.typeProperty, SlabType.BOTTOM).with(this.facingProperty, context.getHorizontalDirection()).with(this.hasBaseProperty, shouldHasBase(level, clickedPos));
+    private static boolean hasSourceWater(Object state) {
+        return FluidStateProxy.INSTANCE.getType(BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.getFluidState(state)) == FluidsProxy.WATER;
     }
 
     @Override
@@ -606,6 +580,11 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         ImmutableBlockState customState = BlockStateUtils.getOptionalCustomBlockState(blockState).orElse(null);
         if (customState == null || customState.isEmpty()) {
             return blockState;
+        }
+
+        if (waterloggedProperty != null && customState.get(waterloggedProperty)) {
+            if (VersionHelper.isOrAbove1_21_2) ScheduledTickAccessProxy.INSTANCE.scheduleTick$1(args[2], blockPos, FluidsProxy.WATER, 5);
+            else LevelAccessorProxy.INSTANCE.scheduleTick$1(level, blockPos, FluidsProxy.WATER, 5);
         }
 
         // 上方接蒸笼时收起盖子
@@ -679,10 +658,11 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
         Object belowNmsPos = LocationUtils.below(LocationUtils.toBlockPos(pos));
         Object belowState = BlockGetterProxy.INSTANCE.getBlockState(level, belowNmsPos);
         ImmutableBlockState belowCustomState = BlockStateUtils.getOptionalCustomBlockState(belowState).orElse(null);
-        if (belowCustomState != null && belowCustomState.owner().value().id().equals(STOVE_BLOCK_KEY)) {
-            return false; // 炉灶不带底座
-        }
-        return HeatSourceUtils.isHeatSource(level, belowNmsPos);
+        if (belowCustomState != null && belowCustomState.owner().value() == super.blockDefinition) return false;
+        if (FallingBlockProxy.INSTANCE.isFree(belowState)) return false;
+        if (StateHolderProxy.INSTANCE.hasProperty(belowState, NmsBridgeProvider.bridge().litBlockStateProperty()) ||
+                (belowCustomState != null && belowCustomState.getProperty("lit") != null) || HeatSourceUtils.isHeatSource(level, belowNmsPos)) return true;
+        return !SupportStateUtils.isSturdyUp(level, belowNmsPos, belowState);
     }
 
     private void playSound(World world, Vec3d pos, Key sound) {
@@ -722,7 +702,9 @@ public final class SteamerBehavior extends BukkitBlockBehavior implements Entity
     private static class Factory implements BlockBehaviorFactory<SteamerBehavior> {
         @Override
         public SteamerBehavior create(BlockDefinition block, ConfigSection section) {
-            SteamerBehavior behavior = new SteamerBehavior(block);
+            Property<Boolean> wet = block.getProperty("waterlogged") == null ? null
+                    : BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class);
+            SteamerBehavior behavior = new SteamerBehavior(block, wet);
             behavior.typeProperty = BlockBehaviorFactory.getProperty(section.path(), block, "type", SlabType.class);
             behavior.hasLidProperty = BlockBehaviorFactory.getProperty(section.path(), block, "has_lid", Boolean.class);
             behavior.hasBaseProperty = BlockBehaviorFactory.getProperty(section.path(), block, "has_base", Boolean.class);
