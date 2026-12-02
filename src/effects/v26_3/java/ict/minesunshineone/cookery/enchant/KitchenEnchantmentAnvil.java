@@ -77,14 +77,21 @@ public final class KitchenEnchantmentAnvil implements Listener, AutoCloseable {
         Phase phase = phase();
         if (phase == Phase.FINAL_RESULT) {
             Preview preview = offered.remove(menu);
-            if (preview != null && finalPriceAllowed(preview.approved(), preview.matches(left, right, menu.itemName),
-                    !preview.plan().item().isEmpty(), ItemStack.matches(preview.plan().item(), result(event)), menu.getCost())) {
-                menu.cost.set(preview.plan().price());
+            if (preview != null) {
+                if (finalPriceAllowed(preview.approved(), preview.matches(left, right, menu.itemName),
+                        !preview.plan().item().isEmpty(), ItemStack.matches(preview.plan().item(), result(event)), menu.getCost())) {
+                    menu.cost.set(preview.plan().price());
+                }
+                // Do not recalculate a transaction already seen by early listeners, even if someone vetoed it.
+                return;
             }
+            // The retained Shiroha 26.3 runtime can emit only this final PrepareAnvilEvent.
+            // It is then the first authoritative preview; publish here before higher-priority listeners.
+        } else if (phase == Phase.NATIVE_PREPARE) {
+            offered.remove(menu);
+        } else {
             return;
         }
-        if (phase != Phase.NATIVE_PREPARE) return;
-        offered.remove(menu);
         var player = ((CraftPlayer) event.getView().getPlayer()).getHandle();
         Plan plan = plan(left, leftId, right, rightId, menu.itemName, menu.maximumRepairCost,
                 menu.bypassEnchantmentLevelRestriction, player.hasInfiniteMaterials());
@@ -92,7 +99,7 @@ public final class KitchenEnchantmentAnvil implements Listener, AutoCloseable {
         menu.cost.set(plan.price());
         menu.repairItemCountCost = 0; // These operations use a whole book or sacrificed tool, not repair materials.
         event.setResult(plan.item().isEmpty() ? null : CraftItemStack.asBukkitCopy(plan.item()));
-        if (!plan.item().isEmpty()) {
+        if (phase == Phase.NATIVE_PREPARE) {
             offered.put(menu, new Preview(left.copy(), right.copy(), menu.itemName, plan, false));
         }
     }
@@ -107,9 +114,8 @@ public final class KitchenEnchantmentAnvil implements Listener, AutoCloseable {
                 && ItemStack.matches(preview.plan().item(), result(event))
                 && preview.matches(menu.getSlot(0).getItem(), menu.getSlot(1).getItem(), menu.itemName)) {
             offered.put(menu, new Preview(preview.left(), preview.right(), preview.name(), preview.plan(), true));
-        } else {
-            offered.remove(menu);
         }
+        // A rejected/changed early preview stays in the map with approved=false until final dispatch.
     }
 
     static boolean finalPriceAllowed(boolean approved, boolean unchangedInputs, boolean nonempty,
