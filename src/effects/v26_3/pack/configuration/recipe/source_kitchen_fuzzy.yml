@@ -77,7 +77,7 @@ source_fuzzy_foods:
         stir_fry_count: 3
       kaleidoscope_cookery:flex_pot/egg_fried_rice:
         cook: pot
-        ingredients: ["kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg", "farmersdelight:cooked_rice|kaleidoscopecookery:cooked_rice"]
+        ingredients: ["kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg", "kaleidoscopecookery:cooked_rice"]
         result: kaleidoscopecookery:egg_fried_rice
         count: 1
         carrier: minecraft:bowl
@@ -485,3 +485,10 @@ source_fuzzy_foods:
         cooking_time: 300
         ingredient_tags: ["", "c:mushrooms|forge:mushrooms"]
         liquid: ["minecraft:water_bucket"]
+
+item_tags:
+  c:foods/raw_beef: ["craftengine:kaleidoscope_grilling:beef_chunks"]
+  c:foods/raw_chicken: ["craftengine:kaleidoscope_grilling:chicken_skin", "craftengine:kaleidoscope_grilling:chicken_wing"]
+  c:raw_fishes: ["minecraft:tropical_fish"]
+  c:foods/cooked_rice: ["craftengine:kaleidoscopecookery:cooked_rice", "craftengine:farmersdelight:cooked_rice"]
+  kaleidoscopecookery:caterpillars: ["craftengine:kaleidoscope_end:end_caterpillar"]
