@@ -265,7 +265,9 @@ public final class SteamerBehavior extends WaterloggedBlockBehavior implements E
         boolean changed = state.get(typeProperty) == SlabType.DOUBLE
                 ? LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos,
                     state.with(typeProperty, SlabType.BOTTOM).customBlockState().minecraftState(), UPDATE_ALL)
-                : LevelProxy.INSTANCE.removeBlock(nmsLevel, nmsPos, false);
+                // Original takeFood explicitly clears the final half, even in an isolated water cell.
+                // Ordinary mining remains on the native removeBlock path and its fluid semantics.
+                : LevelWriterProxy.INSTANCE.setBlock(nmsLevel, nmsPos, BlocksProxy.AIR$defaultState, UPDATE_ALL);
         if (!changed) return InteractionResult.FAIL;
         deliver(player, returned);
         player.swingHand(hand);
