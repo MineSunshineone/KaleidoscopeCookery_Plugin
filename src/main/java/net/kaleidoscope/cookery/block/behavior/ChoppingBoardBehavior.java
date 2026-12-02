@@ -4,6 +4,7 @@ import net.kaleidoscope.cookery.api.KaleidoscopeAdvancements;
 
 import net.kaleidoscope.cookery.api.ChoppingBoardKnives;
 import net.kaleidoscope.cookery.block.entity.ChoppingBoardController;
+import net.kaleidoscope.cookery.item.behavior.KitchenToolEnchantments;
 
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -51,6 +52,7 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
 
     private static final float DEFAULT_VOLUME = 1.0f;
     private static final Key PLACE_SOUND = Key.of("minecraft:block.wood.place");
+    private static final Key QUICK_KNIFE = Key.of("kaleidoscope_cookery:quick_knife");
     private static final Key TAKE_SOUND = Key.of("minecraft:entity.item_frame.remove_item");
 
     private int controllerId;
@@ -98,7 +100,8 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 
         boolean knife = isKnife(held);
-        InteractionResult cut = handleCut(context, controller, knife);
+        int step = knife ? KitchenToolEnchantments.chopStep(held.getEnchantment(QUICK_KNIFE).map(e -> e.level()).orElse(0)) : 0;
+        InteractionResult cut = handleCut(context, controller, step);
         if (cut != InteractionResult.PASS) return cut;
 
         if (actor.isSneaking()) {
@@ -125,13 +128,13 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
     }
 
     // 处理切菜逻辑
-    private InteractionResult handleCut(UseOnContext context, ChoppingBoardController controller, boolean knife) {
+    private InteractionResult handleCut(UseOnContext context, ChoppingBoardController controller, int step) {
         Player player = context.getPlayer();
         World level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Vec3d center = Vec3d.atCenterOf(pos);
 
-        ChoppingBoardController.CutResult result = controller.cut(knife);
+        ChoppingBoardController.CutResult result = controller.cut(step);
         if (result == ChoppingBoardController.CutResult.NOTHING) {
             return InteractionResult.PASS;
         }
@@ -139,7 +142,7 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         Objects.requireNonNull(player).swingHand(InteractionHand.MAIN_HAND);
 
         // The original charges only one quarter of successful cuts, including collection.
-        if (knife && ChoppingKnifeWear.shouldDamage(player.canInstabuild(), ThreadLocalRandom.current()::nextDouble)) {
+        if (step > 0 && ChoppingKnifeWear.shouldDamage(player.canInstabuild(), ThreadLocalRandom.current()::nextDouble)) {
             damageHeldKnife((org.bukkit.entity.Player) player.platformPlayer());
         }
         if (result == ChoppingBoardController.CutResult.FINISHED) {

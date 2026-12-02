@@ -42,6 +42,7 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
     public static final ItemBehaviorFactory<SickleRangeHarvestBehavior> FACTORY = new Factory();
 
     private static final int DEFAULT_HORIZONTAL_RADIUS = 2;
+    private static final Key SWEEP = Key.of("kaleidoscope_cookery:sweep");
     private static final int MAX_HORIZONTAL_RADIUS = 8;
     private static final int DEFAULT_HEIGHT = 2;
     private static final int DEFAULT_COOLDOWN_TICKS = 10;
@@ -84,26 +85,29 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
             return InteractionResult.PASS;
         }
 
-        Sweep sweep = new Sweep(context.getLevel(), (org.bukkit.World) context.getLevel().platformWorld(),
-                player, bukkitPlayer, heldStack, new LongOpenHashSet());
+        World level = context.getLevel();
+        org.bukkit.World world = (org.bukkit.World) level.platformWorld();
         BlockPos origin = context.getClickedPos();
-        int harvested = 0;
-        for (int x = -this.horizontalRadius; x <= this.horizontalRadius; x++) {
-            for (int z = -this.horizontalRadius; z <= this.horizontalRadius; z++) {
-                harvested += harvestColumn(sweep, origin.x() + x, origin.y(), origin.z() + z);
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(world, origin.x() >> 4, origin.z() >> 4)
+                || !InteractGuard.canInteract(player, level, origin)) return InteractionResult.PASS;
+        Sweep sweep = new Sweep(level, world, player, bukkitPlayer, heldStack, new LongOpenHashSet());
+        if (!available(sweep)) return InteractionResult.FAIL;
+        int enchantment = held == null ? 0 : held.getEnchantment(SWEEP).map(e -> e.level()).orElse(0);
+        int radius = KitchenToolEnchantments.sweepRadius(this.horizontalRadius, MAX_HORIZONTAL_RADIUS, enchantment);
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                harvestColumn(sweep, origin.x() + x, origin.y(), origin.z() + z);
             }
         }
+        if (!available(sweep)) return InteractionResult.FAIL;
 
-        if (harvested == 0 || !available(sweep)) {
-            return InteractionResult.PASS;
-        }
-
+        // One paid swing and cooldown, even when no crop was ready (as in the original).
         sweep.world.playSound(bukkitPlayer.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP,
                 SoundCategory.PLAYERS, SWEEP_VOLUME, SWEEP_PITCH);
-        bukkitPlayer.swingMainHand();
-        // 按次扣不按格扣 照格扣一挥就是几十点耐久
-        if (this.damageItem && held != null && !player.canInstabuild()) {
-            held.hurtAndBreak(this.durabilityPerUse, player, null);
+        player.swingHand(context.getHand());
+        int wear = KitchenToolEnchantments.sweepWear(this.durabilityPerUse, enchantment);
+        if (this.damageItem && wear > 0 && held != null && !player.canInstabuild()) {
+            held.hurtAndBreak(wear, player, null);
         }
         if (this.cooldownTicks > 0 && heldStack != null) {
             bukkitPlayer.setCooldown(heldStack, this.cooldownTicks);

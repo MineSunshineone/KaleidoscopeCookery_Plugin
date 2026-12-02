@@ -1,4 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
+
+import net.kaleidoscope.cookery.item.behavior.KitchenToolEnchantments;
 import net.kaleidoscope.cookery.util.BlockEntityNbt;
 import net.kaleidoscope.cookery.util.BlockStates;
 import net.kaleidoscope.cookery.block.behavior.ChoppingBoardBehavior;
@@ -152,11 +154,15 @@ public class ChoppingBoardController extends BlockEntityController {
     }
 
     public CutResult cut() {
-        return cut(true);
+        return cut(1);
     }
 
     // A non-knife main hand can collect finished food but must not advance unfinished work.
     public CutResult cut(boolean advance) {
+        return cut(advance ? 1 : 0);
+    }
+
+    public CutResult cut(int step) {
         if (isEmpty() || processingBlocked) {
             return CutResult.NOTHING;
         }
@@ -170,8 +176,9 @@ public class ChoppingBoardController extends BlockEntityController {
         }
 
         if (currentStage < cookingPlan.workRequired()) {
-            if (!advance) return CutResult.NOTHING;
-            currentStage++;
+            int next = KitchenToolEnchantments.chopProgress(currentStage, cookingPlan.workRequired(), step);
+            if (next == currentStage) return CutResult.NOTHING;
+            currentStage = next;
             refreshElementState();
             super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
             return CutResult.ADVANCED;
