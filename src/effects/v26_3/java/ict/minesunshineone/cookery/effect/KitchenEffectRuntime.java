@@ -69,6 +69,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             resources.add(new ict.minesunshineone.cookery.automation.ChoppingBoardDispenser(plugin));
             resources.add(new ict.minesunshineone.cookery.enchant.KitchenEnchantmentTable(plugin));
             resources.add(new ict.minesunshineone.cookery.enchant.KitchenEnchantmentAnvil(plugin));
+            resources.add(new ict.minesunshineone.cookery.enchant.LegacySickleMigration(plugin));
             var rice = new RiceBowlNativeRecipes(plugin);
             resources.add(rice);
             if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(RiceBowlRecipe.ID) == null)
