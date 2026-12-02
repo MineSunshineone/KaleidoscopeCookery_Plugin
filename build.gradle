@@ -155,6 +155,7 @@ processResources {
 // Optional 26.3 compatibility build; the Java 21 main plugin keeps its older server baseline.
 def effectServer = providers.gradleProperty('binaryEffectsServerDir').orNull
 if (effectServer != null) {
+    def nativeRuntime = providers.gradleProperty('binaryEffectsNativeJar').orElse("${effectServer}/versions/26.3/shiroha-26.3.jar").get()
     sourceSets.create('binaryEffects') {
         java.srcDir('src/effects/v26_3/java')
         resources.srcDir('src/effects/v26_3/resources')
@@ -163,6 +164,8 @@ if (effectServer != null) {
     }
     dependencies {
         binaryEffectsCompileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
+        binaryEffectsCompileOnly files(nativeRuntime)
+        binaryEffectsCompileOnly fileTree("${effectServer}/libraries/com/mojang/datafixerupper") { include '**/*.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy") { include '**/*.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/bytebuddy") { include '**/*-remapped.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/kyori") { include '**/*-remapped.jar' }
@@ -178,7 +181,14 @@ if (effectServer != null) {
         preserveFileTimestamps = false
         reproducibleFileOrder = true
     }
-    tasks.named('processBinaryEffectsResources') { from(effectPack) }
+    def toolEnchantmentsPack = tasks.register('kitchenToolEnchantmentsPack', Zip) {
+        from('src/effects/v26_3/datapacks/kaleido-kitchen-tool-enchantments')
+        archiveFileName = 'kaleido-kitchen-tool-enchantments.zip'
+        destinationDirectory = layout.buildDirectory.dir('generated/tool-enchantments-pack')
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    tasks.named('processBinaryEffectsResources') { from(effectPack); from(toolEnchantmentsPack) }
     tasks.named('shadowJar') { from(sourceSets.binaryEffects.output) }
 }
 

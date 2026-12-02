@@ -1,0 +1,9 @@
+{
+  "source_repository": "KaleidoscopeMods/KaleidoscopeCookery",
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "source_paths": [
+    "src/main/resources/assets/kaleidoscope_cookery/lang/en_us.json",
+    "src/main/resources/assets/kaleidoscope_cookery/lang/zh_cn.json"
+  ],
+  "scope": "Four original translations, copied from JSON into CraftEngine YAML; no other translation entries."
+}
