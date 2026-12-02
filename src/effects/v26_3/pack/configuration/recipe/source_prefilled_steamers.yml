@@ -9,7 +9,6 @@ recipes:
       - kaleidoscopecookery:raw_dough
       - kaleidoscopecookery:raw_dough
       - kaleidoscopecookery:raw_dough
-    visual_result: {id: kaleidoscopecookery:steamer, count: 1}
     result:
       id: kaleidoscopecookery:steamer
       count: 1
@@ -25,7 +24,6 @@ recipes:
       - kaleidoscopecookery:stuffed_dough_food
       - kaleidoscopecookery:stuffed_dough_food
       - kaleidoscopecookery:stuffed_dough_food
-    visual_result: {id: kaleidoscopecookery:steamer, count: 1}
     result:
       id: kaleidoscopecookery:steamer
       count: 1
