@@ -4,6 +4,7 @@ import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -27,12 +28,12 @@ public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
         var stack = event.getNewItemStack();
         if (!owner.isEnabled() || stack.isEmpty() || !player.isValid() || !Bukkit.isOwnedByCurrentRegion(player)) return;
         // A CE item may use the same vanilla carrier. Check actual item identity as well.
-        var key = switch (stack.getType()) {
-            case CAMPFIRE -> ItemStackUtils.wrap(stack).id().asString().equals("minecraft:campfire") ? CAMPFIRE : null;
-            case SOUL_CAMPFIRE -> ItemStackUtils.wrap(stack).id().asString().equals("minecraft:soul_campfire") ? SOUL_CAMPFIRE : null;
-            default -> null;
-        };
-        if (key != null && !player.hasDiscoveredRecipe(key) && Bukkit.getRecipe(key) != null) player.discoverRecipe(key);
+        var material = stack.getType();
+        if (material != Material.CAMPFIRE && material != Material.SOUL_CAMPFIRE) return;
+        var expectedItem = material == Material.CAMPFIRE ? "minecraft:campfire" : "minecraft:soul_campfire";
+        if (!ItemStackUtils.wrap(stack).id().asString().equals(expectedItem)) return;
+        var key = material == Material.CAMPFIRE ? CAMPFIRE : SOUL_CAMPFIRE;
+        if (!player.hasDiscoveredRecipe(key) && Bukkit.getRecipe(key) != null) player.discoverRecipe(key);
     }
 
     @Override
