@@ -78,7 +78,7 @@ public class MillstoneController extends FurnitureController {
     // 上面半径换算成区块 用于扫描前的 region 归属校验 切比雪夫距离
     private static final int LEASH_SEARCH_CHUNK_RADIUS = ((int) LEASH_SEARCH_RADIUS >> 4) + 1;
 
-    // 当前拉磨生物的拉一圈秒数与绕磨半径 按各自档案 被打时临时用骡子的速度
+    // 当前拉磨生物的拉一圈秒数与绕磨半径，按各自档案
     private float currentSeconds = (float) MillstoneAnimals.PLAYER_SECONDS;
     private float currentRadius = (float) MillstoneAnimals.DEFAULT_ORBIT_RADIUS;
 
@@ -163,7 +163,6 @@ public class MillstoneController extends FurnitureController {
     private int rawTick = 0;
     private float orbitAngle = 0f;
     private float currentAngle = 0f;
-    private boolean boosted = false;
 
     private LivingEntity pullingAnimal = null;
     private boolean animalWasAI = true;
@@ -173,7 +172,6 @@ public class MillstoneController extends FurnitureController {
     private static final String K_ANIMATING = "animating";
     private static final String K_ORBIT_ANGLE = "orbit_angle";
     private static final String K_CURRENT_ANGLE = "current_angle";
-    private static final String K_BOOSTED = "boosted";
     private static final String K_ANIM_SECONDS = "anim_seconds";
     private static final String K_RAW_TICK = "raw_tick";
     private static final String K_ANIMAL_UUID = "animal_uuid";
@@ -592,7 +590,6 @@ public class MillstoneController extends FurnitureController {
         leadOwner = null;
         this.animating = false;
         this.rawTick = 0;
-        this.boosted = false;
     }
 
     public void stopSpinning(Player leadRecipient) {
@@ -624,7 +621,6 @@ public class MillstoneController extends FurnitureController {
         animalMovement = null;
         this.animating = false;
         this.rawTick = 0;
-        this.boosted = false;
         furniture().setUnsaved();
     }
 
@@ -678,8 +674,7 @@ public class MillstoneController extends FurnitureController {
 
     private void tickAnimalDriven() {
         if (pullingAnimal == null || !Bukkit.isOwnedByCurrentRegion(pullingAnimal)) return;
-        float seconds = boosted ? (float) MillstoneAnimals.BOOST_SECONDS : currentSeconds;
-        float anglePerTick = MillstoneAnimals.anglePerTick(seconds);
+        float anglePerTick = MillstoneAnimals.anglePerTick(currentSeconds);
         AnimalMovement movement = moveAnimal(anglePerTick);
         if (movement == null) return;
         if (!FoliaUtil.isFolia() && movement.complete) {
@@ -997,7 +992,6 @@ public class MillstoneController extends FurnitureController {
         this.currentSeconds = (float) (profile != null ? profile.secondsPerRevolution() : MillstoneAnimals.PLAYER_SECONDS);
         this.currentRadius = (float) (profile != null ? profile.orbitRadius() : MillstoneAnimals.DEFAULT_ORBIT_RADIUS);
         this.animating = true;
-        this.boosted = false;
         this.rawTick = 0;
         // 交给生物拉之后产出不再算在推磨玩家头上 不清会让产出事件归属到很久以前推过的人
         this.lastPusher = null;
@@ -1036,14 +1030,15 @@ public class MillstoneController extends FurnitureController {
         return true;
     }
 
-    // 拉磨者被打 加速到骡子的速度
-    public void onPullerDamaged() {
+    // Source LivingIncomingDamageEvent releases the exact current animal, never a later replacement.
+    public void onPullerDamaged(UUID damagedAnimal) {
         if (!ownsFurniture()) {
-            runAtFurniture(this::onPullerDamaged);
+            runAtFurniture(() -> onPullerDamaged(damagedAnimal));
             return;
         }
-        if (!loaded || !animating) return;
-        this.boosted = true;
+        if (loaded && animating && damagedAnimal.equals(pullingAnimalId)) {
+            stopSpinning();
+        }
     }
 
     public boolean isAnimating() {
@@ -1380,7 +1375,6 @@ public class MillstoneController extends FurnitureController {
         data.putBoolean(K_ANIMATING, this.animating);
         data.putFloat(K_ORBIT_ANGLE, this.orbitAngle);
         data.putFloat(K_CURRENT_ANGLE, this.currentAngle % 360f);
-        data.putBoolean(K_BOOSTED, this.boosted);
         data.putFloat(K_ANIM_SECONDS, this.currentSeconds);
         data.putInt(K_RAW_TICK, this.rawTick);
 
@@ -1428,7 +1422,6 @@ public class MillstoneController extends FurnitureController {
         this.animating = data.getBoolean(K_ANIMATING, false);
         this.orbitAngle = data.getFloat(K_ORBIT_ANGLE, 0f);
         this.currentAngle = data.getFloat(K_CURRENT_ANGLE, 0f);
-        this.boosted = data.getBoolean(K_BOOSTED, false);
         this.currentSeconds = data.getFloat(K_ANIM_SECONDS, (float) MillstoneAnimals.PLAYER_SECONDS);
         this.rawTick = data.getInt(K_RAW_TICK, 0);
 

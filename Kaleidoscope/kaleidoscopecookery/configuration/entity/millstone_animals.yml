@@ -1,0 +1,67 @@
+# Timings from Kitchen 1.6.0: original rot_speed_tick / 20.
+# The CE force-leash affordance remains available for villagers.
+millstone_animals:
+  warden:
+    seconds: 4
+    allowed: true
+    force_leash: false
+  wither:
+    seconds: 4
+    allowed: true
+    force_leash: false
+  ravager:
+    seconds: 4
+    allowed: true
+    force_leash: false
+  mule:
+    seconds: 6
+    allowed: true
+    force_leash: false
+  donkey:
+    seconds: 6
+    allowed: true
+    force_leash: false
+  villager:
+    seconds: 9
+    allowed: true
+    force_leash: true
+  horse:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  zombie_horse:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  skeleton_horse:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  trader_llama:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  llama:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  camel:
+    seconds: 15
+    allowed: true
+    force_leash: false
+  cow:
+    seconds: 20
+    allowed: true
+    force_leash: false
+  mooshroom:
+    seconds: 20
+    allowed: true
+    force_leash: false
+  sheep:
+    seconds: 20
+    allowed: true
+    force_leash: false
+  goat:
+    seconds: 20
+    allowed: true
+    force_leash: false

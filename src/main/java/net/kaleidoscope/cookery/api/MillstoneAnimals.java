@@ -54,6 +54,8 @@ public final class MillstoneAnimals {
      * Default seconds per revolution for player-pulled millstones.
      */
     public static final double PLAYER_SECONDS = 7.5;
+    /** @deprecated damage now releases the puller instead of boosting its speed. */
+    @Deprecated(forRemoval = false)
     public static final double BOOST_SECONDS = 6.0;
     public static final double DEFAULT_ORBIT_RADIUS = 2.5;
 
@@ -160,17 +162,27 @@ public final class MillstoneAnimals {
 
     public void loadDefaults() {
         vanilla.clear();
-        register(EntityType.MULE, new Profile(6, true, false));
-        register(EntityType.VILLAGER, new Profile(7.5, true, true));
-        register(EntityType.DONKEY, new Profile(10, true, false));
-        register(EntityType.HORSE, new Profile(25, true, false));
-        register(EntityType.SKELETON_HORSE, new Profile(25, true, false));
-        register(EntityType.LLAMA, new Profile(30, true, false));
-        register(EntityType.TRADER_LLAMA, new Profile(30, true, false));
-        register(EntityType.COW, new Profile(40, true, false));
-        register(EntityType.MOOSHROOM, new Profile(40, true, false));
-        register(EntityType.SHEEP, new Profile(50, true, false));
-        register(EntityType.GOAT, new Profile(50, true, false));
+        // Kitchen 1.6.0's millstone_bindable_data lists a full revolution in server ticks.
+        registerTicks(EntityType.WARDEN, 80);
+        registerTicks(EntityType.WITHER, 80);
+        registerTicks(EntityType.RAVAGER, 80);
+        registerTicks(EntityType.MULE, 120);
+        registerTicks(EntityType.DONKEY, 120);
+        registerTicks(EntityType.VILLAGER, 180);
+        registerTicks(EntityType.HORSE, 300);
+        registerTicks(EntityType.ZOMBIE_HORSE, 300);
+        registerTicks(EntityType.SKELETON_HORSE, 300);
+        registerTicks(EntityType.TRADER_LLAMA, 300);
+        registerTicks(EntityType.LLAMA, 300);
+        registerTicks(EntityType.CAMEL, 300);
+        registerTicks(EntityType.COW, 400);
+        registerTicks(EntityType.MOOSHROOM, 400);
+        registerTicks(EntityType.SHEEP, 400);
+        registerTicks(EntityType.GOAT, 400);
+    }
+
+    private void registerTicks(EntityType type, int ticks) {
+        register(type, new Profile(ticks / 20.0, true, type == EntityType.VILLAGER));
     }
 
     public static void registerParser() {

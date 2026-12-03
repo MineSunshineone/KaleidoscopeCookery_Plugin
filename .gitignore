@@ -35,6 +35,9 @@ bin/
 !/Kaleidoscope/kaleidoscopecookery/configuration/
 /Kaleidoscope/kaleidoscopecookery/configuration/*
 !/Kaleidoscope/kaleidoscopecookery/configuration/advancements.yml
+!/Kaleidoscope/kaleidoscopecookery/configuration/entity/
+/Kaleidoscope/kaleidoscopecookery/configuration/entity/*
+!/Kaleidoscope/kaleidoscopecookery/configuration/entity/millstone_animals.yml
 !/Kaleidoscope/asset_sources/recipe_quality_hint.svg
 !/Kaleidoscope/kaleidoscopecookery/configuration/gui/
 /Kaleidoscope/kaleidoscopecookery/configuration/gui/*
