@@ -10,6 +10,9 @@ public interface NmsBridge {
 
     Object nmsHandle(Entity entity);
 
+    // Native control differs from merely having a passenger.
+    boolean hasControllingPassenger(Entity entity);
+
     boolean isSpectatePacket(Object packet);
 
     boolean isPerformRespawnPacket(Object packet);

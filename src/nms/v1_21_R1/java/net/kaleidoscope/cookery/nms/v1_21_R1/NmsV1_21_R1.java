@@ -30,6 +30,12 @@ public final class NmsV1_21_R1 implements NmsBridge {
     }
 
     @Override
+    public boolean hasControllingPassenger(Entity entity) {
+        return nmsHandle(entity) instanceof net.minecraft.world.entity.Mob mob
+                && mob.getControllingPassenger() != null;
+    }
+
+    @Override
     public boolean isSpectatePacket(Object packet) {
         return packet instanceof ServerboundTeleportToEntityPacket;
     }

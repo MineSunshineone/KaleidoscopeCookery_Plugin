@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.api;
 
+import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -149,10 +150,11 @@ public final class MillstoneAnimals {
     public Profile sourceContactProfile(LivingEntity entity) {
         if (entity instanceof Player || !entity.isValid() || entity.isDead() || entity.getHeight() < 1.0
                 || entity.isInsideVehicle()) return null;
-        if (!entity.getPassengers().isEmpty()) {
-            if (entity instanceof Steerable steerable && steerable.hasSaddle()) return null;
-            if (entity instanceof AbstractHorse horse && horse.getInventory().getSaddle() != null) return null;
-        }
+        // Sitting on a saddled animal is not necessarily steering it (e.g. a strider without a fungus stick).
+        if (!entity.getPassengers().isEmpty()
+                && (entity instanceof Steerable steerable && steerable.hasSaddle()
+                    || entity instanceof AbstractHorse horse && horse.getInventory().getSaddle() != null)
+                && NmsBridgeProvider.bridge().hasControllingPassenger(entity)) return null;
         Profile profile = resolve(entity);
         return profile == null ? SOURCE_FALLBACK : profile.allowed() ? profile : null;
     }
