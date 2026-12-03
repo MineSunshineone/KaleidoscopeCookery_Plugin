@@ -989,7 +989,9 @@ public class MillstoneController extends FurnitureController {
         int targetChunkZ = ((int) Math.floor(targetZ)) >> 4;
         if (!Bukkit.isOwnedByCurrentRegion(world, targetChunkX, targetChunkZ)
                 || !world.isChunkLoaded(targetChunkX, targetChunkZ)) return null;
-        if (sourceOrbit ? animal.collidesAt(new Location(world, targetX, pos.y, targetZ))
+        // The original checks for suffocation at the current position, not collision
+        // between the target orbit and furniture's synthetic shulker hitboxes.
+        if (sourceOrbit ? animal.getEyeLocation().getBlock().getType().isOccluding()
                 : !canStandAt(targetX, currentLoc.getY(), targetZ)) {
             stopSpinning();
             return null;
