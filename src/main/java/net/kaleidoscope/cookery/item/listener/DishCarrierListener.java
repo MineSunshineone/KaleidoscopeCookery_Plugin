@@ -7,6 +7,7 @@ import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.item.BukkitItemManager;
 import net.momirealms.craftengine.bukkit.item.DataComponentTypes;
+import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.ItemUtils;
@@ -17,23 +18,65 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 
+import java.util.Set;
+import java.util.function.Predicate;
+
 // 普通物品菜吃完退还容器 家具菜走 ReturnCarrierFunction 两条路查同一张表
-// 不用 use_remainder 是因为那是烤进物品的组件 改配方老物品不跟着变 这里每次现查
 public final class DishCarrierListener implements Listener {
+    private static final Key BOWL = Key.of("minecraft:bowl");
+    private static final Set<Key> NATIVE_RICE_REMAINDERS = Set.of(
+            Key.of("kaleidoscopecookery:scramble_egg_with_tomatoes_rice_bowl"),
+            Key.of("kaleidoscopecookery:braised_beef_rice_bowl"),
+            Key.of("kaleidoscopecookery:stir_fried_pork_with_peppers_rice_bowl"),
+            Key.of("kaleidoscopecookery:sweet_and_sour_pork_rice_bowl"),
+            Key.of("kaleidoscopecookery:fish_flavored_shredded_pork_rice_bowl"));
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    public void prepareLegacyRiceRemainder(PlayerItemConsumeEvent event) {
+        if (!VersionHelper.isOrAbove1_21_2 || event.getReplacement() != null || lunchBagActive(event)) {
+            return;
+        }
+        var item = event.getItem();
+        Item consumed = BukkitItemManager.instance().wrap(item);
+        if (ItemUtils.isEmpty(consumed) || !NATIVE_RICE_REMAINDERS.contains(consumed.id())
+                || consumed.hasComponent(DataComponentTypes.USE_REMAINDER)
+                || !BOWL.equals(DishCarriers.of(consumed.id()))
+                || !item.equals(event.getPlayer().getInventory().getItem(event.getHand()))) {
+            return;
+        }
+        Item definition = Item.byId(consumed.id());
+        if (ItemUtils.isEmpty(definition)) {
+            return;
+        }
+        Object remainder = definition.getExactComponent(DataComponentTypes.USE_REMAINDER);
+        if (remainder == null) {
+            return;
+        }
+        // Paper finishes the event item, then writes the result back to the consuming hand.
+        // Modify only that copy: cancellation must leave the stored stack, quality and count alone.
+        Item normalized = consumed.copy();
+        normalized.setExactComponent(DataComponentTypes.USE_REMAINDER, remainder);
+        event.setItem(ItemStackUtils.getBukkitStack(normalized));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean lunchBagActive(PlayerItemConsumeEvent event) {
+        Object active = KaleidoscopeCookeryPlugin.instance().ictLunchBagActive();
+        return active instanceof Predicate<?> check && ((Predicate<org.bukkit.entity.Player>) check).test(event.getPlayer());
+    }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onConsume(PlayerItemConsumeEvent event) {
-        var active=KaleidoscopeCookeryPlugin.instance().ictLunchBagActive();
-        if(active instanceof java.util.function.Predicate<?> predicate&&((java.util.function.Predicate<org.bukkit.entity.Player>)predicate).test(event.getPlayer()))return;
-        if (DishCarriers.isEmpty()) {
+        if (lunchBagActive(event) || DishCarriers.isEmpty()) {
             return;
         }
         Item consumed = BukkitItemManager.instance().wrap(event.getItem());
         if (ItemUtils.isEmpty(consumed)) {
             return;
         }
-        // An explicit native remainder already returns the container during consumption.
-        if (VersionHelper.isOrAbove1_21_2 && consumed.hasComponent(DataComponentTypes.USE_REMAINDER)) {
+        // An explicit native or plugin-supplied remainder already owns this rice transaction.
+        if ((VersionHelper.isOrAbove1_21_2 && consumed.hasComponent(DataComponentTypes.USE_REMAINDER))
+                || (NATIVE_RICE_REMAINDERS.contains(consumed.id()) && event.getReplacement() != null)) {
             return;
         }
         Key carrier = DishCarriers.of(consumed.id());
