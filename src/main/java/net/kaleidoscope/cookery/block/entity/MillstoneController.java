@@ -83,7 +83,10 @@ public class MillstoneController extends FurnitureController {
     private float currentRadius = (float) MillstoneAnimals.DEFAULT_ORBIT_RADIUS;
 
     // 磨盘空转时驴骡自动投料的检查间隔
-    private static final int IDLE_FEED_INTERVAL = 20;
+    private static final int RESTORE_INTERVAL = 20;
+    private static final int SOURCE_FEED_INTERVAL = 10;
+    private static final int SOURCE_UNBOUND_WORK_TICKS = 200;
+    private static final float SOURCE_ORBIT_RADIUS = 2.0f;
 
     // 生物匀速拉磨 视觉旋转每隔几 tick 更新一次
     private static final int VISUAL_UPDATE_INTERVAL = 5;
@@ -135,6 +138,11 @@ public class MillstoneController extends FurnitureController {
     private UUID pendingAnimalUUID = null;
     private UUID pullingAnimalId;
     private boolean savedAnimalWasAI = true;
+    private boolean savedAnimalHadGravity = true;
+    private boolean sourceOrbit;
+    private int sourceWorkPeriod = SOURCE_UNBOUND_WORK_TICKS;
+    private int sourceBatchPeriod = SOURCE_UNBOUND_WORK_TICKS;
+    private boolean leadEscrowed;
     private AnimalMovement animalMovement;
     private boolean loaded = true;
 
@@ -166,7 +174,7 @@ public class MillstoneController extends FurnitureController {
 
     private LivingEntity pullingAnimal = null;
     private boolean animalWasAI = true;
-    private org.bukkit.entity.Player leadOwner = null;
+    private boolean animalHadGravity = true;
 
     private static final String DATA_KEY = "kaleidoscopecookery:millstone";
     private static final String K_ANIMATING = "animating";
@@ -176,6 +184,11 @@ public class MillstoneController extends FurnitureController {
     private static final String K_RAW_TICK = "raw_tick";
     private static final String K_ANIMAL_UUID = "animal_uuid";
     private static final String K_ANIMAL_WAS_AI = "animal_was_ai";
+    private static final String K_ANIMAL_HAD_GRAVITY = "animal_had_gravity";
+    private static final String K_SOURCE_ORBIT = "source_orbit";
+    private static final String K_SOURCE_WORK_PERIOD = "source_work_period";
+    private static final String K_SOURCE_BATCH_PERIOD = "source_batch_period";
+    private static final String K_LEAD_ESCROWED = "lead_escrowed";
     private static final String K_GRIND_ITEMS = "grind_items";
     private static final String K_OUTPUT_ITEMS = "output_items";
     private static final String K_GRIND_DATA_VERSION = "grind_data_version";
@@ -233,6 +246,7 @@ public class MillstoneController extends FurnitureController {
         }
         return FoodRecipeRegistry.instance().readSnapshot(() -> {
             if (!canGrind(item)) return false;
+            sourceBatchPeriod = sourceWorkPeriod;
             for (int i = 0; i < count; i++) {
                 grindItems[i] = item.copyWithCount(1);
                 grindDegrees[i] = 0f;
@@ -271,7 +285,6 @@ public class MillstoneController extends FurnitureController {
             InventoryUtils.giveOrHold(player, hand, grindItems[i].copy());
             clearGrindSlot(i);
             furniture().setUnsaved();
-            tryFeedFromChest();
             return true;
         }
         return false;
@@ -284,6 +297,10 @@ public class MillstoneController extends FurnitureController {
     // 磨盘每转过一点角度就按同样的角度推进研磨 攒够该料所需圈数就产出
     // 真实耗时由转速(秒/圈)决定 转得慢产得慢
     private void advanceGrind(float degrees) {
+        advanceGrind(degrees, false);
+    }
+
+    private void advanceGrind(float degrees, boolean sourceTimed) {
         if (!outputs.isEmpty() || completingBatch) return;
         List<Item> products = null;
         List<Integer> completedSlots = null;
@@ -302,7 +319,8 @@ public class MillstoneController extends FurnitureController {
                 continue;
             }
             grindDegrees[i] = Math.min(requiredRotations[i] * 360f, grindDegrees[i] + degrees);
-            if (grindDegrees[i] < requiredRotations[i] * 360f) {
+            // Avoid a one-tick delay from float accumulation of values such as 0.9 deg/tick.
+            if (grindDegrees[i] + (sourceTimed ? 0.002f : 0) < requiredRotations[i] * 360f) {
                 continue;
             }
             var built = plan.matched() ? plan.buildOutputs() : java.util.Optional.of(List.of(grindItems[i].copy()));
@@ -486,29 +504,66 @@ public class MillstoneController extends FurnitureController {
         playMillstoneSound(0.5f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
     }
 
-    // 驴/骡自动化
-    private void tryFeedFromChest() {
-        if (pullingAnimal == null || !Bukkit.isOwnedByCurrentRegion(pullingAnimal)) return;
-        if (!(pullingAnimal instanceof ChestedHorse horse) || !horse.isCarryingChest()) {
+    // Original order: puller's inventory first, then loose stacks immediately above the center.
+    private void tryFeedAnimalBatch() {
+        if (pullingAnimal == null || !Bukkit.isOwnedByCurrentRegion(pullingAnimal)
+                || pullingAnimal.getTicksLived() % SOURCE_FEED_INTERVAL != 0
+                || !grindIsEmpty() || !outputs.isEmpty() || completingBatch) return;
+        if (tryFeedFromChest()) return;
+        WorldPosition p = furniture().position();
+        double x = Math.floor(p.x) + 0.5, y = Math.floor(p.y), z = Math.floor(p.z) + 0.5;
+        BoundingBox bounds = new BoundingBox(x - .8125, y + 1, z - .8125, x + .8125, y + 1.5, z + .8125);
+        if (!ownsLoadedBounds(bounds)) return;
+        for (Entity entity : getBukkitWorld().getNearbyEntities(bounds)) {
+            if (!(entity instanceof org.bukkit.entity.Item drop) || !Bukkit.isOwnedByCurrentRegion(drop) || !drop.isValid()) continue;
+            ItemStack stack = drop.getItemStack();
+            int taken = Math.min(GRIND_SLOTS, stack.getAmount());
+            if (!tryAddBatch(BukkitItemManager.instance().wrap(stack), taken)) continue;
+            if (taken == stack.getAmount()) drop.remove();
+            else drop.setItemStack(stack.asQuantity(stack.getAmount() - taken));
             return;
         }
-        if (!grindIsEmpty() || !outputs.isEmpty() || completingBatch) return;
+    }
+
+    private boolean tryFeedFromChest() {
+        if (!(pullingAnimal instanceof ChestedHorse horse) || !horse.isCarryingChest()) return false;
         Inventory inv = horse.getInventory();
         for (int s = 0; s < inv.getSize(); s++) {
             ItemStack stack = inv.getItem(s);
-            if (stack == null || stack.getType().isAir()) {
-                continue;
-            }
-            Item ce = BukkitItemManager.instance().wrap(stack);
-            if (ItemUtils.isEmpty(ce) || !canGrind(ce)) {
-                continue;
-            }
+            if (stack == null || stack.getType().isAir()) continue;
             int taken = Math.min(GRIND_SLOTS, stack.getAmount());
-            if (tryAddBatch(ce, taken)) {
-                stack.setAmount(stack.getAmount() - taken);
-                inv.setItem(s, stack.getAmount() > 0 ? stack : null);
-                return;
+            if (tryAddBatch(BukkitItemManager.instance().wrap(stack), taken)) {
+                inv.setItem(s, stack.getAmount() == taken ? null : stack.asQuantity(stack.getAmount() - taken));
+                return true;
             }
+        }
+        return false;
+    }
+
+    private boolean ownsLoadedBounds(BoundingBox b) {
+        World world = getBukkitWorld();
+        int x0 = ((int) Math.floor(b.getMinX())) >> 4, x1 = ((int) Math.floor(b.getMaxX())) >> 4;
+        int z0 = ((int) Math.floor(b.getMinZ())) >> 4, z1 = ((int) Math.floor(b.getMaxZ())) >> 4;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            if (!Bukkit.isOwnedByCurrentRegion(world, x, z) || !world.isChunkLoaded(x, z)) return false;
+        }
+        return true;
+    }
+
+    private void acquireSourceContact() {
+        World world = getBukkitWorld();
+        if (world.getGameTime() % 5 != 4) return;
+        WorldPosition p = furniture().position();
+        double x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+        BoundingBox footprint = new BoundingBox(x - 1, y, z - 1, x + 2, y + 1, z + 2);
+        if (!ownsLoadedBounds(footprint)) return;
+        for (Entity entity : world.getNearbyEntities(footprint)) {
+            if (!(entity instanceof LivingEntity animal) || !Bukkit.isOwnedByCurrentRegion(animal)) continue;
+            MillstoneAnimals.Profile profile = MillstoneAnimals.instance().sourceContactProfile(animal);
+            if (profile == null) continue;
+            if (animal.isLeashed() && animal.getLeashHolder() instanceof org.bukkit.entity.Player owner
+                    && !InteractGuard.canInteract(owner, new Location(world, p.x, p.y, p.z))) continue;
+            if (bindAnimal(animal, false, true, true, profile)) return;
         }
     }
 
@@ -532,11 +587,11 @@ public class MillstoneController extends FurnitureController {
         FoliaUtil.run(task, new Location(getBukkitWorld(), pos.x, pos.y, pos.z));
     }
 
-    private void restoreReleasedAnimal(LivingEntity animal, boolean previousAI) {
+    private void restoreReleasedAnimal(LivingEntity animal, boolean previousAI, boolean previousGravity) {
         FoliaUtil.runEntity(animal, () -> {
             if (!animal.isValid() || ACTIVE_ANIMAL_PULLERS.containsKey(animal.getUniqueId())) return;
             animal.setAI(previousAI);
-            animal.setGravity(true);
+            animal.setGravity(previousGravity);
             animal.setVelocity(new Vector(0, 0, 0));
         });
     }
@@ -587,7 +642,11 @@ public class MillstoneController extends FurnitureController {
         pullingAnimalId = null;
         pendingAnimalUUID = null;
         animalMovement = null;
-        leadOwner = null;
+        if (loaded) {
+            returnEscrowedLead(null);
+            furniture().setUnsaved();
+        }
+        sourceOrbit = false;
         this.animating = false;
         this.rawTick = 0;
     }
@@ -600,22 +659,11 @@ public class MillstoneController extends FurnitureController {
         if (pullingAnimal != null) {
             settleAnimalRotation();
             ACTIVE_ANIMAL_PULLERS.remove(pullingAnimalId, this);
-            restoreReleasedAnimal(pullingAnimal, animalWasAI);
-            if (leadOwner != null) {
-                if (leadRecipient != null) {
-                    if (leadRecipient.platformPlayer() instanceof org.bukkit.entity.Player recipient) {
-                        FoliaUtil.runEntity(recipient, () ->
-                                InventoryUtils.give(leadRecipient, InventoryUtils.createOrEmpty(ItemKeys.LEAD)));
-                    } else {
-                        InventoryUtils.give(leadRecipient, InventoryUtils.createOrEmpty(ItemKeys.LEAD));
-                    }
-                } else {
-                    ejectLead();
-                }
-            }
+            restoreReleasedAnimal(pullingAnimal, animalWasAI, animalHadGravity);
             pullingAnimal = null;
-            leadOwner = null;
         }
+        returnEscrowedLead(leadRecipient);
+        sourceOrbit = false;
         pullingAnimalId = null;
         pendingAnimalUUID = null;
         animalMovement = null;
@@ -624,31 +672,32 @@ public class MillstoneController extends FurnitureController {
         furniture().setUnsaved();
     }
 
+    private void returnEscrowedLead(Player recipient) {
+        if (!leadEscrowed) return;
+        leadEscrowed = false;
+        if (recipient == null) ejectLead();
+        else if (recipient.platformPlayer() instanceof org.bukkit.entity.Player player) {
+            FoliaUtil.runEntity(player, () -> InventoryUtils.give(recipient, InventoryUtils.createOrEmpty(ItemKeys.LEAD)));
+        } else InventoryUtils.give(recipient, InventoryUtils.createOrEmpty(ItemKeys.LEAD));
+    }
+
     public void tick() {
         if (!loaded) return;
         // Source ejects before progressing, so a batch finished on phase 9 waits for the next phase.
         releaseProductsOnPhase();
         if (animating && pullingAnimal == null && pendingAnimalUUID != null) {
-            if (rawTick++ % IDLE_FEED_INTERVAL == 0) restoreAnimal();
+            if (rawTick++ % RESTORE_INTERVAL == 0) restoreAnimal();
             return;
         }
-        // 空槽也要消费已确认移动，否则再次投料会蹭到之前已完成的角位移。
+        // Folia movement commits on the furniture region before any new input can be admitted.
         if (animalMovement != null && !consumeAnimalMovement()) return;
-        if (!outputs.isEmpty()) return;
-        // 磨上没料就停转 生物留在原地待命 再投料自动继续
-        if (grindIsEmpty() || !hasProcessableGrind()) {
-            if (animating && pullingAnimal != null) {
-                if (rawTick % IDLE_FEED_INTERVAL == 0) {
-                    tryFeedFromChest();
-                }
-                rawTick++;
-            }
-            return;
-        }
+        if (!animating) acquireSourceContact();
         if (animating && pullingAnimal != null) {
-            tickAnimalDriven();
+            tryFeedAnimalBatch();
+            if (sourceOrbit || outputs.isEmpty() && hasProcessableGrind()) tickAnimalDriven();
             return;
         }
+        if (!outputs.isEmpty() || !hasProcessableGrind()) return;
         tickPlayerDriven();
     }
 
@@ -695,9 +744,9 @@ public class MillstoneController extends FurnitureController {
         }
         grindEffects();
         rawTick++;
-        advanceGrind(movement.degrees);
+        advanceGrind(sourceOrbit ? 360f / sourceBatchPeriod : movement.degrees, sourceOrbit);
         wrapOrbitAngle();
-        if (grindIsEmpty()) {
+        if (!sourceOrbit && grindIsEmpty()) {
             settleAnimalRotation();
         }
     }
@@ -770,14 +819,19 @@ public class MillstoneController extends FurnitureController {
         return offset.rotateY(furnitureRad + (float) Math.toRadians(angleDeg));
     }
 
-    private Vector3f orbitOffset() {
-        return orbitOffset(currentRadius, orbitAngle);
+    private Vector3f animalOffset(float radius, float angleDeg, boolean source) {
+        if (!source) return orbitOffset(radius, angleDeg);
+        return new Vector3f(0, 0, radius).rotateY((float) Math.toRadians(angleDeg));
     }
 
     // 把 loc 挪到轨道点 保留原有朝向
     private void moveToOrbit(Location loc, float radius, float angleDeg) {
+        moveToOrbit(loc, radius, angleDeg, false);
+    }
+
+    private void moveToOrbit(Location loc, float radius, float angleDeg, boolean source) {
         WorldPosition pos = furniture().position();
-        Vector3f offset = orbitOffset(radius, angleDeg);
+        Vector3f offset = animalOffset(radius, angleDeg, source);
         loc.setX(pos.x + offset.x);
         loc.setY(pos.y);
         loc.setZ(pos.z + offset.z);
@@ -917,13 +971,16 @@ public class MillstoneController extends FurnitureController {
         // getLocation 每次都新建一个 Location 这是每 tick 路径 只取一次
         Location currentLoc = animal.getLocation();
         WorldPosition pos = furniture().position();
-        if (currentLoc.getWorld() != getBukkitWorld() || Math.abs(currentLoc.getY() - pos.y) > 1.0) {
+        double cx = currentLoc.getX() - pos.x, cy = currentLoc.getY() - pos.y, cz = currentLoc.getZ() - pos.z;
+        if (currentLoc.getWorld() != getBukkitWorld() || (sourceOrbit
+                ? cx * cx + cy * cy + cz * cz >= 25.0 || animal.getFallDistance() > .5f
+                : Math.abs(cy) > 1.0)) {
             stopSpinning();
             return null;
         }
 
         float nextAngle = orbitAngle + degrees;
-        Vector3f targetOffset = orbitOffset(currentRadius, nextAngle);
+        Vector3f targetOffset = animalOffset(currentRadius, nextAngle, sourceOrbit);
         double targetX = pos.x + targetOffset.x;
         double targetZ = pos.z + targetOffset.z;
 
@@ -932,7 +989,8 @@ public class MillstoneController extends FurnitureController {
         int targetChunkZ = ((int) Math.floor(targetZ)) >> 4;
         if (!Bukkit.isOwnedByCurrentRegion(world, targetChunkX, targetChunkZ)
                 || !world.isChunkLoaded(targetChunkX, targetChunkZ)) return null;
-        if (!canStandAt(targetX, currentLoc.getY(), targetZ)) {
+        if (sourceOrbit ? animal.collidesAt(new Location(world, targetX, pos.y, targetZ))
+                : !canStandAt(targetX, currentLoc.getY(), targetZ)) {
             stopSpinning();
             return null;
         }
@@ -948,6 +1006,7 @@ public class MillstoneController extends FurnitureController {
         // currentLoc 是 getLocation 刚建的新对象 原地改即可 不必再拷一份
         currentLoc.setX(currentLoc.getX() + step.getX());
         currentLoc.setZ(currentLoc.getZ() + step.getZ());
+        if (sourceOrbit) currentLoc.setY(pos.y);
         currentLoc.setYaw(yaw);
         AnimalMovement movement = new AnimalMovement(nextAngle, degrees);
         if (FoliaUtil.isFolia()) {
@@ -975,36 +1034,42 @@ public class MillstoneController extends FurnitureController {
     // owner 为触发绑定的玩家 停止时退还拴绳 怪物蛋触发时传 null
     // 返回是否真的开始拉磨 调用方据此回滚已生成的实体与已扣的物品
     public boolean spinWithAnimal(LivingEntity animal, org.bukkit.entity.Player owner, boolean doInitialTeleport) {
-        if (animating) return false;
-        if (!ownsFurniture() || !Bukkit.isOwnedByCurrentRegion(animal)) return false;
-        if (animal.getWorld() != getBukkitWorld()) return false;
-        // 幼年生物不能拉磨 这里兜底 覆盖拴绳 刷怪蛋和外部 API 全部入口
-        if (!MillstoneAnimals.isAdult(animal)) return false;
-        MillstoneAnimals.Profile profile = MillstoneAnimals.instance().resolve(animal);
+        if (!ownsFurniture() || !Bukkit.isOwnedByCurrentRegion(animal) || !MillstoneAnimals.isAdult(animal)) return false;
+        return bindAnimal(animal, owner != null, doInitialTeleport, false, MillstoneAnimals.instance().resolve(animal));
+    }
+
+    private boolean bindAnimal(LivingEntity animal, boolean escrowLead, boolean doInitialTeleport, boolean source,
+                               MillstoneAnimals.Profile profile) {
+        if (animating || !ownsFurniture() || !Bukkit.isOwnedByCurrentRegion(animal) || animal.getWorld() != getBukkitWorld()
+                || !animal.isValid() || animal.isDead() || profile != null && !profile.allowed()) return false;
+        float radius = source ? SOURCE_ORBIT_RADIUS : (float) (profile != null ? profile.orbitRadius() : MillstoneAnimals.DEFAULT_ORBIT_RADIUS);
         Location initialLocation = null;
         if (doInitialTeleport) {
             initialLocation = animal.getLocation();
-            moveToOrbit(initialLocation, (float) (profile != null ? profile.orbitRadius() : MillstoneAnimals.DEFAULT_ORBIT_RADIUS), currentAngle);
+            moveToOrbit(initialLocation, radius, currentAngle, source);
             int cx = initialLocation.getBlockX() >> 4;
             int cz = initialLocation.getBlockZ() >> 4;
             if (!Bukkit.isOwnedByCurrentRegion(getBukkitWorld(), cx, cz) || !getBukkitWorld().isChunkLoaded(cx, cz)) return false;
         }
+        UUID id = animal.getUniqueId();
+        if (ACTIVE_ANIMAL_PULLERS.putIfAbsent(id, this) != null) return false;
         this.currentSeconds = (float) (profile != null ? profile.secondsPerRevolution() : MillstoneAnimals.PLAYER_SECONDS);
-        this.currentRadius = (float) (profile != null ? profile.orbitRadius() : MillstoneAnimals.DEFAULT_ORBIT_RADIUS);
+        this.currentRadius = radius;
+        this.sourceOrbit = source;
+        if (source) this.sourceWorkPeriod = Math.max(1, Math.round(currentSeconds * 20));
         this.animating = true;
         this.rawTick = 0;
         // 交给生物拉之后产出不再算在推磨玩家头上 不清会让产出事件归属到很久以前推过的人
         this.lastPusher = null;
         this.pullingAnimal = animal;
-        this.pullingAnimalId = animal.getUniqueId();
-        this.leadOwner = owner;
+        this.pullingAnimalId = id;
+        this.leadEscrowed = escrowLead;
         this.orbitAngle = this.currentAngle;
 
         this.animalWasAI = animal.hasAI();
+        this.animalHadGravity = animal.hasGravity();
         animal.setAI(false);
         animal.setGravity(false);
-
-        ACTIVE_ANIMAL_PULLERS.put(animal.getUniqueId(), this);
 
         if (doInitialTeleport) {
             AnimalMovement initial = new AnimalMovement(orbitAngle, 0);
@@ -1013,14 +1078,13 @@ public class MillstoneController extends FurnitureController {
                 animal.teleportAsync(initialLocation).whenComplete((success, error) ->
                         initial.finish(error == null && Boolean.TRUE.equals(success)));
             } else if (!animal.teleport(initialLocation)) {
-                leadOwner = null;
+                leadEscrowed = false;
                 stopSpinning();
                 return false;
             }
         }
 
         playMillstoneSound(1.0f, 0.8f);
-        tryFeedFromChest();
         furniture().setUnsaved();
         // 模组奖励被绑定动物的主人，而不是骑乘者或牵绳者。
         if (animal instanceof org.bukkit.entity.Tameable tameable && tameable.getOwner() != null) {
@@ -1167,11 +1231,10 @@ public class MillstoneController extends FurnitureController {
         }
 
         Location dropLoc = target.getLocation();
-        target.setLeashHolder(null);
-
         if (!spinWithAnimal(target, bukkitPlayer, true)) {
             return InteractionResult.PASS;
         }
+        target.setLeashHolder(null);
 
         // 摘绳会掉出一根拴绳物品 拉磨成功才去收掉它
         FoliaUtil.run(() -> removeFreshLeadDrop(dropLoc), dropLoc);
@@ -1308,27 +1371,33 @@ public class MillstoneController extends FurnitureController {
 
     private void attachRestoredAnimal(LivingEntity living) {
         this.animalWasAI = this.savedAnimalWasAI;
-        // 找到了但已死 没什么可还原的 磨盘退回静止即可
-        if (!living.isValid() || living.getWorld() != getBukkitWorld()) {
+        this.animalHadGravity = this.savedAnimalHadGravity;
+        MillstoneAnimals registry = MillstoneAnimals.instance();
+        MillstoneAnimals.Profile profile = sourceOrbit ? registry.sourceContactProfile(living) : registry.resolve(living);
+        WorldPosition p = furniture().position();
+        Location location = living.getLocation();
+        double dx = location.getX()-p.x, dy = location.getY()-p.y, dz = location.getZ()-p.z;
+        if (!living.isValid() || living.isDead() || living.getWorld() != getBukkitWorld()
+                || sourceOrbit && (profile == null || dx*dx+dy*dy+dz*dz >= 25.0)
+                || ACTIVE_ANIMAL_PULLERS.putIfAbsent(living.getUniqueId(), this) != null) {
             abortRestore();
             return;
         }
         this.pullingAnimal = living;
         this.pullingAnimalId = living.getUniqueId();
-        MillstoneAnimals.Profile profile = MillstoneAnimals.instance().resolve(living);
         if (profile != null) {
             this.currentSeconds = (float) profile.secondsPerRevolution();
-            this.currentRadius = (float) profile.orbitRadius();
+            this.currentRadius = sourceOrbit ? SOURCE_ORBIT_RADIUS : (float) profile.orbitRadius();
+            if (sourceOrbit) this.sourceWorkPeriod = Math.max(1, Math.round(currentSeconds * 20));
         }
         living.setAI(false);
         living.setGravity(false);
-        ACTIVE_ANIMAL_PULLERS.put(living.getUniqueId(), this);
 
         this.currentAngle = this.orbitAngle % 360f;
         this.element.updateRotation(this.currentAngle, 0);
 
         Location loc = living.getLocation();
-        moveToOrbit(loc, currentRadius, orbitAngle);
+        moveToOrbit(loc, currentRadius, orbitAngle, sourceOrbit);
         if (!Bukkit.isOwnedByCurrentRegion(getBukkitWorld(), loc.getBlockX() >> 4, loc.getBlockZ() >> 4)
                 || !getBukkitWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) {
             stopSpinning();
@@ -1349,6 +1418,8 @@ public class MillstoneController extends FurnitureController {
         pendingAnimalUUID = null;
         animalMovement = null;
         this.animating = false;
+        sourceOrbit = false;
+        returnEscrowedLead(null);
         furniture().setUnsaved();
         this.element.updateFinalRotation(this.currentAngle);
     }
@@ -1361,10 +1432,10 @@ public class MillstoneController extends FurnitureController {
             ACTIVE_ANIMAL_PULLERS.remove(pullingAnimalId, this);
             pendingAnimalUUID = pullingAnimalId;
             savedAnimalWasAI = animalWasAI;
-            if (!CraftEngine.instance().isStopping()) restoreReleasedAnimal(pullingAnimal, animalWasAI);
+            savedAnimalHadGravity = animalHadGravity;
+            if (!CraftEngine.instance().isStopping()) restoreReleasedAnimal(pullingAnimal, animalWasAI, animalHadGravity);
             pullingAnimal = null;
             pullingAnimalId = null;
-            leadOwner = null;
         }
         furniture().setUnsaved();
     }
@@ -1377,11 +1448,16 @@ public class MillstoneController extends FurnitureController {
         data.putFloat(K_CURRENT_ANGLE, this.currentAngle % 360f);
         data.putFloat(K_ANIM_SECONDS, this.currentSeconds);
         data.putInt(K_RAW_TICK, this.rawTick);
+        data.putInt(K_SOURCE_WORK_PERIOD, sourceWorkPeriod);
+        data.putInt(K_SOURCE_BATCH_PERIOD, sourceBatchPeriod);
 
         UUID animalId = pullingAnimalId != null ? pullingAnimalId : pendingAnimalUUID;
         if (animalId != null) {
             data.putIntArray(K_ANIMAL_UUID, UUIDUtils.uuidToIntArray(animalId));
             data.putBoolean(K_ANIMAL_WAS_AI, pullingAnimalId != null ? animalWasAI : savedAnimalWasAI);
+            data.putBoolean(K_ANIMAL_HAD_GRAVITY, pullingAnimalId != null ? animalHadGravity : savedAnimalHadGravity);
+            data.putBoolean(K_SOURCE_ORBIT, sourceOrbit);
+            data.putBoolean(K_LEAD_ESCROWED, leadEscrowed);
         }
 
         ListTag grindTag = new ListTag();
@@ -1407,6 +1483,12 @@ public class MillstoneController extends FurnitureController {
 
     @Override
     public void loadCustomData(CompoundTag tag) {
+        pendingAnimalUUID = null;
+        sourceOrbit = false;
+        leadEscrowed = false;
+        this.animating = false;
+        sourceWorkPeriod = SOURCE_UNBOUND_WORK_TICKS;
+        sourceBatchPeriod = SOURCE_UNBOUND_WORK_TICKS;
         for (int i = 0; i < GRIND_SLOTS; i++) {
             grindItems[i] = Item.empty();
             grindDegrees[i] = 0f;
@@ -1424,12 +1506,17 @@ public class MillstoneController extends FurnitureController {
         this.currentAngle = data.getFloat(K_CURRENT_ANGLE, 0f);
         this.currentSeconds = data.getFloat(K_ANIM_SECONDS, (float) MillstoneAnimals.PLAYER_SECONDS);
         this.rawTick = data.getInt(K_RAW_TICK, 0);
+        this.sourceWorkPeriod = Math.max(1, data.getInt(K_SOURCE_WORK_PERIOD, SOURCE_UNBOUND_WORK_TICKS));
+        this.sourceBatchPeriod = Math.max(1, data.getInt(K_SOURCE_BATCH_PERIOD, SOURCE_UNBOUND_WORK_TICKS));
 
         int[] animalUuid = data.getIntArray(K_ANIMAL_UUID);
         if (this.animating && animalUuid != null && animalUuid.length == 4) {
             this.pendingAnimalUUID = UUIDUtils.uuidFromIntArray(animalUuid);
             this.savedAnimalWasAI = data.getBoolean(K_ANIMAL_WAS_AI, true);
-        }
+            this.savedAnimalHadGravity = data.getBoolean(K_ANIMAL_HAD_GRAVITY, true);
+            this.sourceOrbit = data.getBoolean(K_SOURCE_ORBIT, false);
+            this.leadEscrowed = data.getBoolean(K_LEAD_ESCROWED, false);
+        } else this.animating = false;
 
         int gdv = data.getInt(K_GRIND_DATA_VERSION, Config.itemDataFixerUpperFallbackVersion());
         ListTag outputTag = data.getList(K_OUTPUT_ITEMS);

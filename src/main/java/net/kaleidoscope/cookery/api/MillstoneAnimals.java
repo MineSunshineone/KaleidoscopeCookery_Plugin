@@ -7,7 +7,11 @@ import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.plugin.config.SectionConfigParser;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
 import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Steerable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 
@@ -58,6 +62,9 @@ public final class MillstoneAnimals {
     @Deprecated(forRemoval = false)
     public static final double BOOST_SECONDS = 6.0;
     public static final double DEFAULT_ORBIT_RADIUS = 2.5;
+
+    // Kitchen 1.6.0: absent from the timed table is not the same as a blacklist entry.
+    private static final Profile SOURCE_FALLBACK = new Profile(500 / 20.0, true, false, true, 2.0);
 
     private static final MillstoneAnimals INSTANCE = new MillstoneAnimals();
 
@@ -136,6 +143,18 @@ public final class MillstoneAnimals {
      */
     public Profile profileForType(EntityType type) {
         return vanilla.get(type);
+    }
+
+    /** Original entity-inside admission, distinct from CE's explicit lead and spawn-egg actions. */
+    public Profile sourceContactProfile(LivingEntity entity) {
+        if (entity instanceof Player || !entity.isValid() || entity.isDead() || entity.getHeight() < 1.0
+                || entity.isInsideVehicle()) return null;
+        if (!entity.getPassengers().isEmpty()) {
+            if (entity instanceof Steerable steerable && steerable.hasSaddle()) return null;
+            if (entity instanceof AbstractHorse horse && horse.getInventory().getSaddle() != null) return null;
+        }
+        Profile profile = resolve(entity);
+        return profile == null ? SOURCE_FALLBACK : profile.allowed() ? profile : null;
     }
 
     public boolean canPull(Entity entity) {
