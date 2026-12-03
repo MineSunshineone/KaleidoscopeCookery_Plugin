@@ -22,6 +22,7 @@ import java.util.List;
 public final class RiceBowlRecipe extends CustomShapelessRecipe {
     public static final Key ID=Key.of("kaleidoscopecookery:rice_bowl");
     private RiceBowlRecipe(CustomShapelessRecipe base){super(base.id(),base.showNotification(),base.result(),base.visualResult(),base.group(),base.category(),base.ingredientsInUse(),base.functions(),base.hasCondition()?base::canUse:null,true,false);}
+    @Override public Key serializerType(){return ID;}
     @Override public boolean requiresInput(){return true;}
     @Override public boolean matches(RecipeInput source){
         if(!(source instanceof CraftingInput input)||input.size()<2)return false;int dishes=0,rice=0;
