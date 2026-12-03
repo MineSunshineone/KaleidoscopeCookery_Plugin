@@ -68,6 +68,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
                 net.momirealms.craftengine.core.item.recipe.RecipeSerializers.register(kitchenTagRecipe,
                         new ict.minesunshineone.cookery.recipe.KitchenTagShapelessSerializer());
             KitchenEffectAssets.install(plugin);
+            resources.add(new ict.minesunshineone.cookery.recipe.StoveRecipeDiscovery(plugin));
             registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             resources.add(new ict.minesunshineone.cookery.entity.VillagerWantedHooks());
