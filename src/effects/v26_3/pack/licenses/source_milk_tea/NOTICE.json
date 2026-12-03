@@ -50,7 +50,7 @@
     "resourcepack/assets/kaleidoscopecookery/textures/item/source_milk/clay_pot_milk_tea.png": "0cafa91b00cbe520ac3e3cd22e9e97d17cbd9fb9ce1c4f9602c573a2e0ecbb51",
     "configuration/item/source_milk_tea.yml": "a8d524cae7cac81a0ae6859b696de77f6bd2fe88120c833b761998f517d5e515",
     "configuration/block/source_milk_tea.yml": "cbf87d52484335316868c88fc3ab582bbc30dd9fa127b9d853f61a8b16657b25",
-    "configuration/recipe/source_milk_tea.yml": "29cdeeb6d216ba49586f375ea849a2f9286c19970d1185f65523c81114700eb2",
+    "configuration/recipe/source_milk_tea.yml": "8a387361f32e96558c620dddae39d2d574636e0d3ebc88ac5e1ed6a0028d6c3c",
     "configuration/lang/source_milk_tea.yml": "cee32059ff88a3c4138476ef776e1bc812bde6fdc595893876d9344921b6819c",
     "licenses/source_milk_tea/LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286"
   },
@@ -67,145 +67,154 @@
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 1,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/2": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 2,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/3": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 3,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/4": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 4,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/5": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 5,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/6": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 6,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/7": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 7,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/8": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 8,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     },
     "kaleidoscopecookery:source_milk/stockpot/9": {
       "result": "kaleidoscopecookery:clay_pot_milk_tea",
       "count": 9,
       "ingredients": [
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
-        "kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag",
+        "#kaleidoscopecookery:tea_bags|kaleidoscopecookery:tieguanyin_tea_bag|kaleidoscopecookery:biluochun_tea_bag|kaleidoscopecookery:oolong_tea_bag|kaleidoscopecookery:sakura_fubuki_tea_bag|kaleidoscopecookery:barley_tea_bag|kaleidoscopecookery:butter_tea_bag"
       ],
       "carrier": "minecraft:flower_pot",
       "liquid": [
         "minecraft:milk_bucket"
       ],
-      "cooking_time": 300
+      "cooking_time": 300,
+      "cook": "stockpot"
     }
   },
   "states": 4,
