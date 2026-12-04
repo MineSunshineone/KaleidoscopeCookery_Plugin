@@ -6,9 +6,15 @@ Fabric 客户端按原 Mod 的**受判定实体是否具有效果**判断细雪�
 
 对于无效果的远端 Player，Fabric 只绕过插件临时附加的类型成员，仍执行皮革靴判断并尊重真正的数据包成员。已同步的本地／远端生效实体都在 `Entity.getBlockSpeedFactor` 入口读取真实支撑块：七种原 Mod 冷地使用 `1.1f + max(1 - friction, 0) * .5f`，其余分支保留游戏原值。不修改速度属性、空气阻力、Y 轴或移动包，双端共享其 Java 公式。
 
+## 下界热带炽足
+
+同一 Fabric 组件可在安装对应下界插件的服务端接收 `ict_kaleidoscope:tropical_prediction/tracked_v1`，与厨房寒带状态独立。两种追踪消息都按网络序传实体 `int32`、UUID 两个 `int64`、状态 `uint8`（只接受 `0` 或 `1`）；零长度代表该通道状态清除。没有客户端回包。客户端本地状态按连接和自身 UUID 保留，远端按当前世界与已生成的实体匹配。
+
+热带只在 `minecraft:the_nether` 的 `LivingEntity.getBlockSpeedFactor` 入口使用实际支撑块与已同步移动效率；这样不会再套一次 `LivingEntity` 的原生插值。主世界仍走普通原版计算。附属总仓 `coverage/CE_NETHER_TROPICAL_PREDICTION_20261204.md` 记录真烈焰汤下的实际前进、双真人追踪、效率 `0.5`、往返原维度和真奶清除。未装组件的原版客户端不使用该地形预测。
+
 ## 产物与验证
 
-服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、四个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
+服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、五个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
 
 ```powershell
 .\gradlew.bat --offline shadowJar tundraPredictionClientJar verifyTundraPredictionWire verifyTundraSnowProjection `
