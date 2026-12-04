@@ -19,4 +19,5 @@ permissions:
     default: op
 
 depend: [CraftEngine]
-softdepend: [Dominion, PlaceholderAPI, UltimateAdvancementAPI]
+# AntiGriefLib resolves the WorldGuard region container during onEnable.
+softdepend: [Dominion, WorldGuard, PlaceholderAPI, UltimateAdvancementAPI]
