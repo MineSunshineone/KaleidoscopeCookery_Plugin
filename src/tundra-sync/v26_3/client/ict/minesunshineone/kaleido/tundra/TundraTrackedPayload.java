@@ -15,6 +15,8 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final Type<TundraTrackedPayload> LAVA_SWIM_TYPE = type("lava_swim_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> REVERSE_GRAVITY_TYPE = type("reverse_gravity_prediction/gated_v1");
     public static final Type<TundraTrackedPayload> LIQUOR_MOTION_OFFER = type("liquor_motion_v1");
+    public static final Type<TundraTrackedPayload> GLASSWARE_TYPE = type("glassware_shape/v1");
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> GLASSWARE_CODEC = codec(GLASSWARE_TYPE, 1, false);
     public static final Type<TundraTrackedPayload> MULTI_JUMP_TYPE = type("multi_jump_prediction/self_v1");
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LIQUOR_MOTION_OFFER_CODEC = codec(LIQUOR_MOTION_OFFER, 0, false);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> MULTI_JUMP_CODEC = codec(MULTI_JUMP_TYPE, Integer.BYTES, false);

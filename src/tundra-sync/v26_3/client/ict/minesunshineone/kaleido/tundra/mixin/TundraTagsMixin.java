@@ -8,17 +8,23 @@ import ict.minesunshineone.kaleido.tundra.TipsyClientPrediction;
 import ict.minesunshineone.kaleido.tundra.CaptainClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
 import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
+import ict.minesunshineone.kaleido.tundra.GlasswareShapeConnection;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
-abstract class TundraTagsMixin {
+abstract class TundraTagsMixin implements GlasswareShapeConnection {
+    @Unique private boolean kaleido$glasswareShapeEnabled;
+
+    @Override public boolean kaleido$glasswareShape() { return kaleido$glasswareShapeEnabled; }
+
     @Inject(method = "handleUpdateTags", at = @At("RETURN"))
     private void kaleido$receive(ClientboundUpdateTagsPacket packet, CallbackInfo ci) {
         TundraClientPrediction.receive((ClientPacketListener) (Object) this, packet);
@@ -35,6 +41,10 @@ abstract class TundraTagsMixin {
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_OFFER) CaptainClientPrediction.offer(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.REVERSE_GRAVITY_TYPE) ReverseGravityClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.LIQUOR_MOTION_OFFER) MultiJumpClientPrediction.offer(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.GLASSWARE_TYPE) {
+                byte[] body = tracked.data();
+                kaleido$glasswareShapeEnabled = body != null && body.length == 1 && body[0] == 1;
+            }
             else if (tracked.type() == TundraTrackedPayload.MULTI_JUMP_TYPE) MultiJumpClientPrediction.receive(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());
             ci.cancel();
