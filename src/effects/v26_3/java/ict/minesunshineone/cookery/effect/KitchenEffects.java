@@ -128,7 +128,7 @@ public final class KitchenEffects extends LivingEffects {
         if (actor instanceof Player player && player.isSprinting()) player.setExhaustion(0);
     }
     public boolean tundraNeeded() { return !coldUsers.isEmpty(); }
-    public static float tundraSpeed(float friction) { return 1.1f + Math.max(1 - friction, 0) * .5f; }
+    public static float tundraSpeed(float friction) { return ict.minesunshineone.kaleido.tundra.TundraPredictionWire.speed(friction); }
     public Object tundraOverride(Object nativeActor, String method) {
         try {
             if (!coldUsers.contains(net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy.INSTANCE.getUUID(nativeActor))) return null;

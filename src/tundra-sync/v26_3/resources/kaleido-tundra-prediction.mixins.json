@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "ict.minesunshineone.kaleido.tundra.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["TundraTagsMixin", "TundraSpeedMixin"],
+  "injectors": {"defaultRequire": 1}
+}

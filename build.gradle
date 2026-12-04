@@ -157,6 +157,7 @@ def effectServer = providers.gradleProperty('binaryEffectsServerDir').orNull
 if (effectServer != null) {
     def nativeRuntime = providers.gradleProperty('binaryEffectsNativeJar').orElse("${effectServer}/versions/26.3/shiroha-26.3.jar").get()
     sourceSets.create('binaryEffects') {
+        java.srcDir('src/tundra-sync/v26_3/shared')
         java.srcDir('src/effects/v26_3/java')
         resources.srcDir('src/effects/v26_3/resources')
         compileClasspath = files("${effectServer}/plugins/craft-engine-paper-plugin-26.10-SNAPSHOT.jar") +
@@ -210,6 +211,42 @@ if (effectServer != null) {
     }
     tasks.named('processBinaryEffectsResources') { from(effectPack); from(toolEnchantmentsPack) }
     tasks.named('shadowJar') { from(sourceSets.binaryEffects.output) }
+}
+
+// Explicit local Minecraft classpath keeps the optional client-only Fabric JAR separate from the server plugin.
+def tundraClientClasspath = providers.gradleProperty('tundraClientClasspathFile').orNull
+if (tundraClientClasspath != null) {
+    def tundraMixin = providers.gradleProperty('tundraClientMixinJar').get()
+    sourceSets.create('tundraClient') {
+        java.srcDirs('src/tundra-sync/v26_3/shared', 'src/tundra-sync/v26_3/client')
+        resources.srcDir('src/tundra-sync/v26_3/resources')
+        compileClasspath += files(file(tundraClientClasspath).getText('UTF-8').trim().split(java.util.regex.Pattern.quote(File.pathSeparator))) + files(tundraMixin)
+    }
+    tasks.named('compileTundraClientJava', JavaCompile) {
+        javaCompiler.set(javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) })
+        options.release.set(25)
+        options.compilerArgs.add('-proc:none')  // Unobfuscated, Mojang-named 26.3 runtime.
+    }
+    def tundraMetadata = [version: project.version.toString()]
+    tasks.named('processTundraClientResources', ProcessResources) {
+        inputs.properties(tundraMetadata)
+        filesMatching('fabric.mod.json') { expand(tundraMetadata) }
+    }
+    tasks.register('tundraPredictionClientJar', Jar) {
+        dependsOn(tasks.named('tundraClientClasses'))
+        archiveBaseName.set('KaleidoscopeTundraPrediction')
+        from(sourceSets.tundraClient.output)
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+}
+sourceSets.create('tundraWireContract') {
+    java.srcDirs('src/tundra-sync/v26_3/shared', 'src/tundra-sync/v26_3/test')
+}
+tasks.register('verifyTundraPredictionWire', JavaExec) {
+    dependsOn(tasks.named('tundraWireContractClasses'))
+    classpath = sourceSets.tundraWireContract.runtimeClasspath
+    mainClass = 'ict.minesunshineone.kaleido.tundra.TundraPredictionWireContract'
 }
 
 // Offline contract using the published CE Item API; does not start Minecraft.

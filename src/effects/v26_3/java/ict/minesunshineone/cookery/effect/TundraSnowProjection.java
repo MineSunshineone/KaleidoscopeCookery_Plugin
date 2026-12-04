@@ -1,5 +1,6 @@
 package ict.minesunshineone.cookery.effect;
 
+import ict.minesunshineone.kaleido.tundra.TundraPredictionWire;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
@@ -25,9 +26,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionException;
 
-/** Projects only powder-snow walking to an affected player's vanilla connection. Never binds server tags. */
+/** Projects snow walking and a versioned prediction marker to one connection. Never binds server tags. */
 final class TundraSnowProjection implements AutoCloseable {
     private static final Identifier SNOW_TAG = EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS.location();
+    static final Identifier PREDICTION = Identifier.fromNamespaceAndPath(TundraPredictionWire.NAMESPACE, TundraPredictionWire.ACTIVE_TAG);
     private final JavaPlugin plugin;
     private final Map<UUID, Binding> active = new ConcurrentHashMap<>();
     private volatile boolean closed;
@@ -43,11 +45,10 @@ final class TundraSnowProjection implements AutoCloseable {
         }
         if (closed || !Bukkit.isOwnedByCurrentRegion(player) || !player.isOnline() || player.isDead()) return;
         var known = active.get(player.getUniqueId());
-        if (known != null && known.player == player) return;
         if (!(BukkitAdaptor.adapt(player).minecraftEntity() instanceof ServerPlayer nativePlayer) || nativePlayer.connection == null) return;
         var wire = nativePlayer.connection.connection.channel;
         var server = nativePlayer.level().getServer();
-        if (wire == null || !wire.isActive() || server == null) return;
+        if (wire == null || !wire.isActive() || server == null || (known != null && known.player == player && known.channel == wire)) return;
         var registry = server.registries().compositeAccess().lookupOrThrow(Registries.ENTITY_TYPE);
         int playerTypeId = registry.getId(nativePlayer.getType());
         if (playerTypeId < 0) return;
@@ -85,22 +86,28 @@ final class TundraSnowProjection implements AutoCloseable {
         return restorable(new NetworkPayload(Map.copyOf(tags)));
     }
 
-    // Publish empty membership explicitly if the datapack removed the target tag.
+    // Both keys are explicit on restore; the namespaced prediction key is reserved for the plugin.
     static NetworkPayload restorable(NetworkPayload base) {
-        if (base.tags().containsKey(SNOW_TAG)) return base;
+        var empty = IntList.of();
+        if (base.tags().containsKey(SNOW_TAG) && empty.equals(base.tags().get(PREDICTION))) return base;
         var tags = new HashMap<>(base.tags());
-        tags.put(SNOW_TAG, IntList.of());
+        tags.putIfAbsent(SNOW_TAG, empty);
+        tags.put(PREDICTION, empty);
         return new NetworkPayload(Map.copyOf(tags));
     }
 
     static NetworkPayload addLocalPlayer(NetworkPayload base, int playerTypeId) {
         if (playerTypeId < 0) return base;
         var old = base.tags().getOrDefault(SNOW_TAG, IntList.of());
-        if (old.contains(playerTypeId)) return base;
+        var signal = IntList.of(playerTypeId);
+        if (old.contains(playerTypeId) && signal.equals(base.tags().get(PREDICTION))) return base;
         var tags = new HashMap<>(base.tags());
-        var memberIds = new IntArrayList(old);
-        memberIds.add(playerTypeId);
-        tags.put(SNOW_TAG, IntList.of(memberIds.toIntArray()));
+        if (!old.contains(playerTypeId)) {
+            var memberIds = new IntArrayList(old);
+            memberIds.add(playerTypeId);
+            tags.put(SNOW_TAG, IntList.of(memberIds.toIntArray()));
+        }
+        tags.put(PREDICTION, signal);
         return new NetworkPayload(Map.copyOf(tags));
     }
 
@@ -175,8 +182,9 @@ final class TundraSnowProjection implements AutoCloseable {
                         var output = addLocalPlayer(baseline, playerTypeId);
                         projected = output != baseline;
                         message = replaceEntityTypes(tags, output);
-                    } else if (supplied.tags().containsKey(SNOW_TAG)) {
-                        projected = false; // A newer authoritative packet already restored explicit membership.
+                    } else if (projected) {
+                        message = replaceEntityTypes(tags, baseline);
+                        projected = false; // Retire both overlays in this authoritative snapshot instead of a duplicate.
                     }
                 }
             }

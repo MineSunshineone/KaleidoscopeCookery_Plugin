@@ -17,6 +17,16 @@ public final class TundraSnowProjectionContract {
         int player = 17;
         var projected = TundraSnowProjection.addLocalPlayer(baseline, player);
         require(projected != baseline && projected.tags().get(SNOW).equals(IntList.of(2, 7, player)), "only append the player");
+        var marker = TundraSnowProjection.PREDICTION;
+        require(projected.tags().get(marker).equals(IntList.of(player)) && !baseline.tags().containsKey(marker), "mark only the recipient copy");
+        var restored = TundraSnowProjection.restorable(baseline);
+        require(restored.tags().get(marker).isEmpty() && restored.tags().get(SNOW).equals(IntList.of(2,7)) &&
+                TundraSnowProjection.restorable(restored) == restored, "restore original snow and explicitly clear readiness");
+        var authorityAllowsPlayer = new NetworkPayload(Map.of(SNOW, IntList.of(player), marker, IntList.of(99)));
+        var cleaned = TundraSnowProjection.restorable(authorityAllowsPlayer);
+        require(cleaned.tags().get(marker).isEmpty() && cleaned.tags().get(SNOW).equals(IntList.of(player)) &&
+                TundraSnowProjection.addLocalPlayer(cleaned, player).tags().get(marker).equals(IntList.of(player)),
+                "reserved marker is set by authoritative effect, independent of vanilla snow membership");
         require(projected.tags().get(OTHER).equals(baseline.tags().get(OTHER)), "preserve unrelated membership");
         require(baseline.tags().get(SNOW).equals(IntList.of(2, 7)), "do not change authority");
         require(TundraSnowProjection.addLocalPlayer(projected, player) == projected, "do not duplicate the player");
