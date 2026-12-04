@@ -13,6 +13,8 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final Type<TundraTrackedPayload> CAPTAIN_OFFER = type("captain_collision_v1");
     public static final Type<TundraTrackedPayload> TIPSY_TYPE = type("tipsy_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> LAVA_SWIM_TYPE = type("lava_swim_prediction/tracked_v1");
+    public static final Type<TundraTrackedPayload> REVERSE_GRAVITY_TYPE = type("reverse_gravity_prediction/tracked_v1");
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> REVERSE_GRAVITY_CODEC = codec(REVERSE_GRAVITY_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CODEC = codec(TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TROPICAL_CODEC = codec(TROPICAL_TYPE);
 
