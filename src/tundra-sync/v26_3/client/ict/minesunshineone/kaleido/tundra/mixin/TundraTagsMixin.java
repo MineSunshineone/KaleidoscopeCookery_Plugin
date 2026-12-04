@@ -3,6 +3,7 @@ package ict.minesunshineone.kaleido.tundra.mixin;
 import ict.minesunshineone.kaleido.tundra.TundraClientPrediction;
 import ict.minesunshineone.kaleido.tundra.TundraTrackedPayload;
 import ict.minesunshineone.kaleido.tundra.TropicalClientPrediction;
+import ict.minesunshineone.kaleido.tundra.LavaSwimClientPrediction;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -24,6 +25,7 @@ abstract class TundraTagsMixin {
         if (payload instanceof TundraTrackedPayload tracked) {
             var listener = (ClientPacketListener) (Object) this;
             if (tracked.type() == TundraTrackedPayload.TROPICAL_TYPE) TropicalClientPrediction.receive(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.LAVA_SWIM_TYPE) LavaSwimClientPrediction.receive(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());
             ci.cancel();
         }
@@ -35,6 +37,7 @@ abstract class TundraTagsMixin {
         packet.entityIds().forEach((int id) -> {
             TundraClientPrediction.forget(listener, id);
             TropicalClientPrediction.forget(listener, id);
+            LavaSwimClientPrediction.forget(listener, id);
         });
     }
 }

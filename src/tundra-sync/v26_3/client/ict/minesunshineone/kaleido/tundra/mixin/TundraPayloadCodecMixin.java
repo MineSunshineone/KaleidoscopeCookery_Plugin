@@ -20,6 +20,7 @@ abstract class TundraPayloadCodecMixin {
         var types = new ArrayList<>(vanilla);
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TYPE, TundraTrackedPayload.CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TROPICAL_TYPE, TundraTrackedPayload.TROPICAL_CODEC));
+        types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.LAVA_SWIM_TYPE, TundraTrackedPayload.LAVA_SWIM_CODEC));
         return types;
     }
 }
