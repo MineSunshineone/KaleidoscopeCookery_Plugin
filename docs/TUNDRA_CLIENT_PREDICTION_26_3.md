@@ -1,12 +1,14 @@
 # 寒带疾行：26.3 可选客户端预测
 
-目前是候选实现，未作为默认插件或通用客户端依赖交付。插件在同一条真实实体类型标签同步里，按连接附加 `ict_kaleidoscope:tundra_prediction/v1`：生效时是唯一的 Player 实体类型网络 ID，恢复时为空。这个命名空间键保留给插件；它不加入服务端标签注册表，也不进入存档。未装组件的客户端照旧使用细雪碰撞标签，不会使用速度标记。没有客户端回包、命令、常驻属性或逐刻位置修正。
+目前是候选实现，未作为默认插件或通用客户端依赖交付。插件继续在饮用者连接的实体类型标签同步里附加 `ict_kaleidoscope:tundra_prediction/v1`。它开启本地玩家的地面预测。若原始细雪标签没有 Player，插件同时追加 Player（留给纯原版客户端做本地碰撞），并以 `ict_kaleidoscope:tundra_prediction/synthetic_snow_v1` 明确标明该成员是插件临时追加的。两枚标记都不加入服务端注册表、不入存档。原始数据包实际允许 Player 时不标成临时成员；恢复按最新原始快照，不清真正的数据包成员。
 
-客户端在处理完游戏阶段标签包后记录当前连接的状态；无实体类型更新不改变它，缺键、空列表或非唯一 Player 条目都从该连接移除预测。观察到的状态不能转到另一连接上。只在当前本地活玩家的 `Entity.getBlockSpeedFactor` 入口计算：读取实际支撑位，在七种原 Mod 冷地使用 `1.1f + max(1 - friction, 0) * .5f`，其余分支保留游戏原值。避免把系数改到移速属性、空气阻力、Y 轴或移动包里。服务端和客户端从同一 Java 源构建这个公式。
+Fabric 客户端按原 Mod 的**受判定实体是否具有效果**判断细雪。自己的效果由连接标记决定；远端效果由服务端按原生追踪关系下发 `ict_kaleidoscope:tundra_prediction/tracked_v1`，只发开启／清除和已生效实体刚进入追踪时的状态，包内带实体 ID 和 UUID。客户端只接受当前游戏连接和当前世界中对应的真实实体，移除、跨世界或换连不继承。纯原版客户端忽略这个未知的客户端包。没有客户端回包、命令、常驻属性或逐刻位置修正。
+
+对于无效果的远端 Player，Fabric 只绕过插件临时附加的类型成员，仍执行皮革靴判断并尊重真正的数据包成员。已同步的本地／远端生效实体都在 `Entity.getBlockSpeedFactor` 入口读取真实支撑块：七种原 Mod 冷地使用 `1.1f + max(1 - friction, 0) * .5f`，其余分支保留游戏原值。不修改速度属性、空气阻力、Y 轴或移动包，双端共享其 Java 公式。
 
 ## 产物与验证
 
-服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、两个客户端 Mixin 和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
+服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、四个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
 
 ```powershell
 .\gradlew.bat --offline shadowJar tundraPredictionClientJar verifyTundraPredictionWire verifyTundraSnowProjection `
@@ -15,4 +17,4 @@
   "-PtundraClientMixinJar=<本地Mixin JAR>"
 ```
 
-本轮两项合约与两个 JAR 都已构建；另把实际产物放入独立 Fabric 26.3 客户端，启动到标题界面并核查实际转换后的两个目标方法。主测试服与原客户端没有重启。**未签收**：候选插件同档冷装、真吃喝触发及 7 种冷地实走、效果中重连／换维度／数据包重载、多客户端以及无组件客户端用候选服务端重验细雪。旧纯插件版本不能让此组件凭空生效；该版本没有版本化标记。
+两项合约与两个 JAR 已构建。附属总仓的 `coverage/CE_TUNDRA_FABRIC_TRACKED_20261204.md` 记录双 Fabric 的实际冷启动、分人真茶／真奶、追踪范围往返和细雪落点。该测试使用独立世界及一份仅更换厨房相关类的 JAR，未替换常驻测试服上的厨房 JAR。真实数据包重载（当前端不注册命令）、新版混合客户端实走以及源 Mod 多人场景实机复演仍未签收。

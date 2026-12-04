@@ -1,13 +1,31 @@
 package ict.minesunshineone.kaleido.tundra;
 
 import java.lang.ref.WeakReference;
+import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.UUID;
 
-/** Revision-1, server-to-client signal carried only in the recipient's native entity-type tag snapshot. */
+/** Server-to-client local projection markers and tracked entity transitions. */
 public final class TundraPredictionWire {
     private TundraPredictionWire() { }
     public static final String NAMESPACE = "ict_kaleidoscope";
     public static final String ACTIVE_TAG = "tundra_prediction/v1";
+    public static final String SYNTHETIC_SNOW_TAG = "tundra_prediction/synthetic_snow_v1";
+    public static final String TRACKED_CHANNEL = "tundra_prediction/tracked_v1";
+    public static final int TRACKED_BYTES = Integer.BYTES + 2 * Long.BYTES + 1;
+
+    public record Tracked(int entityId, UUID identity, boolean enabled) {
+        public byte[] encode() {
+            return ByteBuffer.allocate(TRACKED_BYTES).putInt(entityId).putLong(identity.getMostSignificantBits())
+                    .putLong(identity.getLeastSignificantBits()).put((byte) (enabled ? 1 : 0)).array();
+        }
+
+        public static Tracked read(byte[] data) {
+            if (data == null || data.length != TRACKED_BYTES || data[TRACKED_BYTES - 1] < 0 || data[TRACKED_BYTES - 1] > 1) return null;
+            var input = ByteBuffer.wrap(data);
+            return new Tracked(input.getInt(), new UUID(input.getLong(), input.getLong()), input.get() == 1);
+        }
+    }
 
     public static float speed(float friction) {
         return 1.1f + Math.max(1 - friction, 0) * .5f;
@@ -20,10 +38,16 @@ public final class TundraPredictionWire {
     /** Main-thread state; an old listener cannot enable movement for a different connection. */
     public static final class Session {
         private WeakReference<Object> enabledListener;
+        private boolean syntheticSnow;
 
-        public void accept(Object listener, Object currentListener, boolean hasEntitySnapshot, List<Integer> memberIds, int playerType) {
+        public void accept(Object listener, Object currentListener, boolean hasEntitySnapshot, List<Integer> memberIds, List<Integer> syntheticSnowIds, int playerType) {
             if (listener == null || listener != currentListener || !hasEntitySnapshot) return;
             enabledListener = active(memberIds, playerType) ? new WeakReference<>(listener) : null;
+            syntheticSnow = enabledListener != null && active(syntheticSnowIds, playerType);
+        }
+
+        public boolean syntheticSnow(Object currentListener) {
+            return syntheticSnow && enabled(currentListener);
         }
 
         public boolean enabled(Object currentListener) {

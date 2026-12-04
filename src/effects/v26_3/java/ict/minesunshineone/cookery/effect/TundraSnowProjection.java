@@ -30,6 +30,7 @@ import java.util.concurrent.RejectedExecutionException;
 final class TundraSnowProjection implements AutoCloseable {
     private static final Identifier SNOW_TAG = EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS.location();
     static final Identifier PREDICTION = Identifier.fromNamespaceAndPath(TundraPredictionWire.NAMESPACE, TundraPredictionWire.ACTIVE_TAG);
+    static final Identifier SYNTHETIC_SNOW = Identifier.fromNamespaceAndPath(TundraPredictionWire.NAMESPACE, TundraPredictionWire.SYNTHETIC_SNOW_TAG);
     private final JavaPlugin plugin;
     private final Map<UUID, Binding> active = new ConcurrentHashMap<>();
     private volatile boolean closed;
@@ -86,13 +87,15 @@ final class TundraSnowProjection implements AutoCloseable {
         return restorable(new NetworkPayload(Map.copyOf(tags)));
     }
 
-    // Both keys are explicit on restore; the namespaced prediction key is reserved for the plugin.
+    // Clear the two reserved projection keys even if omitted by the original authoritative snapshot.
     static NetworkPayload restorable(NetworkPayload base) {
         var empty = IntList.of();
-        if (base.tags().containsKey(SNOW_TAG) && empty.equals(base.tags().get(PREDICTION))) return base;
+        if (base.tags().containsKey(SNOW_TAG) && empty.equals(base.tags().get(PREDICTION))
+                && empty.equals(base.tags().get(SYNTHETIC_SNOW))) return base;
         var tags = new HashMap<>(base.tags());
         tags.putIfAbsent(SNOW_TAG, empty);
         tags.put(PREDICTION, empty);
+        tags.put(SYNTHETIC_SNOW, empty);
         return new NetworkPayload(Map.copyOf(tags));
     }
 
@@ -106,6 +109,7 @@ final class TundraSnowProjection implements AutoCloseable {
             var memberIds = new IntArrayList(old);
             memberIds.add(playerTypeId);
             tags.put(SNOW_TAG, IntList.of(memberIds.toIntArray()));
+            tags.put(SYNTHETIC_SNOW, signal);
         }
         tags.put(PREDICTION, signal);
         return new NetworkPayload(Map.copyOf(tags));
@@ -184,7 +188,7 @@ final class TundraSnowProjection implements AutoCloseable {
                         message = replaceEntityTypes(tags, output);
                     } else if (projected) {
                         message = replaceEntityTypes(tags, baseline);
-                        projected = false; // Retire both overlays in this authoritative snapshot instead of a duplicate.
+                        projected = false; // Retire the overlays in this authoritative snapshot instead of a duplicate.
                     }
                 }
             }

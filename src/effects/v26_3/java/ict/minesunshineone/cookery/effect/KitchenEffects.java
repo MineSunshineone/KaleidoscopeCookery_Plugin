@@ -49,6 +49,7 @@ public final class KitchenEffects extends LivingEffects {
     private final WarmthHeatSources warmth = new WarmthHeatSources();
     private final WarmthPulse warmthPulse = new WarmthPulse();
     private final TundraSnowProjection coldClient;
+    private final TundraTrackedProjection coldTracked;
     private final Set<UUID> coldUsers = ConcurrentHashMap.newKeySet();
     private final Method movementPos, level;
     private final Map<Object, Float> coldSpeeds;
@@ -64,6 +65,7 @@ public final class KitchenEffects extends LivingEffects {
         dodge = new ProjectileDodge(plugin);
         mustard = new MustardRepulsion(plugin);
         coldClient = new TundraSnowProjection(plugin);
+        coldTracked = new TundraTrackedProjection(plugin);
         try {
             var entity = Class.forName("net.minecraft.world.entity.Entity");
             movementPos = entity.getMethod("getBlockPosBelowThatAffectsMyMovement"); level = entity.getMethod("level");
@@ -87,13 +89,14 @@ public final class KitchenEffects extends LivingEffects {
         if (actor instanceof Player player) hud.update(player, this);
         boolean cold = has(actor, TUNDRA);
         if (cold) coldUsers.add(actor.getUniqueId()); else coldUsers.remove(actor.getUniqueId());
+        coldTracked.update(actor, cold);
         if (actor instanceof Player player) coldClient.update(player, cold);
         mustard.carrier(actor, has(actor, MUSTARD));
         if (actor instanceof Player && has(actor, SATIATED)) satiatedUsers.add(actor.getUniqueId()); else satiatedUsers.remove(actor.getUniqueId());
     }
-    @Override protected void departed(LivingEntity actor) { if (particles != null) particles.remove(actor); if (actor instanceof Player player) { hud.remove(player); coldClient.stop(player); } smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
+    @Override protected void departed(LivingEntity actor) { if (particles != null) particles.remove(actor); if (actor instanceof Player player) { hud.remove(player); coldClient.stop(player); } smelting.forget(actor); coldUsers.remove(actor.getUniqueId()); coldTracked.departed(actor); satiatedUsers.remove(actor.getUniqueId()); mustard.departed(actor); sulfur.departed(actor); }
     @Override protected void ended(LivingEntity actor, String id, boolean expired) { if (id.equals(SMELTING)) smelting.forget(actor); }
-    @Override public void start() { particles = new NativeEffectParticles(plugin); super.start(); smelting.start(plugin); Bukkit.getPluginManager().registerEvents(vitality, plugin); }
+    @Override public void start() { particles = new NativeEffectParticles(plugin); super.start(); smelting.start(plugin); Bukkit.getPluginManager().registerEvents(vitality, plugin); coldTracked.start(); }
     public void reloadSettings() { satiated.reload(plugin.getConfig()); }
     public boolean satiatedNeeded() { return satiated.enabled() && !satiatedUsers.isEmpty(); }
     public void satiatedDamage(Object actor, EntityDamageEvent event) {
@@ -160,5 +163,5 @@ public final class KitchenEffects extends LivingEffects {
         if (remainingTicks(actor, DODGE) <= 200) remove(actor, DODGE); else spend(actor, DODGE, 200);
         dodge.start(actor);
     }
-    @Override public void close() { coldClient.close(); vitality.close(); if (particles != null) particles.close(); hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
+    @Override public void close() { coldClient.close(); coldTracked.close(); vitality.close(); if (particles != null) particles.close(); hud.close(); smelting.close(); satiated.close(); sulfur.close(); dodge.close(); mustard.close(); super.close(); }
 }

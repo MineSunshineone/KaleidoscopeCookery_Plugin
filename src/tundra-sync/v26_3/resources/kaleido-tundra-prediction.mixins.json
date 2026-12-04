@@ -3,6 +3,6 @@
   "minVersion": "0.8.7",
   "package": "ict.minesunshineone.kaleido.tundra.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["TundraTagsMixin", "TundraSpeedMixin"],
+  "client": ["TundraTagsMixin", "TundraSpeedMixin", "TundraSnowMixin", "TundraPayloadCodecMixin"],
   "injectors": {"defaultRequire": 1}
 }

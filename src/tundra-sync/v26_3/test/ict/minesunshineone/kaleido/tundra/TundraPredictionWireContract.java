@@ -1,29 +1,47 @@
 package ict.minesunshineone.kaleido.tundra;
 
 import java.util.List;
+import java.util.UUID;
 
 public final class TundraPredictionWireContract {
     public static void main(String[] args) {
         Object first = new Object(), other = new Object();
         var gate = new TundraPredictionWire.Session();
         require(!gate.enabled(first), "no handshake by default");
-        gate.accept(first, first, true, List.of(159), 159);
+        gate.accept(first, first, true, List.of(159), null, 159);
         require(gate.enabled(first) && !gate.enabled(other), "only the signalling listener may project");
-        gate.accept(first, first, false, null, 159);
+        gate.accept(first, first, false, null, null, 159);
         require(gate.enabled(first), "unrelated registries do not invalidate prediction");
-        gate.accept(other, first, true, List.of(), 159);
+        gate.accept(other, first, true, List.of(), null, 159);
         require(gate.enabled(first), "retired gameplay listener does not disable the current listener");
-        gate.accept(first, other, true, List.of(159), 159);
+        gate.accept(first, other, true, List.of(159), null, 159);
         require(!gate.enabled(other), "queued foreign snapshot cannot enable a new connection");
-        gate.accept(other, other, true, List.of(159), 159);
+        gate.accept(other, other, true, List.of(159), null, 159);
         require(gate.enabled(other) && !gate.enabled(first), "second connection needs its own authoritative state");
-        gate.accept(other, other, true, List.of(), 159);
+        gate.accept(other, other, true, List.of(), null, 159);
         require(!gate.enabled(other), "explicit restore clears");
-        gate.accept(other, other, true, List.of(159, 159), 159);
+        gate.accept(other, other, true, List.of(159, 159), List.of(159), 159);
         require(!gate.enabled(other), "reject malformed marker");
-        gate.accept(other, other, true, List.of(159), 159);
-        gate.accept(other, other, true, null, 159);
+        gate.accept(other, other, true, List.of(159), null, 159);
+        gate.accept(other, other, true, null, null, 159);
         require(!gate.enabled(other) && !gate.enabled(null), "missing marker in authoritative entity snapshot clears");
+        gate.accept(first, first, true, List.of(159), List.of(159), 159);
+        require(gate.syntheticSnow(first) && !gate.syntheticSnow(other), "synthetic tag suppression only on its own active listener");
+        gate.accept(first, first, true, List.of(159), List.of(), 159);
+        require(gate.enabled(first) && !gate.syntheticSnow(first), "active state without synthetic membership preserves datapack tags");
+        gate.accept(first, first, true, List.of(159), List.of(159, 159), 159);
+        require(!gate.syntheticSnow(first), "reject a malformed synthetic tag without disabling active prediction");
+        gate.accept(first, first, true, List.of(), List.of(159), 159);
+        require(!gate.syntheticSnow(first), "no masking from synthetic marker alone");
+        UUID uuid = UUID.fromString("12345678-abcd-ef00-1234-000000000abc");
+        var on = new TundraPredictionWire.Tracked(644, uuid, true);
+        var off = new TundraPredictionWire.Tracked(644, uuid, false);
+        require(on.equals(TundraPredictionWire.Tracked.read(on.encode())) && off.equals(TundraPredictionWire.Tracked.read(off.encode())),
+                "track identity and both transitions losslessly");
+        var bad = on.encode();
+        bad[bad.length - 1] = 2;
+        require(TundraPredictionWire.Tracked.read(bad) == null && TundraPredictionWire.Tracked.read(new byte[0]) == null &&
+                TundraPredictionWire.Tracked.read(new byte[22]) == null, "malformed updates are never interpreted as actor state");
         require(TundraPredictionWire.speed(.60f) == 1.3f && TundraPredictionWire.speed(.98f) == 1.11f &&
                 TundraPredictionWire.speed(.989f) == 1.1055f, "exact Java-float source coefficients");
         System.out.println("TUNDRA_PREDICTION_WIRE_CONTRACT_PASS");

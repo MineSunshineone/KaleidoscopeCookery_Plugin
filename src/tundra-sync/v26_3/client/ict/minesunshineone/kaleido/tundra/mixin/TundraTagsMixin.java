@@ -1,8 +1,11 @@
 package ict.minesunshineone.kaleido.tundra.mixin;
 
 import ict.minesunshineone.kaleido.tundra.TundraClientPrediction;
+import ict.minesunshineone.kaleido.tundra.TundraTrackedPayload;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -13,5 +16,19 @@ abstract class TundraTagsMixin {
     @Inject(method = "handleUpdateTags", at = @At("RETURN"))
     private void kaleido$receive(ClientboundUpdateTagsPacket packet, CallbackInfo ci) {
         TundraClientPrediction.receive((ClientPacketListener) (Object) this, packet);
+    }
+
+    @Inject(method = "handleCustomPayload(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", at = @At("HEAD"), cancellable = true)
+    private void kaleido$receiveTracked(CustomPacketPayload payload, CallbackInfo ci) {
+        if (payload instanceof TundraTrackedPayload tracked) {
+            TundraClientPrediction.receiveTracked((ClientPacketListener) (Object) this, tracked.data());
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "handleRemoveEntities", at = @At("RETURN"))
+    private void kaleido$forget(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
+        var listener = (ClientPacketListener) (Object) this;
+        packet.entityIds().forEach((int id) -> TundraClientPrediction.forget(listener, id));
     }
 }
