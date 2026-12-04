@@ -193,6 +193,8 @@ items:
 recipes:
   kaleidoscopecookery:craft_eight_immortals_table:
     type: shaped
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     category: misc
     pattern: [FPF, PPP, FPF]
     ingredients:
