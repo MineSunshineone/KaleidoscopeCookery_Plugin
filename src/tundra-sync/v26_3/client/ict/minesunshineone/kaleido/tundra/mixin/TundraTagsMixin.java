@@ -8,6 +8,7 @@ import ict.minesunshineone.kaleido.tundra.TipsyClientPrediction;
 import ict.minesunshineone.kaleido.tundra.CaptainClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
 import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
+import ict.minesunshineone.kaleido.tundra.ChefAppearanceClient;
 import ict.minesunshineone.kaleido.tundra.GlasswareShapeConnection;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
@@ -41,6 +42,7 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection {
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_OFFER) CaptainClientPrediction.offer(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.REVERSE_GRAVITY_TYPE) ReverseGravityClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.LIQUOR_MOTION_OFFER) MultiJumpClientPrediction.offer(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.CHEF_APPEARANCE) ChefAppearanceClient.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.GLASSWARE_TYPE) {
                 byte[] body = tracked.data();
                 kaleido$glasswareShapeEnabled = body != null && body.length == 1 && body[0] == 1;
@@ -61,6 +63,7 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection {
             TipsyClientPrediction.forget(listener, id);
             CaptainClientPrediction.forget(listener, id);
             ReverseGravityClientPrediction.forget(listener, id);
+            ChefAppearanceClient.forget(listener, id);
         });
     }
 }
