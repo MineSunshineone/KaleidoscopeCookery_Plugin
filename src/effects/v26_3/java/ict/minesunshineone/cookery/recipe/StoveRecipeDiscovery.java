@@ -2,7 +2,7 @@ package ict.minesunshineone.cookery.recipe;
 
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
-import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.kaleidoscope.cookery.api.ItemTags;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -115,10 +115,11 @@ public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
         var direct = remaining.items().get(id);
         if (direct != null) discover(player, direct);
         // Same tag semantics as the source advancements, including optional addon membership.
-        // Resolve against CraftEngine's current tag registry rather than copying a boot-time provider set.
-        var items = CraftEngine.instance().itemManager();
+        // These are Kitchen item_tags, shared with addon recipe serializers, not CE's vanilla tag index.
+        // Match the logical ID so a custom item's vanilla carrier cannot satisfy the tag by itself.
+        var tags = ItemTags.instance();
         for (var rule : remaining.tags().entrySet()) {
-            if (items.itemIdsByTag(rule.getKey()).stream().anyMatch(member -> member.key().equals(id))) {
+            if (tags.matchesId(rule.getKey(), id)) {
                 discover(player, rule.getValue());
             }
         }
