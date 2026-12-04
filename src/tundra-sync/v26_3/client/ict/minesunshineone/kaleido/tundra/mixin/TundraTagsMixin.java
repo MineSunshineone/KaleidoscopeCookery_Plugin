@@ -7,6 +7,7 @@ import ict.minesunshineone.kaleido.tundra.LavaSwimClientPrediction;
 import ict.minesunshineone.kaleido.tundra.TipsyClientPrediction;
 import ict.minesunshineone.kaleido.tundra.CaptainClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
+import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,6 +34,8 @@ abstract class TundraTagsMixin {
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_TYPE) CaptainClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_OFFER) CaptainClientPrediction.offer(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.REVERSE_GRAVITY_TYPE) ReverseGravityClientPrediction.receive(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.LIQUOR_MOTION_OFFER) MultiJumpClientPrediction.offer(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.MULTI_JUMP_TYPE) MultiJumpClientPrediction.receive(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());
             ci.cancel();
         }

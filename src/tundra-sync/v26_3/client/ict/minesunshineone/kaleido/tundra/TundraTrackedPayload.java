@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Native gameplay custom payload; the body is exactly a tracked transition or an empty reset. */
+/** Native gameplay payload with an expected body size for each prediction channel. */
 public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data) implements CustomPacketPayload {
     public static final Type<TundraTrackedPayload> TYPE = type(TundraPredictionWire.TRACKED_CHANNEL);
     public static final Type<TundraTrackedPayload> TROPICAL_TYPE = type(TundraPredictionWire.TROPICAL_CHANNEL);
@@ -13,7 +13,11 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final Type<TundraTrackedPayload> CAPTAIN_OFFER = type("captain_collision_v1");
     public static final Type<TundraTrackedPayload> TIPSY_TYPE = type("tipsy_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> LAVA_SWIM_TYPE = type("lava_swim_prediction/tracked_v1");
-    public static final Type<TundraTrackedPayload> REVERSE_GRAVITY_TYPE = type("reverse_gravity_prediction/tracked_v1");
+    public static final Type<TundraTrackedPayload> REVERSE_GRAVITY_TYPE = type("reverse_gravity_prediction/gated_v1");
+    public static final Type<TundraTrackedPayload> LIQUOR_MOTION_OFFER = type("liquor_motion_v1");
+    public static final Type<TundraTrackedPayload> MULTI_JUMP_TYPE = type("multi_jump_prediction/self_v1");
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LIQUOR_MOTION_OFFER_CODEC = codec(LIQUOR_MOTION_OFFER, 0, false);
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> MULTI_JUMP_CODEC = codec(MULTI_JUMP_TYPE, Integer.BYTES, false);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> REVERSE_GRAVITY_CODEC = codec(REVERSE_GRAVITY_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CODEC = codec(TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TROPICAL_CODEC = codec(TROPICAL_TYPE);
@@ -28,9 +32,13 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     }
 
     private static StreamCodec<FriendlyByteBuf, TundraTrackedPayload> codec(Type<TundraTrackedPayload> type) {
+        return codec(type, TundraPredictionWire.TRACKED_BYTES, true);
+    }
+
+    private static StreamCodec<FriendlyByteBuf, TundraTrackedPayload> codec(Type<TundraTrackedPayload> type, int bytes, boolean allowReset) {
         return CustomPacketPayload.codec((payload, buffer) -> buffer.writeBytes(payload.data), buffer -> {
             int length = buffer.readableBytes();
-            if (length != 0 && length != TundraPredictionWire.TRACKED_BYTES) {
+            if (length != bytes && !(length == 0 && allowReset)) {
                 buffer.skipBytes(length);
                 return new TundraTrackedPayload(type, null);
             }

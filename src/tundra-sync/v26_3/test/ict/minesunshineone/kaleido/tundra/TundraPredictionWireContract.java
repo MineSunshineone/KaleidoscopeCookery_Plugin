@@ -50,6 +50,23 @@ public final class TundraPredictionWireContract {
         require(TundraPredictionWire.tipsyRoll(0) == .3f && TundraPredictionWire.tipsyRoll(30.5) > 0 &&
                 TundraPredictionWire.tipsyRoll(95.5) < 0 && Math.abs(TundraPredictionWire.tipsyRoll(100.25)) <= 1f,
                 "Tavern camera roll retains the source waves and fractional tick");
+        var jump = new TundraPredictionWire.MultiJump();
+        require(TundraPredictionWire.readJumpAmplifier(new byte[]{0,0,0,2}) == 2 &&
+                TundraPredictionWire.readJumpAmplifier(new byte[]{-1,-1,-1,-1}) == -1 &&
+                TundraPredictionWire.readJumpAmplifier(new byte[]{0,0,1,0}) == null &&
+                TundraPredictionWire.readJumpAmplifier(new byte[3]) == null, "jump level wire bounds");
+        require(!jump.step(0, true, false, true, true, true), "ground jumps refill but do not consume an air hop");
+        require(!jump.step(0, false, false, true, true, true), "a held ground jump does not trigger another hop");
+        require(!jump.step(0, false, false, true, true, false), "release");
+        require(jump.step(0, false, false, true, true, true), "one source air jump at amplifier zero");
+        jump.step(0, false, false, true, true, false);
+        require(!jump.step(0, false, false, true, true, true), "exhaustion until contact");
+        jump.step(1, false, true, true, false, false);
+        require(!jump.step(1, false, false, false, true, true), "exclusions do not spend a hop");
+        jump.step(1, false, false, true, true, false);
+        require(jump.step(1, false, false, true, true, true), "climbing refills the air-jump budget");
+        jump.step(-1, false, false, true, true, false);
+        require(!jump.step(1, false, false, true, true, true), "effect removal clears stale budget");
         System.out.println("TUNDRA_PREDICTION_WIRE_CONTRACT_PASS");
     }
 

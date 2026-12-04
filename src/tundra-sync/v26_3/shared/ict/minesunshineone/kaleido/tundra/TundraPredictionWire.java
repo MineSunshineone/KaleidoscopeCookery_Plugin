@@ -28,6 +28,27 @@ public final class TundraPredictionWire {
         }
     }
 
+    public static Integer readJumpAmplifier(byte[] bytes) {
+        if (bytes == null || bytes.length != Integer.BYTES) return null;
+        int n = ByteBuffer.wrap(bytes).getInt();
+        return n >= -1 && n <= 255 ? n : null;
+    }
+
+    /** Source jump counter: refill on support, consume only a fresh press in the falling direction. */
+    public static final class MultiJump {
+        private int remaining;
+        private boolean held;
+
+        public boolean step(int amplifier, boolean grounded, boolean climbable, boolean allowed, boolean falling, boolean jumping) {
+            if (amplifier < 0) {remaining = 0; held = false; return false;}
+            if (grounded || climbable) remaining = amplifier + 1;
+            boolean use = !grounded && !held && remaining > 0 && allowed && falling && jumping;
+            if (use) remaining--;
+            held = jumping;
+            return use;
+        }
+    }
+
     public static float speed(float friction) {
         return 1.1f + Math.max(1 - friction, 0) * .5f;
     }
