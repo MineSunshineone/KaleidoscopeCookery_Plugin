@@ -18,9 +18,15 @@ Fabric 客户端按原 Mod 的**受判定实体是否具有效果**判断细雪�
 
 `coverage/CE_CHINESE_LAVA_SWIM_PREDICTION_20261204.md` 记录真冒菜与真奶、液下真实水平移动／上浮、实际渲染参数、远端追踪及共享下界回归。这些实测不等于源 Mod 全轨迹逐帧相同；未装组件的客户端不获得上述运动预测和雾。
 
+## 酒馆微醺
+
+安装对应酒馆插件时，`ict_kaleidoscope:tipsy_prediction/tracked_v1` 只让受到效果的本地玩家获得镜头滚转。按原 Forge `CameraAnglesEvent`，在相机已经对准实体、视图矩阵与剔除体尚未生成时加入 `sin(t/19)×0.6 + cos(t/13)×0.3 + sin(t/9)×0.1` 度，`t` 为本地角色年龄加渲染插值。角色的朝向、位置和输入不变。纯原版客户端不处理该消息；这不是 `reverse_gravity` 倒置视角、水上行走或瞬发的 `upside_down` 实体命名。
+
+附属总仓 `coverage/CE_TAVERN_TIPSY_CAMERA_20261204.md` 记录真实鸡尾酒、双人隔离、牛奶、生效重连和真实到期。
+
 ## 产物与验证
 
-服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、八个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
+服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、九个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
 
 ```powershell
 .\gradlew.bat --offline shadowJar tundraPredictionClientJar verifyTundraPredictionWire verifyTundraSnowProjection `
