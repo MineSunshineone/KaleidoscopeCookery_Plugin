@@ -165,6 +165,8 @@ if (effectServer != null) {
     dependencies {
         binaryEffectsCompileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
         binaryEffectsCompileOnly files(nativeRuntime)
+        binaryEffectsCompileOnly fileTree("${effectServer}/libraries/io/netty") { include '**/*.jar' }
+        binaryEffectsCompileOnly fileTree("${effectServer}/libraries/it/unimi/dsi/fastutil") { include '**/*.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/libraries/com/mojang/datafixerupper") { include '**/*.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/momirealms/craft-engine-bukkit-proxy") { include '**/*.jar' }
         binaryEffectsCompileOnly fileTree("${effectServer}/plugins/CraftEngine/libs/net/bytebuddy") { include '**/*-remapped.jar' }
@@ -173,6 +175,24 @@ if (effectServer != null) {
     tasks.named('compileBinaryEffectsJava', JavaCompile) {
         javaCompiler.set(javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) })
         options.release.set(25)
+    }
+    sourceSets.create('binaryEffectsTest') {
+        java.srcDir('src/effects/v26_3/test')
+        compileClasspath += sourceSets.binaryEffects.output + sourceSets.binaryEffects.compileClasspath
+        runtimeClasspath += compileClasspath
+    }
+    dependencies {
+        binaryEffectsTestRuntimeOnly fileTree("${effectServer}/libraries") { include '**/*.jar' }
+    }
+    tasks.named('compileBinaryEffectsTestJava', JavaCompile) {
+        javaCompiler.set(javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) })
+        options.release.set(25)
+    }
+    tasks.register('verifyTundraSnowProjection', JavaExec) {
+        dependsOn(tasks.named('binaryEffectsTestClasses'))
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+        classpath = sourceSets.binaryEffectsTest.runtimeClasspath
+        mainClass = 'ict.minesunshineone.cookery.effect.TundraSnowProjectionContract'
     }
     def effectPack = tasks.register('kitchenEffectsPack', Zip) {
         from('src/effects/v26_3/pack')
