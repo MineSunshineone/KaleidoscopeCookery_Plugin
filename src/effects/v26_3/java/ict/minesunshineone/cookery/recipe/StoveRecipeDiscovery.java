@@ -20,7 +20,10 @@ public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
     private static final Map<Material, List<NamespacedKey>> BY_INPUT = Map.of(
             Material.CAMPFIRE, keys("craft_stove_campfire"),
             Material.SOUL_CAMPFIRE, keys("craft_stove_soul_campfire"),
-            Material.IRON_INGOT, keys("craft_iron_kitchen_knife", "craft_gold_kitchen_knife", "craft_diamond_kitchen_knife", "craft_pot"),
+            Material.IRON_INGOT, keys("craft_iron_kitchen_knife", "craft_gold_kitchen_knife", "craft_diamond_kitchen_knife", "craft_pot",
+                    "craft_trash_can", "craft_kitchen_shovel", "craft_straw_hat", "craft_straw_hat_flower",
+                    "craft_oil_block", "craftless_oil_from_oil_block", "craft_kitchenware_racks", "craft_stockpot", "craft_stockpot_lid"),
+            Material.FLINT, keys("craft_sickle"),
             Material.AMETHYST_SHARD, keys("craft_transmutation_lunch_bag"),
             Material.BAMBOO, keys("craft_steamer"),
             Material.BUCKET, keys("craft_oil_pot_empty"));
