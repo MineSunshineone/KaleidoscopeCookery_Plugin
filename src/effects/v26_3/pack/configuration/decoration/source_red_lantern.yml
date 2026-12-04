@@ -37,6 +37,8 @@ items:
       block: kaleidoscopecookery:red_lantern
 recipes:
   kaleidoscopecookery:craft_red_lantern:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     category: misc
     pattern:

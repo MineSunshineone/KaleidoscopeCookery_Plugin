@@ -1,0 +1,126 @@
+{
+  "items": {
+    "kaleidoscopecookery:baozi": [
+      "kaleidoscopecookery:craftless_baozi_plate_from_5_baozi_bowl"
+    ],
+    "kaleidoscopecookery:cooked_pork_belly": [
+      "kaleidoscopecookery:craftless_cold_cut_ham_slices_from_cooked_pork_belly_bowl"
+    ],
+    "kaleidoscopecookery:dried_tea_leaves": [
+      "kaleidoscopecookery:source_tea/barley_tea_bag",
+      "kaleidoscopecookery:source_tea/biluochun_tea_bag",
+      "kaleidoscopecookery:source_tea/butter_tea_bag",
+      "kaleidoscopecookery:source_tea/oolong_tea_bag",
+      "kaleidoscopecookery:source_tea/sakura_fubuki_tea_bag",
+      "kaleidoscopecookery:source_tea/tieguanyin_tea_bag"
+    ],
+    "kaleidoscopecookery:qingtuan": [
+      "kaleidoscopecookery:craftless_qingtuan_plate_from_4_qingtuan_bowl"
+    ],
+    "kaleidoscopecookery:recipe_item_has_recipe": [
+      "kaleidoscopecookery:craftless_reset_recipe_item"
+    ],
+    "kaleidoscopecookery:recipe_item_no_recipe": [
+      "kaleidoscopecookery:craftless_reset_recipe_item"
+    ],
+    "kaleidoscopecookery:rice_panicle": [
+      "kaleidoscopecookery:craftless_rice_panicle_from_straw_block"
+    ],
+    "kaleidoscopecookery:sashimi": [
+      "kaleidoscopecookery:craftless_cold_style_sashimi_from_snowball_sashimi_bowl",
+      "kaleidoscopecookery:craftless_desert_style_sashimi_from_cactus_sashimi_bowl",
+      "kaleidoscopecookery:craftless_end_style_sashimi_from_chorus_sashimi_bowl",
+      "kaleidoscopecookery:craftless_nether_style_sashimi_from_fungi_sashimi_bowl",
+      "kaleidoscopecookery:craftless_tundra_style_sashimi_from_flowers_sashimi_bowl"
+    ],
+    "kaleidoscopecookery:shengjian_mantou": [
+      "kaleidoscopecookery:craftless_shengjian_mantou_plate_from_5_shengjian_mantou_bowl"
+    ],
+    "kaleidoscopecookery:sticky_candy": [
+      "kaleidoscopecookery:craftless_sticky_candy_plate_from_4_sticky_candy_bowl"
+    ],
+    "kaleidoscopecookery:sticky_rice_cake": [
+      "kaleidoscopecookery:craftless_sticky_rice_cake_plate_from_5_sticky_rice_cake_bowl"
+    ],
+    "kaleidoscopecookery:tomato": [
+      "kaleidoscopecookery:craftless_tomato_platter_from_5_tomato_bowl"
+    ],
+    "kaleidoscopecookery:zongzi": [
+      "kaleidoscopecookery:craftless_zongzi_plate_from_4_zongzi_bowl"
+    ],
+    "minecraft:apple": [
+      "kaleidoscopecookery:craftless_apple_platter_from_4_apple_bowl"
+    ],
+    "minecraft:bamboo": [
+      "kaleidoscopecookery:craftless_raw_bamboo_tube_rice_from_bamboo_grain_rice_raw_meats"
+    ],
+    "minecraft:bucket": [
+      "kaleidoscopecookery:craft_enamel_basin"
+    ],
+    "minecraft:campfire": [
+      "kaleidoscopecookery:craft_shawarma_spit"
+    ],
+    "minecraft:chest": [
+      "kaleidoscopecookery:craft_fruit_basket"
+    ],
+    "minecraft:chorus_fruit": [
+      "kaleidoscopecookery:craftless_chorus_fruit_platter_from_5_chorus_fruit_bowl"
+    ],
+    "minecraft:cooked_beef": [
+      "kaleidoscopecookery:craftless_cold_roasted_meat_from_cooked_beef_bowl"
+    ],
+    "minecraft:copper_ingot": [
+      "kaleidoscopecookery:craft_teapot"
+    ],
+    "minecraft:golden_apple": [
+      "kaleidoscopecookery:craftless_golden_salad_from_golden_apple_carrot_melon_bowl"
+    ],
+    "minecraft:leather": [
+      "kaleidoscopecookery:craft_farmer_boots",
+      "kaleidoscopecookery:craft_farmer_chest_plate",
+      "kaleidoscopecookery:craft_farmer_leggings"
+    ],
+    "minecraft:lily_pad": [
+      "kaleidoscopecookery:craftless_raw_zongzi_from_rice_seed_lily_pad"
+    ],
+    "minecraft:melon_slice": [
+      "kaleidoscopecookery:craftless_watermelon_platter_from_3_melon_slice_bowl"
+    ],
+    "minecraft:netherite_ingot": [
+      "kaleidoscopecookery:netherite_kitchen_knife_smithing"
+    ],
+    "minecraft:pumpkin": [
+      "kaleidoscopecookery:craft_scarecrow"
+    ],
+    "minecraft:red_dye": [
+      "kaleidoscopecookery:craft_red_lantern"
+    ],
+    "minecraft:red_wool": [
+      "kaleidoscopecookery:craft_tea_banner"
+    ],
+    "minecraft:smooth_stone": [
+      "kaleidoscopecookery:craft_millstone"
+    ],
+    "minecraft:sweet_berries": [
+      "kaleidoscopecookery:craftless_berry_platter_from_sweet_glow_berries_bowl"
+    ],
+    "minecraft:wheat": [
+      "kaleidoscopecookery:craftless_raw_dough_from_1_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_2_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_3_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_4_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_5_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_6_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_7_flour",
+      "kaleidoscopecookery:craftless_raw_dough_from_8_flour"
+    ]
+  },
+  "tags": {
+    "c:dough": [
+      "kaleidoscopecookery:craftless_stuffed_dough_food_from_raw_meats_vegetables_dough"
+    ],
+    "c:raw_meats": [
+      "kaleidoscopecookery:craftless_raw_meatball_from_2_raw_meats_vegetables"
+    ]
+  }
+}

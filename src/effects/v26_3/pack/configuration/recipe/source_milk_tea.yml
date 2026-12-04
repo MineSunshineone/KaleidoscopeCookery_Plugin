@@ -1,5 +1,7 @@
 recipes:
   kaleidoscopecookery:source_tea/tieguanyin_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL
@@ -12,6 +14,8 @@ recipes:
       id: kaleidoscopecookery:tieguanyin_tea_bag
       count: 1
   kaleidoscopecookery:source_tea/biluochun_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL
@@ -24,6 +28,8 @@ recipes:
       id: kaleidoscopecookery:biluochun_tea_bag
       count: 1
   kaleidoscopecookery:source_tea/oolong_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL
@@ -36,6 +42,8 @@ recipes:
       id: kaleidoscopecookery:oolong_tea_bag
       count: 1
   kaleidoscopecookery:source_tea/sakura_fubuki_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL
@@ -48,6 +56,8 @@ recipes:
       id: kaleidoscopecookery:sakura_fubuki_tea_bag
       count: 1
   kaleidoscopecookery:source_tea/barley_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL

@@ -206,6 +206,8 @@ items:
     model: kaleidoscope_cookery:block/tea_banner/wall/pattern/guster
 recipes:
   kaleidoscopecookery:craft_tea_banner:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     category: misc
     pattern: ["WWW", "WWW", "S  "]

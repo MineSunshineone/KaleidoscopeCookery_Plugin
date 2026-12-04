@@ -2,19 +2,26 @@ package ict.minesunshineone.cookery.recipe;
 
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /** Source inventory gates for the explicitly migrated, otherwise normal native recipes. */
 public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
@@ -44,10 +51,49 @@ public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
         return Map.copyOf(gates);
     }
 
+    private record InventoryGates(Map<Key, List<NamespacedKey>> items, Map<Key, List<NamespacedKey>> tags) { }
     private final JavaPlugin owner;
+    private final InventoryGates remaining;
+
+    private static InventoryGates readInventoryGates(JavaPlugin owner) {
+        var source = Objects.requireNonNull(owner.getResource("source-kitchen-remaining-discovery.json"), "Kitchen discovery table");
+        var document = YamlConfiguration.loadConfiguration(new InputStreamReader(source, StandardCharsets.UTF_8));
+        if (!document.getKeys(false).equals(java.util.Set.of("items", "tags"))) {
+            throw new IllegalArgumentException("Unexpected source discovery document sections");
+        }
+        var items = readSection(document, "items");
+        var tags = readSection(document, "tags");
+        var ids = new HashSet<NamespacedKey>();
+        items.values().forEach(ids::addAll);
+        tags.values().forEach(ids::addAll);
+        if (ids.size() != 51 || tags.size() != 2) throw new IllegalArgumentException("Incomplete source discovery table");
+        return new InventoryGates(items, tags);
+    }
+
+    private static Map<Key, List<NamespacedKey>> readSection(YamlConfiguration document, String name) {
+        var section = Objects.requireNonNull(document.getConfigurationSection(name), "Kitchen discovery " + name);
+        var rows = new HashMap<Key, List<NamespacedKey>>();
+        for (String trigger : section.getKeys(false)) {
+            if (NamespacedKey.fromString(trigger) == null || !trigger.contains(":")) {
+                throw new IllegalArgumentException("Invalid discovery input " + trigger);
+            }
+            var raw = section.getList(trigger);
+            if (raw == null || raw.isEmpty()) throw new IllegalArgumentException("Empty discovery input " + trigger);
+            var values = raw.stream().map(v -> {
+                if (v instanceof String id && id.startsWith(NS + ":")) {
+                    return Objects.requireNonNull(NamespacedKey.fromString(id), "Invalid discovery recipe " + id);
+                }
+                throw new IllegalArgumentException("Invalid discovery namespace " + v);
+            }).distinct().toList();
+            if (values.size() != raw.size()) throw new IllegalArgumentException("Duplicate discovery rule " + trigger);
+            rows.put(Key.of(trigger), values);
+        }
+        return Map.copyOf(rows);
+    }
 
     public StoveRecipeDiscovery(JavaPlugin owner) {
         this.owner = owner;
+        this.remaining = readInventoryGates(owner);
         Bukkit.getPluginManager().registerEvents(this, owner);
     }
 
@@ -61,9 +107,24 @@ public final class StoveRecipeDiscovery implements Listener, AutoCloseable {
         var stack = event.getNewItemStack();
         if (!owner.isEnabled() || stack.isEmpty() || !player.isValid() || !Bukkit.isOwnedByCurrentRegion(player)) return;
         var material = stack.getType();
-        var recipes = BY_INPUT.get(material);
-        // A CE item may use the same vanilla carrier. Check actual item identity as well.
-        if (recipes == null || !ItemStackUtils.wrap(stack).id().asString().equals(material.key().toString())) return;
+        var item = ItemStackUtils.wrap(stack);
+        var id = item.id();
+        var vanillaRoutes = BY_INPUT.get(material);
+        // Custom items can share the vanilla carrier but must never match its inventory trigger.
+        if (vanillaRoutes != null && id.asString().equals(material.key().toString())) discover(player, vanillaRoutes);
+        var direct = remaining.items().get(id);
+        if (direct != null) discover(player, direct);
+        // Same tag semantics as the source advancements, including optional addon membership.
+        // Resolve against CraftEngine's current tag registry rather than copying a boot-time provider set.
+        var items = CraftEngine.instance().itemManager();
+        for (var rule : remaining.tags().entrySet()) {
+            if (items.itemIdsByTag(rule.getKey()).stream().anyMatch(member -> member.key().equals(id))) {
+                discover(player, rule.getValue());
+            }
+        }
+    }
+
+    private static void discover(org.bukkit.entity.Player player, List<NamespacedKey> recipes) {
         for (var recipe : recipes) {
             if (!player.hasDiscoveredRecipe(recipe) && Bukkit.getRecipe(recipe) != null) player.discoverRecipe(recipe);
         }

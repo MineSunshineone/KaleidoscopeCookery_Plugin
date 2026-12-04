@@ -1,5 +1,7 @@
 recipes:
   kaleidoscopecookery:source_tea/butter_tea_bag:
+    unlock_on_ingredient_obtained: false
+    unlock_on_join: false
     type: shaped
     pattern:
       - LLL
