@@ -19,6 +19,7 @@ abstract class TundraPayloadCodecMixin {
             List<CustomPacketPayload.TypeAndCodec<? super RegistryFriendlyByteBuf, ?>> vanilla) {
         var types = new ArrayList<>(vanilla);
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TYPE, TundraTrackedPayload.CODEC));
+        types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TROPICAL_TYPE, TundraTrackedPayload.TROPICAL_CODEC));
         return types;
     }
 }

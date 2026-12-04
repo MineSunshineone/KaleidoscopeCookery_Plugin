@@ -44,6 +44,9 @@ public final class TundraPredictionWireContract {
                 TundraPredictionWire.Tracked.read(new byte[22]) == null, "malformed updates are never interpreted as actor state");
         require(TundraPredictionWire.speed(.60f) == 1.3f && TundraPredictionWire.speed(.98f) == 1.11f &&
                 TundraPredictionWire.speed(.989f) == 1.1055f, "exact Java-float source coefficients");
+        require(Math.abs(TundraPredictionWire.tropicalSpeed(.60f, .5f) - 1.04f) < 1e-6 &&
+                Math.abs(TundraPredictionWire.tropicalSpeed(.989f, .5f) - 1.0011f) < 1e-6 &&
+                TundraPredictionWire.tropicalSpeed(.60f, 1f) == 1f, "Tropical uses one interpolation at the living layer");
         System.out.println("TUNDRA_PREDICTION_WIRE_CONTRACT_PASS");
     }
 

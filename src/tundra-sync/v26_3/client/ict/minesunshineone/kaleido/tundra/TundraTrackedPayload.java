@@ -6,20 +6,26 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /** Native gameplay custom payload; the body is exactly a tracked transition or an empty reset. */
-public record TundraTrackedPayload(byte[] data) implements CustomPacketPayload {
-    public static final Type<TundraTrackedPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(
-            TundraPredictionWire.NAMESPACE, TundraPredictionWire.TRACKED_CHANNEL));
-    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CODEC = CustomPacketPayload.codec(
-            (payload, buffer) -> buffer.writeBytes(payload.data), buffer -> {
-                int length = buffer.readableBytes();
-                if (length != 0 && length != TundraPredictionWire.TRACKED_BYTES) {
-                    buffer.skipBytes(length);
-                    return new TundraTrackedPayload(null);
-                }
-                byte[] body = new byte[length];
-                buffer.readBytes(body);
-                return new TundraTrackedPayload(body);
-            });
+public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data) implements CustomPacketPayload {
+    public static final Type<TundraTrackedPayload> TYPE = type(TundraPredictionWire.TRACKED_CHANNEL);
+    public static final Type<TundraTrackedPayload> TROPICAL_TYPE = type(TundraPredictionWire.TROPICAL_CHANNEL);
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CODEC = codec(TYPE);
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TROPICAL_CODEC = codec(TROPICAL_TYPE);
 
-    @Override public Type<TundraTrackedPayload> type() { return TYPE; }
+    private static Type<TundraTrackedPayload> type(String path) {
+        return new Type<>(Identifier.fromNamespaceAndPath(TundraPredictionWire.NAMESPACE, path));
+    }
+
+    private static StreamCodec<FriendlyByteBuf, TundraTrackedPayload> codec(Type<TundraTrackedPayload> type) {
+        return CustomPacketPayload.codec((payload, buffer) -> buffer.writeBytes(payload.data), buffer -> {
+            int length = buffer.readableBytes();
+            if (length != 0 && length != TundraPredictionWire.TRACKED_BYTES) {
+                buffer.skipBytes(length);
+                return new TundraTrackedPayload(type, null);
+            }
+            byte[] body = new byte[length];
+            buffer.readBytes(body);
+            return new TundraTrackedPayload(type, body);
+        });
+    }
 }

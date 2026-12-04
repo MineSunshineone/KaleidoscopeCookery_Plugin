@@ -12,6 +12,7 @@ public final class TundraPredictionWire {
     public static final String ACTIVE_TAG = "tundra_prediction/v1";
     public static final String SYNTHETIC_SNOW_TAG = "tundra_prediction/synthetic_snow_v1";
     public static final String TRACKED_CHANNEL = "tundra_prediction/tracked_v1";
+    public static final String TROPICAL_CHANNEL = "tropical_prediction/tracked_v1";
     public static final int TRACKED_BYTES = Integer.BYTES + 2 * Long.BYTES + 1;
 
     public record Tracked(int entityId, UUID identity, boolean enabled) {
@@ -29,6 +30,11 @@ public final class TundraPredictionWire {
 
     public static float speed(float friction) {
         return 1.1f + Math.max(1 - friction, 0) * .5f;
+    }
+
+    public static float tropicalSpeed(float friction, float movementEfficiency) {
+        float bonus = 1.0f + Math.max(1.0f - friction, 0.0f) * .2f;
+        return bonus + movementEfficiency * (1.0f - bonus);
     }
 
     public static boolean active(List<Integer> memberIds, int playerType) {
