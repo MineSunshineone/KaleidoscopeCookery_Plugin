@@ -46,6 +46,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
         var lunchBag=new KitchenLunchBag();
         callbacks = Map.ofEntries(
                 Map.entry("villagerWanted", (Predicate<Object>) ict.minesunshineone.cookery.entity.VillagerWantedHooks::wanted),
+                Map.entry("oakTablePiston", (java.util.function.Consumer<Object[]>) call -> ict.minesunshineone.cookery.oaktable.OakTablePistonSync.repair(plugin, call)),
                 Map.entry("lunchbag",(BiFunction<LivingEntity,ItemStack,ItemStack>)lunchBag::consume),
                 Map.entry("lunchbagActive",(Predicate<org.bukkit.entity.Player>)lunchBag::active),
                 Map.entry("effects", effects),
@@ -72,6 +73,7 @@ public final class KitchenEffectRuntime implements EffectIntegration {
             registerFoodProfiles();
             resources.add(new TundraHooks()); resources.add(new SulfurHooks()); resources.add(new SatiatedShieldHooks());
             resources.add(new ict.minesunshineone.cookery.entity.VillagerWantedHooks());
+            resources.add(new ict.minesunshineone.cookery.oaktable.OakTablePistonSync());
             resources.add(new ict.minesunshineone.cookery.automation.ChoppingBoardDispenser(plugin));
             resources.add(new ict.minesunshineone.cookery.enchant.KitchenEnchantmentTable(plugin));
             resources.add(new ict.minesunshineone.cookery.enchant.KitchenEnchantmentAnvil(plugin));
