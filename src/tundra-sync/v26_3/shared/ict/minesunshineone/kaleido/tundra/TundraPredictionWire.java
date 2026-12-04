@@ -37,6 +37,10 @@ public final class TundraPredictionWire {
         return bonus + movementEfficiency * (1.0f - bonus);
     }
 
+    public static float tipsyRoll(double tick) {
+        return (float) (Math.sin(tick / 19.0) * 0.6 + Math.cos(tick / 13.0) * 0.3 + Math.sin(tick / 9.0) * 0.1);
+    }
+
     public static boolean active(List<Integer> memberIds, int playerType) {
         return playerType >= 0 && memberIds != null && memberIds.size() == 1 && memberIds.getFirst() == playerType;
     }

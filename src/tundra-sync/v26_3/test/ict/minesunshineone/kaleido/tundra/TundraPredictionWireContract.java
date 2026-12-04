@@ -47,6 +47,9 @@ public final class TundraPredictionWireContract {
         require(Math.abs(TundraPredictionWire.tropicalSpeed(.60f, .5f) - 1.04f) < 1e-6 &&
                 Math.abs(TundraPredictionWire.tropicalSpeed(.989f, .5f) - 1.0011f) < 1e-6 &&
                 TundraPredictionWire.tropicalSpeed(.60f, 1f) == 1f, "Tropical uses one interpolation at the living layer");
+        require(TundraPredictionWire.tipsyRoll(0) == .3f && TundraPredictionWire.tipsyRoll(30.5) > 0 &&
+                TundraPredictionWire.tipsyRoll(95.5) < 0 && Math.abs(TundraPredictionWire.tipsyRoll(100.25)) <= 1f,
+                "Tavern camera roll retains the source waves and fractional tick");
         System.out.println("TUNDRA_PREDICTION_WIRE_CONTRACT_PASS");
     }
 

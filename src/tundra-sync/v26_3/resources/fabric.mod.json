@@ -3,7 +3,7 @@
   "id": "kaleido_tundra_prediction",
   "version": "${version}",
   "name": "Kaleidoscope Tundra Prediction",
-  "description": "Optional, server-signalled Tundra, Tropical and Lava Swim client prediction.",
+  "description": "Optional, server-signalled Tundra, Tropical, Lava Swim and Tavern camera effects.",
   "environment": "client",
   "mixins": ["kaleido-tundra-prediction.mixins.json"],
   "depends": {"fabricloader": ">=0.19.3", "minecraft": "26.3", "java": ">=25"}

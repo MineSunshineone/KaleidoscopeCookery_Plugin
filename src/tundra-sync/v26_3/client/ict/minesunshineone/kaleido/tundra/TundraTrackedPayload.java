@@ -9,10 +9,12 @@ import net.minecraft.resources.Identifier;
 public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data) implements CustomPacketPayload {
     public static final Type<TundraTrackedPayload> TYPE = type(TundraPredictionWire.TRACKED_CHANNEL);
     public static final Type<TundraTrackedPayload> TROPICAL_TYPE = type(TundraPredictionWire.TROPICAL_CHANNEL);
+    public static final Type<TundraTrackedPayload> TIPSY_TYPE = type("tipsy_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> LAVA_SWIM_TYPE = type("lava_swim_prediction/tracked_v1");
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CODEC = codec(TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TROPICAL_CODEC = codec(TROPICAL_TYPE);
 
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TIPSY_CODEC = codec(TIPSY_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LAVA_SWIM_CODEC = codec(LAVA_SWIM_TYPE);
 
     private static Type<TundraTrackedPayload> type(String path) {
