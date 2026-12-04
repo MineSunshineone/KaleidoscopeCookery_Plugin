@@ -24,9 +24,15 @@ Fabric 客户端按原 Mod 的**受判定实体是否具有效果**判断细雪�
 
 附属总仓 `coverage/CE_TAVERN_TIPSY_CAMERA_20261204.md` 记录真实鸡尾酒、双人隔离、牛奶、生效重连和真实到期。
 
+## 世界名酒船长的馈赠
+
+酒馆服务端只向已加入的连接发出空的 `ict_kaleidoscope:captain_collision_v1` 能力邀请，组件最多对当前监听器应答一次；应答不能施加效果。服务端继续为非玩家计算水面，也为确认装有组件且效果真实生效的玩家计算。客户端收到 `ict_kaleidoscope:captain_prediction/tracked_v1` 后，在原生碰撞结束、移动结果提交前按 12 个原版偏移采样水流体标签和自身高度。潜行和向上移动保留原结果。没有组件的玩家只保留服务端效果时钟，不改变其本地水面预测。
+
+附属总仓 `coverage/CE_CAPTAIN_PLAYER_COLLISION_20261204.md` 记录品质 3 真饮、静水活动与纯原版连接对照；新版玩家流水／含水与反重力另验。
+
 ## 产物与验证
 
-服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、九个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
+服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、十个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
 
 ```powershell
 .\gradlew.bat --offline shadowJar tundraPredictionClientJar verifyTundraPredictionWire verifyTundraSnowProjection `
