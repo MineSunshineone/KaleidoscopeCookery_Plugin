@@ -12,9 +12,15 @@ Fabric 客户端按原 Mod 的**受判定实体是否具有效果**判断细雪�
 
 热带只在 `minecraft:the_nether` 的 `LivingEntity.getBlockSpeedFactor` 入口使用实际支撑块与已同步移动效率；这样不会再套一次 `LivingEntity` 的原生插值。主世界仍走普通原版计算。附属总仓 `coverage/CE_NETHER_TROPICAL_PREDICTION_20261204.md` 记录真烈焰汤下的实际前进、双真人追踪、效率 `0.5`、往返原维度和真奶清除。未装组件的原版客户端不使用该地形预测。
 
+## 中式美食岩浆畅游
+
+新版中式插件通过同一追踪格式、独立通道 `ict_kaleidoscope:lava_swim_prediction/tracked_v1` 下发状态。客户端只在生效实体脚下确为原生岩浆时改流体输入和深度，在实际摄影机浸入岩浆时改 `FogRenderer` 的雾色与距离；没有把岩浆方块换成水，也没有向服务器提交客户端效果状态。未生效实体、水池和干地保留原版规则。
+
+`coverage/CE_CHINESE_LAVA_SWIM_PREDICTION_20261204.md` 记录真冒菜与真奶、液下真实水平移动／上浮、实际渲染参数、远端追踪及共享下界回归。这些实测不等于源 Mod 全轨迹逐帧相同；未装组件的客户端不获得上述运动预测和雾。
+
 ## 产物与验证
 
-服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、五个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
+服务器仍构建 `shadowJar`，组件由独立的 `tundraPredictionClientJar` 生成，只包含 Fabric 元数据、八个客户端 Mixin、受控载荷解码器和预测类；不把客户端类放进插件，也不内嵌 Minecraft、Fabric Loader、Mixin 或 Fabric API。`tundraClientClasspathFile` 是 Java 25 使用的 26.3 客户端依赖类路径文本（使用构建系统的路径分隔符），`tundraClientMixinJar` 是编译使用的 Mixin JAR。若无需组件，不配置这两个参数即可正常构建插件。
 
 ```powershell
 .\gradlew.bat --offline shadowJar tundraPredictionClientJar verifyTundraPredictionWire verifyTundraSnowProjection `
