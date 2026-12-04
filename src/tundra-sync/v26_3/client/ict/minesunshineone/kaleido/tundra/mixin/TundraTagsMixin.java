@@ -5,6 +5,7 @@ import ict.minesunshineone.kaleido.tundra.TundraTrackedPayload;
 import ict.minesunshineone.kaleido.tundra.TropicalClientPrediction;
 import ict.minesunshineone.kaleido.tundra.LavaSwimClientPrediction;
 import ict.minesunshineone.kaleido.tundra.TipsyClientPrediction;
+import ict.minesunshineone.kaleido.tundra.CaptainClientPrediction;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -28,6 +29,8 @@ abstract class TundraTagsMixin {
             if (tracked.type() == TundraTrackedPayload.TROPICAL_TYPE) TropicalClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.LAVA_SWIM_TYPE) LavaSwimClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.TIPSY_TYPE) TipsyClientPrediction.receive(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.CAPTAIN_TYPE) CaptainClientPrediction.receive(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.CAPTAIN_OFFER) CaptainClientPrediction.offer(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());
             ci.cancel();
         }
@@ -41,6 +44,7 @@ abstract class TundraTagsMixin {
             TropicalClientPrediction.forget(listener, id);
             LavaSwimClientPrediction.forget(listener, id);
             TipsyClientPrediction.forget(listener, id);
+            CaptainClientPrediction.forget(listener, id);
         });
     }
 }
