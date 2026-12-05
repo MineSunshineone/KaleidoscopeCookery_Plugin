@@ -1,6 +1,7 @@
 package ict.minesunshineone.kaleido.tundra.mixin;
 
 import ict.minesunshineone.kaleido.tundra.TundraClientPrediction;
+import ict.minesunshineone.kaleido.tundra.OilPressClient;
 import ict.minesunshineone.kaleido.tundra.TundraTrackedPayload;
 import ict.minesunshineone.kaleido.tundra.TropicalClientPrediction;
 import ict.minesunshineone.kaleido.tundra.LavaSwimClientPrediction;
@@ -53,6 +54,7 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection, PaintingShap
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_OFFER) CaptainClientPrediction.offer(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.REVERSE_GRAVITY_TYPE) ReverseGravityClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.LIQUOR_MOTION_OFFER) MultiJumpClientPrediction.offer(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.OIL_PRESS) OilPressClient.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.CHEF_APPEARANCE) ChefAppearanceClient.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.GLASSWARE_TYPE) {
                 byte[] body = tracked.data();

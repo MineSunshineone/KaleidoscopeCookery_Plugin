@@ -41,6 +41,9 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TIPSY_CODEC = codec(TIPSY_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LAVA_SWIM_CODEC = codec(LAVA_SWIM_TYPE);
 
+    public static final Type<TundraTrackedPayload> OIL_PRESS = type(OilPressMotion.CHANNEL);
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> OIL_PRESS_CODEC = codec(OIL_PRESS, OilPressMotion.WIRE_BYTES, false);
+
     private static Type<TundraTrackedPayload> type(String path) {
         return new Type<>(Identifier.fromNamespaceAndPath(TundraPredictionWire.NAMESPACE, path));
     }

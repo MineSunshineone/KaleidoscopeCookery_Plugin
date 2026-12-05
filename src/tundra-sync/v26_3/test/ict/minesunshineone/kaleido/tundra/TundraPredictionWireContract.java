@@ -1,5 +1,6 @@
 package ict.minesunshineone.kaleido.tundra;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.UUID;
 
@@ -101,8 +102,29 @@ public final class TundraPredictionWireContract {
         require(jump.step(1, false, false, true, true, true), "climbing refills the air-jump budget");
         jump.step(-1, false, false, true, true, false);
         require(!jump.step(1, false, false, true, true, true), "effect removal clears stale budget");
+        pressStrike(uuid);
         System.out.println("TUNDRA_PREDICTION_WIRE_CONTRACT_PASS");
     }
+
+    private static void pressStrike(UUID uuid) {
+        byte[] cue=ByteBuffer.allocate(OilPressMotion.WIRE_BYTES).putInt(210).putLong(uuid.getMostSignificantBits())
+                .putLong(uuid.getLeastSignificantBits()).putInt(140).putInt(402).array();
+        require(new OilPressMotion.Strike(210,uuid,140,402).equals(OilPressMotion.Strike.read(cue)),"strike handshake and actor identity");
+        ByteBuffer.wrap(cue).putInt(cue.length-Integer.BYTES,-2);
+        require(OilPressMotion.Strike.read(cue)==null&&OilPressMotion.Strike.read(new byte[29])==null&&OilPressMotion.Strike.read(null)==null,"invalid strike body ignored");
+        var clock=new OilPressMotion.Clock();
+        require(clock.fraction(50,0)<0&&clock.accept(140,50),"new actor has no speculative strike");
+        require(!clock.accept(140,51)&&!clock.accept(139,52)&&clock.fraction(50,0)==0,"stale or duplicate cue cannot restart animation");
+        require(clock.fraction(55,.5F)==5.5F/9F&&clock.fraction(56,0)==6F/9F&&clock.fraction(59,0)<0,"six-tick impact, fractional recovery and tick-nine expiry");
+        var strike=OilPressMotion.firstPerson(clock.fraction(56,0));
+        require(close(strike.x(),0)&&close(strike.y(),-.26F)&&close(strike.z(),-.96F)&&close(strike.xRot(),36F)&&close(strike.scale(),1.35F),"first-person original impact pose");
+        var third=OilPressMotion.thirdPerson(clock.fraction(56,0),true);
+        require(close(third.y(),.46F)&&close(third.z(),-.54F)&&close(third.xRot(),90F)&&close(OilPressMotion.arm(6F/9F,.5F),-.72F),"original third-person strike pose");
+        require(close(OilPressMotion.thirdPerson(1,true).x(),-.34F)&&close(OilPressMotion.thirdPerson(1,false).x(),.34F)&&
+                close(OilPressMotion.firstPerson(1).xRot(),0)&&close(OilPressMotion.arm(1,.5F),.5F),"handed recovery and return to unmodified pose");
+    }
+
+    private static boolean close(float a,float b){return Math.abs(a-b)<1E-5F;}
 
     private static void require(boolean accepted, String detail) {
         if (!accepted) throw new AssertionError(detail);

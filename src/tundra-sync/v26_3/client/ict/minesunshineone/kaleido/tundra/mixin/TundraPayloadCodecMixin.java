@@ -34,6 +34,7 @@ abstract class TundraPayloadCodecMixin {
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.WET_FLOOR_PAINTING, TundraTrackedPayload.WET_FLOOR_PAINTING_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.PAINTING_SHAPES, TundraTrackedPayload.PAINTING_SHAPES_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.CHEF_APPEARANCE, TundraTrackedPayload.CHEF_APPEARANCE_CODEC));
+        types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.OIL_PRESS, TundraTrackedPayload.OIL_PRESS_CODEC));
         return types;
     }
 }
