@@ -35,7 +35,8 @@ public final class EffectHud implements AutoCloseable {
         var values=new ArrayList<>(entries.values());int needed=(values.size()+5)/6;
         while(bars.size()>needed)bars.removeLast();
         for(int i=0;i<needed;i++){
-            Component title=Component.empty();
+            // Invisible on the vanilla fallback, explicit opt-in for the Fabric client.
+            Component title=Component.empty().insertion("ict_kaleidoscope:effect_hud/v1");
             for(int j=i*6;j<Math.min(values.size(),(i+1)*6);j++){
                 if(j>i*6)title=title.append(Component.text("   "));
                 Entry entry=values.get(j);title=title.append(icon(entry.id)).append(Component.text(" "+(entry.level>0?(entry.level+1)+" ":"")+time(entry.ticks),NamedTextColor.WHITE));
