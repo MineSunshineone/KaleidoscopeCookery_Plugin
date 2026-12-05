@@ -13,6 +13,7 @@ import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
 import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ChefAppearanceClient;
 import ict.minesunshineone.kaleido.tundra.GlasswareShapeConnection;
+import ict.minesunshineone.kaleido.tundra.WetFloorPaintingConnection;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -24,7 +25,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
-abstract class TundraTagsMixin implements GlasswareShapeConnection {
+abstract class TundraTagsMixin implements GlasswareShapeConnection, WetFloorPaintingConnection {
+    @Unique private boolean kaleido$wetFloorPaintingEnabled;
+
+    @Override public boolean kaleido$wetFloorPainting() { return kaleido$wetFloorPaintingEnabled; }
     @Unique private boolean kaleido$glasswareShapeEnabled;
 
     @Override public boolean kaleido$glasswareShape() { return kaleido$glasswareShapeEnabled; }
@@ -52,6 +56,10 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection {
             else if (tracked.type() == TundraTrackedPayload.GLASSWARE_TYPE) {
                 byte[] body = tracked.data();
                 kaleido$glasswareShapeEnabled = body != null && body.length == 1 && body[0] == 1;
+            }
+            else if (tracked.type() == TundraTrackedPayload.WET_FLOOR_PAINTING) {
+                byte[] body = tracked.data();
+                kaleido$wetFloorPaintingEnabled = body != null && body.length == 1 && body[0] == 1;
             }
             else if (tracked.type() == TundraTrackedPayload.MULTI_JUMP_TYPE) MultiJumpClientPrediction.receive(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());

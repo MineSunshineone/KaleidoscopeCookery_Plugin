@@ -31,6 +31,7 @@ abstract class TundraPayloadCodecMixin {
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.LIQUOR_MOTION_OFFER, TundraTrackedPayload.LIQUOR_MOTION_OFFER_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.MULTI_JUMP_TYPE, TundraTrackedPayload.MULTI_JUMP_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.GLASSWARE_TYPE, TundraTrackedPayload.GLASSWARE_CODEC));
+        types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.WET_FLOOR_PAINTING, TundraTrackedPayload.WET_FLOOR_PAINTING_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.CHEF_APPEARANCE, TundraTrackedPayload.CHEF_APPEARANCE_CODEC));
         return types;
     }
