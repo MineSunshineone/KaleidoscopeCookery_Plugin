@@ -39,7 +39,7 @@ public final class EffectHud implements AutoCloseable {
             Component title=Component.empty().insertion("ict_kaleidoscope:effect_hud/v1");
             for(int j=i*6;j<Math.min(values.size(),(i+1)*6);j++){
                 if(j>i*6)title=title.append(Component.text("   "));
-                Entry entry=values.get(j);title=title.append(icon(entry.id)).append(Component.text(" "+(entry.level>0?(entry.level+1)+" ":"")+time(entry.ticks),NamedTextColor.WHITE));
+                Entry entry=values.get(j);title=title.append(icon(entry.id).insertion("ict_kaleidoscope:status_effect/v1/"+entry.id+"/"+entry.level)).append(Component.text(" "+(entry.level>0?(entry.level+1)+" ":"")+time(entry.ticks),NamedTextColor.WHITE));
             }
             if(i==bars.size())bars.add(BossBar.bossBar(title,0,BossBar.Color.WHITE,BossBar.Overlay.PROGRESS));
             else if(!bars.get(i).name().equals(title))bars.get(i).name(title);

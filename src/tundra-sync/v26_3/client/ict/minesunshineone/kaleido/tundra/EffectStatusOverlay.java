@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.LerpingBossEvent;
@@ -13,9 +15,23 @@ import net.minecraft.network.chat.contents.PlainTextContents;
 /** Reuses explicitly marked server fallback rows; no new mob-effect instances or protocol transactions. */
 public final class EffectStatusOverlay {
     private static final String MARKER = "ict_kaleidoscope:effect_hud/v1";
+    private static final String EFFECT_MARKER = "ict_kaleidoscope:status_effect/v1/";
     private static final int MAX_ENTRIES = 72;
     private final IdentityHashMap<Component,List<Entry>> parsed = new IdentityHashMap<>();
-    private record Entry(Component icon,Component full) {}
+    private record Entry(Component icon,Component full,InventoryEntry inventory) {}
+    public record InventoryEntry(Identifier id,int amplifier,String time,Component fallbackIcon) {}
+
+    public List<InventoryEntry> inventory(Collection<LerpingBossEvent> events) {
+        if (parsed.size()>128) parsed.clear();
+        var distinct=new LinkedHashMap<Identifier,InventoryEntry>();
+        for(var event:events) for(var entry:entries(event.getName())) {
+            var item=entry.inventory();
+            if(item==null)continue;
+            distinct.putIfAbsent(item.id(),item);
+            if(distinct.size()==MAX_ENTRIES)return List.copyOf(distinct.values());
+        }
+        return List.copyOf(distinct.values());
+    }
 
     public Collection<LerpingBossEvent> ordinary(Collection<LerpingBossEvent> events) {
         if (parsed.size()>128) parsed.clear();
@@ -49,9 +65,27 @@ public final class EffectStatusOverlay {
             if(!icon.getSiblings().isEmpty()||!time.getSiblings().isEmpty()||
                !(time.getContents() instanceof PlainTextContents plain)||plain.text().length()>24||!plain.text().startsWith(" ")||
                (i+2<parts.size()&&!parts.get(i+2).getString(4).equals("   ")))return List.of();
-            list.add(new Entry(icon,Component.empty().append(icon).append(time)));
+            list.add(new Entry(icon,Component.empty().append(icon).append(time),decodeInventory(icon,plain.text())));
         }
         return List.copyOf(list);
+    }
+
+    private static InventoryEntry decodeInventory(Component icon,String durationLabel){
+        var marker=icon.getStyle().getInsertion();
+        // Older opaque glyph rows still draw in the HUD but cannot invent Inventory names.
+        if(marker==null||marker.length()>170||!marker.startsWith(EFFECT_MARKER))return null;
+        int split=marker.lastIndexOf('/');
+        if(split<=EFFECT_MARKER.length()||split==marker.length()-1)return null;
+        String idText=marker.substring(EFFECT_MARKER.length(),split);
+        if(idText.indexOf(':')<1)return null;
+        var id=Identifier.tryParse(idText);
+        if(id==null||!(id.getNamespace().startsWith("kaleidoscope_")||id.getNamespace().equals("kaleidoscopecookery")))return null;
+        int amp;
+        try {amp=Integer.parseInt(marker.substring(split+1));}catch(NumberFormatException ignored){return null;}
+        if(amp<0||amp>255)return null;
+        String prefix=amp==0?" ":" "+(amp+1)+" ";
+        if(!durationLabel.startsWith(prefix)||durationLabel.length()==prefix.length())return null;
+        return new InventoryEntry(id,amp,durationLabel.substring(prefix.length()),icon);
     }
 
     public void extract(GuiGraphicsExtractor graphics,Font font,Collection<LerpingBossEvent> events){
