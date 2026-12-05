@@ -392,6 +392,15 @@ public final class RiceCropBehavior extends BukkitBlockBehavior
     // 三段共用一个 age 收割一律归到底段 整株一起重置
     @Override
     public boolean harvest(World world, BlockPos pos, ImmutableBlockState state, Player player) {
+        return harvest(world, pos, state, player, false);
+    }
+
+    @Override
+    public boolean harvestWithSickle(World world, BlockPos pos, ImmutableBlockState state, Player player) {
+        return harvest(world, pos, state, player, true);
+    }
+
+    private boolean harvest(World world, BlockPos pos, ImmutableBlockState state, Player player, boolean sickle) {
         BlockPos bottomPos = rootPos(world, pos, state);
         if (!InteractGuard.canBreak(player, world, bottomPos.x(), bottomPos.y(), bottomPos.z())) {
             return false;
@@ -405,8 +414,9 @@ public final class RiceCropBehavior extends BukkitBlockBehavior
         }
         this.harvestRules.logBreak(world, bottomPos, player);
         WorldPosition position = new WorldPosition(world, Vec3d.atCenterOf(bottomPos));
-        this.harvestRules.dropLoot(world, position, bottom, player);
-        ImmutableBlockState reset = bottom.with(this.ageProperty, this.harvestRules.resetAge());
+        if (sickle) this.harvestRules.dropSickleLoot(world, position, bottom, player);
+        else this.harvestRules.dropLoot(world, position, bottom, player);
+        ImmutableBlockState reset = bottom.with(this.ageProperty, sickle ? this.ageProperty.min : this.harvestRules.resetAge());
         LevelWriterProxy.INSTANCE.setBlock(level, nmsBottomPos,
                 reset.customBlockState().minecraftState(), UpdateFlags.UPDATE_CLIENTS);
         writeUpperSegments(level, nmsBottomPos, reset);

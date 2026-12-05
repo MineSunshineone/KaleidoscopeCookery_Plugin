@@ -79,19 +79,29 @@ public final class CropHarvestRules {
 
     // 创造模式不掉落 与全局约定一致
     public void dropLoot(World world, WorldPosition position, ImmutableBlockState state, Player player) {
+        dropLoot(world, position, state, player, player.getItemInHand(InteractionHand.MAIN_HAND), this.loot);
+    }
+
+    // 源镰刀调用 playerDestroy 时传空工具，直接取方块掉落表，不使用普通右键的独立掉落表。
+    public void dropSickleLoot(World world, WorldPosition position, ImmutableBlockState state, Player player) {
+        dropLoot(world, position, state, player, null, null);
+    }
+
+    private void dropLoot(World world, WorldPosition position, ImmutableBlockState state, Player player,
+                          @Nullable Item itemInHand, @Nullable LootTable lootTable) {
         if (player.canInstabuild()) {
             return;
         }
-        Item itemInHand = player.getItemInHand(InteractionHand.MAIN_HAND);
         ContextHolder.Builder builder = ContextHolder.builder()
                 .withParameter(DirectContextParameters.POSITION, position)
                 .withParameter(DirectContextParameters.CUSTOM_BLOCK_STATE, state)
                 .withOptionalParameter(DirectContextParameters.PLAYER, player)
                 .withOptionalParameter(DirectContextParameters.ITEM_IN_HAND,
                         ItemUtils.isEmpty(itemInHand) ? null : itemInHand);
-        DropUtils.dropAll(world, position, this.loot == null
-                ? state.getDrops(builder.build(), world, player)
-                : this.loot.getRandomItems(builder.build(), world, player));
+        var context = builder.build();
+        DropUtils.dropAll(world, position, lootTable == null
+                ? state.getDrops(context, world, player)
+                : lootTable.getRandomItems(context, world, player));
     }
 
     // 收割是直接改方块状态 不发事件的话 CoreProtect 之类一条记录都拿不到

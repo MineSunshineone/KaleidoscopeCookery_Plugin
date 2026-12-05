@@ -14,4 +14,9 @@ public interface HarvestableCrop {
 
     // 未成熟或无权限返回 false 调用方据此决定挥不挥手 扣不扣耐久
     boolean harvest(World world, BlockPos pos, ImmutableBlockState state, Player player);
+
+    /** Range harvesting may use different loot and regrowth rules than a normal block click. */
+    default boolean harvestWithSickle(World world, BlockPos pos, ImmutableBlockState state, Player player) {
+        return harvest(world, pos, state, player);
+    }
 }

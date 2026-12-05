@@ -236,7 +236,7 @@ public final class SickleRangeHarvestBehavior extends ItemBehavior {
         if (!sweep.stalks().add(packed(root.x(), root.y(), root.z()))) {
             return false;
         }
-        if (!crop.harvest(world, pos, state, sweep.player())) {
+        if (!crop.harvestWithSickle(world, pos, state, sweep.player())) {
             return false;
         }
         block.getWorld().playEffect(block.getLocation(), Effect.STEP_SOUND, block.getType());

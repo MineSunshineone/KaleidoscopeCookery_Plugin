@@ -53,6 +53,15 @@ public final class CropHarvestBehavior extends BukkitBlockBehavior implements Ha
     // 没熟就交给骨粉 熟了就只收割 两条路互斥
     @Override
     public boolean harvest(World world, BlockPos pos, ImmutableBlockState state, Player player) {
+        return harvest(world, pos, state, player, false);
+    }
+
+    @Override
+    public boolean harvestWithSickle(World world, BlockPos pos, ImmutableBlockState state, Player player) {
+        return harvest(world, pos, state, player, true);
+    }
+
+    private boolean harvest(World world, BlockPos pos, ImmutableBlockState state, Player player, boolean sickle) {
         if (!this.rules.isMature(state)) {
             return false;
         }
@@ -61,9 +70,11 @@ public final class CropHarvestBehavior extends BukkitBlockBehavior implements Ha
         }
         this.rules.logBreak(world, pos, player);
         WorldPosition position = new WorldPosition(world, Vec3d.atCenterOf(pos));
-        this.rules.dropLoot(world, position, state, player);
+        if (sickle) this.rules.dropSickleLoot(world, position, state, player);
+        else this.rules.dropLoot(world, position, state, player);
+        var age = this.rules.ageProperty();
         LevelWriterProxy.INSTANCE.setBlock(world.minecraftWorld(), LocationUtils.toBlockPos(pos),
-                state.with(this.rules.ageProperty(), this.rules.resetAge()).customBlockState().minecraftState(),
+                state.with(age, sickle ? age.min : this.rules.resetAge()).customBlockState().minecraftState(),
                 UpdateFlags.UPDATE_CLIENTS);
         this.rules.playSound(world, position);
         return true;
