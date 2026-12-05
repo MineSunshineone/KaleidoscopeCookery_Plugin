@@ -24,6 +24,8 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> GLASSWARE_CODEC = codec(GLASSWARE_TYPE, 1, false);
     public static final Type<TundraTrackedPayload> WET_FLOOR_PAINTING = type("painting_wet_floor/v1");
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> WET_FLOOR_PAINTING_CODEC = codec(WET_FLOOR_PAINTING, 1, false);
+    public static final Type<TundraTrackedPayload> PAINTING_SHAPES = type("painting_shapes/v1");
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> PAINTING_SHAPES_CODEC = codec(PAINTING_SHAPES, 1, false);
     public static final Type<TundraTrackedPayload> MULTI_JUMP_TYPE = type("multi_jump_prediction/self_v1");
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LIQUOR_MOTION_OFFER_CODEC = codec(LIQUOR_MOTION_OFFER, 0, false);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> MULTI_JUMP_CODEC = codec(MULTI_JUMP_TYPE, Integer.BYTES, false);

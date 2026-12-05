@@ -13,7 +13,7 @@ import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
 import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ChefAppearanceClient;
 import ict.minesunshineone.kaleido.tundra.GlasswareShapeConnection;
-import ict.minesunshineone.kaleido.tundra.WetFloorPaintingConnection;
+import ict.minesunshineone.kaleido.tundra.PaintingShapeConnection;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -25,10 +25,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
-abstract class TundraTagsMixin implements GlasswareShapeConnection, WetFloorPaintingConnection {
-    @Unique private boolean kaleido$wetFloorPaintingEnabled;
+abstract class TundraTagsMixin implements GlasswareShapeConnection, PaintingShapeConnection {
+    @Unique private int kaleido$paintingMask;
+    @Unique private boolean kaleido$hasPaintingMask;
 
-    @Override public boolean kaleido$wetFloorPainting() { return kaleido$wetFloorPaintingEnabled; }
+    @Override public int kaleido$paintingShapeMask() { return kaleido$paintingMask; }
     @Unique private boolean kaleido$glasswareShapeEnabled;
 
     @Override public boolean kaleido$glasswareShape() { return kaleido$glasswareShapeEnabled; }
@@ -57,9 +58,14 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection, WetFloorPain
                 byte[] body = tracked.data();
                 kaleido$glasswareShapeEnabled = body != null && body.length == 1 && body[0] == 1;
             }
+            else if (tracked.type() == TundraTrackedPayload.PAINTING_SHAPES) {
+                byte[] body = tracked.data();
+                kaleido$hasPaintingMask = true;
+                kaleido$paintingMask = body != null && body.length == 1 && (body[0] & ~0x3f) == 0 ? body[0] : 0;
+            }
             else if (tracked.type() == TundraTrackedPayload.WET_FLOOR_PAINTING) {
                 byte[] body = tracked.data();
-                kaleido$wetFloorPaintingEnabled = body != null && body.length == 1 && body[0] == 1;
+                if (!kaleido$hasPaintingMask) kaleido$paintingMask = body != null && body.length == 1 && body[0] == 1 ? 1 : 0;
             }
             else if (tracked.type() == TundraTrackedPayload.MULTI_JUMP_TYPE) MultiJumpClientPrediction.receive(listener, tracked.data());
             else TundraClientPrediction.receiveTracked(listener, tracked.data());
