@@ -73,6 +73,17 @@ public final class TundraPredictionWireContract {
         require(TundraPredictionWire.tipsyRoll(0) == .3f && TundraPredictionWire.tipsyRoll(30.5) > 0 &&
                 TundraPredictionWire.tipsyRoll(95.5) < 0 && Math.abs(TundraPredictionWire.tipsyRoll(100.25)) <= 1f,
                 "Tavern camera roll retains the source waves and fractional tick");
+        var skewer = new AlternateSkewerClock();
+        require(skewer.reconcile(null, 100, 100) == 100 && !skewer.adjusted(), "no speculative branch");
+        require(skewer.reconcile("alt-first", 100, 96) == 86 && skewer.adjusted(), "same elapsed offset");
+        require(skewer.reconcile("alt-first", 100, 81) == 81, "no double correction");
+        require(skewer.reconcile(null, 100, 70) == 80 && !skewer.adjusted(), "stack refresh removing marker restores baseline");
+        require(skewer.reconcile("alt-first", 100, 97) == 97, "retired marker cannot restart correction");
+        require(skewer.reconcile("alt-second", 100, 8) == 8 && !skewer.adjusted(), "too late cannot skip native end");
+        require(skewer.reconcile("alt-third", 90, 89) == 89 && !skewer.adjusted(), "do not override an already correct component");
+        require(skewer.reconcile("alt-fourth", 100, 95) == 85 && skewer.adjusted(), "fresh token can correct a new use");
+        skewer.stopped();
+        require(skewer.reconcile("alt-fourth", 100, 100) == 100 && !skewer.adjusted(), "stop cannot reuse a stale marker");
         var jump = new TundraPredictionWire.MultiJump();
         require(TundraPredictionWire.readJumpAmplifier(new byte[]{0,0,0,2}) == 2 &&
                 TundraPredictionWire.readJumpAmplifier(new byte[]{-1,-1,-1,-1}) == -1 &&
