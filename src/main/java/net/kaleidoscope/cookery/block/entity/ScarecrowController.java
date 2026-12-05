@@ -112,8 +112,9 @@ public final class ScarecrowController extends FurnitureController {
         World world = (World) position.world().platformWorld();
         this.indexedProtection = new Protection(
                 position.x, position.y, position.z, this.behavior.protectionRadius);
+        // A scarecrow off block-center can intersect one more block on either horizontal edge.
         INDEX.register(this.indexedProtection, world,
-                (int) Math.floor(position.x), (int) Math.floor(position.z), this.behavior.protectionRadius);
+                (int) Math.floor(position.x), (int) Math.floor(position.z), this.behavior.protectionRadius + 1);
     }
 
     private void removeFromIndex() {
@@ -432,6 +433,9 @@ public final class ScarecrowController extends FurnitureController {
     }
 
     private static final class Protection {
+        // Original ScarecrowEntity is 0.5 blocks wide and 2.375 blocks tall.
+        private static final double HALF_WIDTH = 0.25;
+        private static final double HEIGHT = 2.375;
         private final double x;
         private final double y;
         private final double z;
@@ -445,10 +449,10 @@ public final class ScarecrowController extends FurnitureController {
         }
 
         private boolean covers(int blockX, int blockY, int blockZ) {
-            double dx = this.x - (blockX + 0.5);
-            double dy = this.y - (blockY + 0.5);
-            double dz = this.z - (blockZ + 0.5);
-            return dx * dx + dy * dy + dz * dz <= this.radius * this.radius;
+            // The source queries entity hitboxes intersecting AABB(farmland).inflate(radius).
+            return this.x + HALF_WIDTH > blockX - this.radius && this.x - HALF_WIDTH < blockX + 1.0 + this.radius
+                    && this.y + HEIGHT > blockY - this.radius && this.y < blockY + 1.0 + this.radius
+                    && this.z + HALF_WIDTH > blockZ - this.radius && this.z - HALF_WIDTH < blockZ + 1.0 + this.radius;
         }
     }
 }
