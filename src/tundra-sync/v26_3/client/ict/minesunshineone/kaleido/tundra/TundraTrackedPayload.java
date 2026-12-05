@@ -11,6 +11,7 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
     public static final Type<TundraTrackedPayload> TROPICAL_TYPE = type(TundraPredictionWire.TROPICAL_CHANNEL);
     public static final Type<TundraTrackedPayload> CAPTAIN_TYPE = type("captain_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> CAPTAIN_OFFER = type("captain_collision_v1");
+    public static final Type<TundraTrackedPayload> NUMB_TYPE = type("numb_crosshair/self_v1");
     public static final Type<TundraTrackedPayload> TIPSY_TYPE = type("tipsy_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> LAVA_SWIM_TYPE = type("lava_swim_prediction/tracked_v1");
     public static final Type<TundraTrackedPayload> REVERSE_GRAVITY_TYPE = type("reverse_gravity_prediction/gated_v1");
@@ -28,6 +29,7 @@ public record TundraTrackedPayload(Type<TundraTrackedPayload> type, byte[] data)
 
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CAPTAIN_CODEC = codec(CAPTAIN_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> CAPTAIN_OFFER_CODEC = codec(CAPTAIN_OFFER);
+    public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> NUMB_CODEC = codec(NUMB_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> TIPSY_CODEC = codec(TIPSY_TYPE);
     public static final StreamCodec<FriendlyByteBuf, TundraTrackedPayload> LAVA_SWIM_CODEC = codec(LAVA_SWIM_TYPE);
 

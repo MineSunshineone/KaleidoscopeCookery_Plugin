@@ -58,6 +58,32 @@ public final class TundraPredictionWire {
         return bonus + movementEfficiency * (1.0f - bonus);
     }
 
+    public static double numbAngle(long nanoTime) { return nanoTime * 0.0000000022D; }
+    public static float numbX(double angle) { return (float) (Math.cos(angle) * 24.0D); }
+    public static float numbY(double angle) { return (float) (Math.sin(angle) * 24.0D); }
+
+    /** Render-only self state. Both the packet listener and local actor must still be current. */
+    public static final class SelfEffect {
+        private WeakReference<Object> listener = new WeakReference<>(null);
+        private WeakReference<Object> actor = new WeakReference<>(null);
+
+        public void accept(Object from, Object current, Object local, int entityId, UUID id, byte[] payload) {
+            if (from == null || from != current || local == null || payload == null) return;
+            if (payload.length == 0) { clear(); return; }
+            Tracked tracked = Tracked.read(payload);
+            if (tracked == null || tracked.entityId() != entityId || !tracked.identity().equals(id)) return;
+            if (!tracked.enabled()) { clear(); return; }
+            listener = new WeakReference<>(from);
+            actor = new WeakReference<>(local);
+        }
+
+        public boolean enabled(Object current, Object local) {
+            return current != null && local != null && listener.get() == current && actor.get() == local;
+        }
+
+        private void clear() { listener.clear(); actor.clear(); }
+    }
+
     public static float tipsyRoll(double tick) {
         return (float) (Math.sin(tick / 19.0) * 0.6 + Math.cos(tick / 13.0) * 0.3 + Math.sin(tick / 9.0) * 0.1);
     }

@@ -42,6 +42,29 @@ public final class TundraPredictionWireContract {
         bad[bad.length - 1] = 2;
         require(TundraPredictionWire.Tracked.read(bad) == null && TundraPredictionWire.Tracked.read(new byte[0]) == null &&
                 TundraPredictionWire.Tracked.read(new byte[22]) == null, "malformed updates are never interpreted as actor state");
+        var numb = new TundraPredictionWire.SelfEffect();
+        Object local = new Object(), replacement = new Object();
+        numb.accept(other, first, local, 644, uuid, on.encode());
+        numb.accept(first, first, local, 645, uuid, on.encode());
+        numb.accept(first, first, local, 644, UUID.randomUUID(), on.encode());
+        numb.accept(first, first, local, 644, uuid, bad);
+        require(!numb.enabled(first, local), "numb ignores old connection, foreign entity and malformed payloads");
+        numb.accept(first, first, local, 644, uuid, on.encode());
+        require(numb.enabled(first, local) && !numb.enabled(first, replacement) && !numb.enabled(other, local),
+                "numb bound to both current connection and local entity instance");
+        numb.accept(other, first, local, 644, uuid, new byte[0]);
+        require(numb.enabled(first, local), "stale reset cannot turn off the current view");
+        numb.accept(first, first, local, 644, uuid, off.encode());
+        require(!numb.enabled(first, local), "off transition clears");
+        numb.accept(first, first, replacement, 644, uuid, on.encode());
+        require(numb.enabled(first, replacement), "same connection can rebind after player replacement");
+        numb.accept(first, first, replacement, 644, uuid, new byte[0]);
+        require(!numb.enabled(first, replacement), "server shutdown clears");
+        double theta = TundraPredictionWire.numbAngle(1234567890L);
+        require(theta == 1234567890L * 0.0000000022D && TundraPredictionWire.numbX(0) == 24f &&
+                TundraPredictionWire.numbY(0) == 0f && TundraPredictionWire.numbY(Math.PI / 2) == 24f &&
+                Math.abs(Math.hypot(TundraPredictionWire.numbX(theta), TundraPredictionWire.numbY(theta)) - 24.0) < 2e-6,
+                "numb moves in the original GUI-pixel circle and phase");
         require(TundraPredictionWire.speed(.60f) == 1.3f && TundraPredictionWire.speed(.98f) == 1.11f &&
                 TundraPredictionWire.speed(.989f) == 1.1055f, "exact Java-float source coefficients");
         require(Math.abs(TundraPredictionWire.tropicalSpeed(.60f, .5f) - 1.04f) < 1e-6 &&
