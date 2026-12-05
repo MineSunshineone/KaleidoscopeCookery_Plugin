@@ -1,6 +1,7 @@
 package ict.minesunshineone.kaleido.tundra.mixin;
 
 import ict.minesunshineone.kaleido.tundra.EffectStatusInventoryAccess;
+import ict.minesunshineone.kaleido.tundra.EffectStatusNames;
 import java.util.ArrayList;
 import java.util.Collections;
 import net.minecraft.client.Minecraft;
@@ -53,7 +54,7 @@ abstract class EffectInventoryMixin {
             y+=spacing;
         }
         for(var effect:extra){
-            var key=effect.id();var name=Component.translatable("effect."+key.getNamespace()+"."+key.getPath().replace('/','.'));
+            var key=effect.id();var name=EffectStatusNames.name(key,minecraft.getLanguageManager().getSelected());
             if(effect.amplifier()>0&&effect.amplifier()<=9)name.append(" ").append(Component.translatable("enchantment.level."+(effect.amplifier()+1)));
             var clock=Component.literal(effect.time());
             int box=kaleido$background(graphics,font,name,clock,x,y,false,width);
