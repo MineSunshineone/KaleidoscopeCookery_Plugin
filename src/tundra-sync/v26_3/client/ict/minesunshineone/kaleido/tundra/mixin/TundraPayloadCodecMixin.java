@@ -22,6 +22,7 @@ abstract class TundraPayloadCodecMixin {
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TROPICAL_TYPE, TundraTrackedPayload.TROPICAL_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.LAVA_SWIM_TYPE, TundraTrackedPayload.LAVA_SWIM_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.GRASS_TYPE, TundraTrackedPayload.GRASS_CODEC));
+        types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.DREAM_TYPE, TundraTrackedPayload.DREAM_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.NUMB_TYPE, TundraTrackedPayload.NUMB_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.TIPSY_TYPE, TundraTrackedPayload.TIPSY_CODEC));
         types.add(new CustomPacketPayload.TypeAndCodec<>(TundraTrackedPayload.CAPTAIN_TYPE, TundraTrackedPayload.CAPTAIN_CODEC));
