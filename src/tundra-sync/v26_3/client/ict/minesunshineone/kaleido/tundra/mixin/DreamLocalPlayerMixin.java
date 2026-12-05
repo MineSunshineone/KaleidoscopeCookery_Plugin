@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(LocalPlayer.class)
 abstract class DreamLocalPlayerMixin {
-    // Keep the sprint-held swim and original descend key paths, without changing water, eyes or air supply.
-    @Redirect(method={"shouldStopSwimSprinting","aiStep"},at=@At(value="INVOKE",target="Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
-    private boolean kaleido$dreamWaterInput(LocalPlayer player){return player.isInWater()||DreamClientPrediction.predicts(player);}
+    // Dream counts as fluid for the swim-sprint gate. NeoForge's separate sneak-to-sink
+    // branch deliberately excludes EMPTY_TYPE, so aiStep's actual water check stays native.
+    @Redirect(method="shouldStopSwimSprinting",at=@At(value="INVOKE",target="Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
+    private boolean kaleido$dreamSwimSprintGate(LocalPlayer player){return player.isInWater()||DreamClientPrediction.predicts(player);}
 }

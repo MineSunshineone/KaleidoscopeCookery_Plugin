@@ -17,6 +17,10 @@ abstract class DreamEntityMixin {
             actor.setSwimming(actor.isSprinting()&&!actor.isPassenger());ci.cancel();
         }
     }
+    @Inject(method="canSpawnSprintParticle",at=@At("HEAD"),cancellable=true)
+    private void kaleido$dreamNoSprintDust(CallbackInfoReturnable<Boolean> ci){
+        if(DreamClientPrediction.active((Entity)(Object)this))ci.setReturnValue(false);
+    }
     @Inject(method="isVisuallyCrawling",at=@At("HEAD"),cancellable=true)
     private void kaleido$dreamNotCrawling(CallbackInfoReturnable<Boolean> ci){
         if(DreamClientPrediction.active((Entity)(Object)this))ci.setReturnValue(false);
