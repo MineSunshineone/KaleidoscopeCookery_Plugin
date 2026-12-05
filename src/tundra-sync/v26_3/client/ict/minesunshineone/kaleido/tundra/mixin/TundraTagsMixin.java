@@ -6,6 +6,7 @@ import ict.minesunshineone.kaleido.tundra.TropicalClientPrediction;
 import ict.minesunshineone.kaleido.tundra.LavaSwimClientPrediction;
 import ict.minesunshineone.kaleido.tundra.TipsyClientPrediction;
 import ict.minesunshineone.kaleido.tundra.NumbClientPrediction;
+import ict.minesunshineone.kaleido.tundra.GrassClientPrediction;
 import ict.minesunshineone.kaleido.tundra.CaptainClientPrediction;
 import ict.minesunshineone.kaleido.tundra.ReverseGravityClientPrediction;
 import ict.minesunshineone.kaleido.tundra.MultiJumpClientPrediction;
@@ -38,6 +39,7 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection {
             var listener = (ClientPacketListener) (Object) this;
             if (tracked.type() == TundraTrackedPayload.TROPICAL_TYPE) TropicalClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.LAVA_SWIM_TYPE) LavaSwimClientPrediction.receive(listener, tracked.data());
+            else if (tracked.type() == TundraTrackedPayload.GRASS_TYPE) GrassClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.NUMB_TYPE) NumbClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.TIPSY_TYPE) TipsyClientPrediction.receive(listener, tracked.data());
             else if (tracked.type() == TundraTrackedPayload.CAPTAIN_TYPE) CaptainClientPrediction.receive(listener, tracked.data());
@@ -63,6 +65,7 @@ abstract class TundraTagsMixin implements GlasswareShapeConnection {
             TropicalClientPrediction.forget(listener, id);
             LavaSwimClientPrediction.forget(listener, id);
             TipsyClientPrediction.forget(listener, id);
+            GrassClientPrediction.forget(listener, id);
             CaptainClientPrediction.forget(listener, id);
             ReverseGravityClientPrediction.forget(listener, id);
             ChefAppearanceClient.forget(listener, id);

@@ -17,6 +17,7 @@ final class TrackedClientEffect {
     private WeakReference<ClientLevel> trackedWorld = new WeakReference<>(null);
     private WeakReference<ClientPacketListener> ownListener = new WeakReference<>(null);
     private UUID ownCarrier;
+    private WeakReference<Entity> ownActor = new WeakReference<>(null);
 
     void receive(ClientPacketListener listener, byte[] data) {
         var mc = Minecraft.getInstance();
@@ -29,6 +30,7 @@ final class TrackedClientEffect {
             remote.clear();
             ownCarrier = null;
             ownListener.clear();
+            ownActor.clear();
             return;
         }
         var update = TundraPredictionWire.Tracked.read(data);
@@ -37,6 +39,7 @@ final class TrackedClientEffect {
         if (own != null && own.getId() == update.entityId() && own.getUUID().equals(update.identity())) {
             ownCarrier = update.enabled() ? update.identity() : null;
             ownListener = new WeakReference<>(listener);
+            ownActor = new WeakReference<>(own);
         } else if (mc.level.getEntity(update.entityId()) instanceof LivingEntity actor && actor.getUUID().equals(update.identity())) {
             if (update.enabled()) remote.put(update.entityId(), update.identity());
             else remote.remove(update.entityId(), update.identity());
@@ -48,12 +51,14 @@ final class TrackedClientEffect {
         if (mc.getConnection() == listener && mc.level != null && trackedWorld.get() == mc.level) remote.remove(id);
     }
 
-    boolean active(Entity actor) {
+    boolean active(Entity actor) { return active(actor, false); }
+
+    boolean active(Entity actor, boolean requireExactLocalActor) {
         if (!(actor instanceof LivingEntity) || !actor.level().isClientSide()) return false;
         var mc = Minecraft.getInstance();
         if (actor.level() != mc.level) return false;
         return actor == mc.player
-                ? mc.getConnection() != null && ownListener.get() == mc.getConnection() && actor.getUUID().equals(ownCarrier)
+                ? (!requireExactLocalActor || ownActor.get() == actor) && mc.getConnection() != null && ownListener.get() == mc.getConnection() && actor.getUUID().equals(ownCarrier)
                 : trackedWorld.get() == mc.level && actor.getUUID().equals(remote.get(actor.getId()));
     }
 }
